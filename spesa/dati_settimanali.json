@@ -1,5 +1,5 @@
 {
-    "data_aggiornamento": "09/11/2026 14:39",
+    "data_aggiornamento": "16/11/2026 14:15",
     "database_ricette": {
         "mediterranea": {
             "colazione": [
@@ -395,6 +395,20 @@
                         "Olio Extra Vergine d'Oliva 2 cucchiai",
                         "Aceto Balsamico q.b."
                     ]
+                },
+                {
+                    "title": "Ravioli di Mare al Profumo di Agrumi e Martini Bianco",
+                    "ingredients": [
+                        "PASTA FRESCA RIPIENA RANA (es. sfogliagrezza ai gamberi o ricotta e spinaci)",
+                        "SASHIMI DI SALMONE SAPORI & IDEE CONAD limone e pepe rosa (marinatura rapida)",
+                        "VERMOUTH MARTINI bianco",
+                        "Olio Classico SAGRA extra vergine di oliva",
+                        "Pomodorini datterini",
+                        "Scorza di limone biologico",
+                        "Prezzemolo fresco",
+                        "Sale",
+                        "Pepe nero"
+                    ]
                 }
             ],
             "cena": [
@@ -671,6 +685,22 @@
                         "Pepe nero macinato fresco q.b.",
                         "Salsa allo yogurt greco e cetrioli (tzatziki leggero) 100g"
                     ]
+                },
+                {
+                    "title": "Filetto di Salmone Croccante e Verdurine Mediterranee con Glassa al Crodino Arancia Rossa",
+                    "ingredients": [
+                        "SASHIMI DI SALMONE SAPORI & IDEE CONAD limone e pepe rosa (cotto al forno o in padella)",
+                        "Crodino arancia rossa",
+                        "Olio Classico SAGRA extra vergine di oliva",
+                        "Zucchine",
+                        "Melanzane",
+                        "Peperoni colorati",
+                        "Olive taggiasche denocciolate",
+                        "Aglio",
+                        "Origano fresco",
+                        "Sale",
+                        "Pepe nero"
+                    ]
                 }
             ],
             "merenda": [
@@ -862,6 +892,18 @@
                         "30g Ringo Pavesi nocciola/cacao (sbriciolato)",
                         "qualche fogliolina di menta fresca"
                     ]
+                },
+                {
+                    "title": "Crostini di Fette Dorate con Patè Toscano, Pomodorini Confit e Riduzione al Martini Rosso",
+                    "ingredients": [
+                        "MULINO BIANCO Fette Dorate",
+                        "PATÈ PER CROSTINO TOSCANO SAPORI & IDEE CONAD con fegatini",
+                        "VERMOUTH MARTINI rosso",
+                        "Olio Classico SAGRA extra vergine di oliva",
+                        "Pomodorini ciliegino",
+                        "Basilico fresco",
+                        "Zucchero (per i pomodorini confit)"
+                    ]
                 }
             ]
         },
@@ -1019,6 +1061,16 @@
                         "BIBITE ZERO ZUCCHERI CONAD limonata",
                         "Latte",
                         "Zucchero a velo"
+                    ]
+                },
+                {
+                    "title": "Plumcake Morbido con Glassa al Crodino Arancia Rossa e Frutta Fresca",
+                    "ingredients": [
+                        "PLUMCAKE MULINO BIANCO classico x10",
+                        "Crodino arancia rossa (ridotto a sciroppo per la glassa)",
+                        "Zucchero a velo",
+                        "Frutta fresca di stagione (fragole, mirtilli)",
+                        "Menta fresca"
                     ]
                 }
             ],
@@ -1308,6 +1360,19 @@
                         "Senape di Digione 1 cucchiaino",
                         "Olio Extra Vergine d'Oliva 3 cucchiai",
                         "Sale e Pepe nero q.b."
+                    ]
+                },
+                {
+                    "title": "Tortelloni Arcobaleno al Burro Aromatico, Scorza d'Arancia e Crodino Classico",
+                    "ingredients": [
+                        "PASTA FRESCA RIPIENA RANA (es. tortelloni di zucca o ricotta e spinaci)",
+                        "Crodino classico",
+                        "Olio Classico SAGRA extra vergine di oliva",
+                        "Burro",
+                        "Salvia fresca",
+                        "Scorza d'arancia non trattata",
+                        "Parmigiano Reggiano (o alternativa vegana)",
+                        "Pepe nero macinato fresco"
                     ]
                 }
             ],
@@ -1607,6 +1672,25 @@
                         "Olio Extra Vergine d'Oliva q.b.",
                         "Noce moscata q.b.",
                         "Sale e Pepe nero q.b."
+                    ]
+                },
+                {
+                    "title": "Burger Vegetariano di Lenticchie su Fetta Dorata con Maionese al Martini Bianco",
+                    "ingredients": [
+                        "Lenticchie precotte",
+                        "Funghi champignon",
+                        "Cipolla",
+                        "Aglio",
+                        "Prezzemolo fresco",
+                        "Pane grattugiato (senza glutine se richiesto, altrimenti classico)",
+                        "MULINO BIANCO Fette Dorate (come base del burger)",
+                        "VERMOUTH MARTINI bianco",
+                        "Maionese vegana",
+                        "Olio Classico SAGRA extra vergine di oliva",
+                        "Lattuga",
+                        "Pomodoro a fette",
+                        "Sale",
+                        "Pepe nero"
                     ]
                 }
             ],
@@ -2078,6 +2162,23 @@
                         "1 cucchiaino zenzero fresco grattugiato",
                         "semi di sesamo q.b."
                     ]
+                },
+                {
+                    "title": "Tacos 'Italiani' di Fette Dorate con Patè Toscano, Carne e Birra 11 Paralleli",
+                    "ingredients": [
+                        "MULINO BIANCO Fette Dorate (piegate e tostate per fare da 'taco shell')",
+                        "PATÈ PER CROSTINO TOSCANO SAPORI & IDEE CONAD con fegatini",
+                        "BIRRA 11 PARALLELI bionda classica",
+                        "Olio Classico SAGRA extra vergine di oliva",
+                        "Carne macinata (maiale o manzo)",
+                        "Cipolla",
+                        "Peperoni misti",
+                        "Fagioli neri",
+                        "Cumino",
+                        "Paprika affumicata",
+                        "Coriandolo fresco",
+                        "Yogurt greco o panna acida"
+                    ]
                 }
             ],
             "cena": [
@@ -2382,6 +2483,22 @@
                         "Olio vegetale q.b.",
                         "Sale q.b."
                     ]
+                },
+                {
+                    "title": "Ramen Fusion: Ravioli Rana, Salmone Marinato e Brodo al Martini Rosso",
+                    "ingredients": [
+                        "PASTA FRESCA RIPIENA RANA (es. ravioli con verdure)",
+                        "SASHIMI DI SALMONE SAPORI & IDEE CONAD limone e pepe rosa (marinatura tipo poke)",
+                        "VERMOUTH MARTINI rosso",
+                        "Olio Classico SAGRA extra vergine di oliva",
+                        "Brodo vegetale o di pollo",
+                        "Uovo sodo",
+                        "Funghi shiitake freschi",
+                        "Alga nori (strisce)",
+                        "Cipollina fresca",
+                        "Salsa di soia",
+                        "Zenzero fresco grattugiato"
+                    ]
                 }
             ],
             "merenda": [
@@ -2615,6 +2732,18 @@
                         "Olio Extra Vergine d'Oliva q.b.",
                         "Sale q.b."
                     ]
+                },
+                {
+                    "title": "Girelle d'Uvetta Caramellate al Crodino Arancia Rossa con Crema di Mascarpone al Martini Bianco",
+                    "ingredients": [
+                        "Nostro PANE Girella con uvetta",
+                        "Crodino arancia rossa (ridotto per uno sciroppo o per bagnare)",
+                        "VERMOUTH MARTINI bianco",
+                        "Mascarpone",
+                        "Zucchero a velo",
+                        "Scorza d'arancia",
+                        "Menta fresca"
+                    ]
                 }
             ],
             "aperitivo": [
@@ -2784,6 +2913,17 @@
                         "Miele o sciroppo d'agave 1 cucchiaio",
                         "Scaglie di mandorle (per guarnire) 1 cucchiaio",
                         "Pizzico di sale"
+                    ]
+                },
+                {
+                    "title": "Porridge di Grano Saraceno con Frutta Fresca e Sciroppo al Martini Rosso",
+                    "ingredients": [
+                        "Grano Saraceno (fiocchi o chicchi)",
+                        "Latte (o bevanda vegetale)",
+                        "VERMOUTH MARTINI rosso (ridotto a sciroppo con un po' di zucchero)",
+                        "Frutta fresca di stagione (es. pere, fichi)",
+                        "Noci tritate",
+                        "Cannella in polvere"
                     ]
                 }
             ],
@@ -3010,6 +3150,19 @@
                         "Burro 30g",
                         "Salvia fresca 5-6 foglie",
                         "Sale e Pepe nero q.b."
+                    ]
+                },
+                {
+                    "title": "Patate Ripiene al Patè Toscano e Birra 11 Paralleli, Profumo di Rosmarino",
+                    "ingredients": [
+                        "Patate grandi",
+                        "PATÈ PER CROSTINO TOSCANO SAPORI & IDEE CONAD con fegatini",
+                        "BIRRA 11 PARALLELI bionda classica (per sfumare il ripieno)",
+                        "Olio Classico SAGRA extra vergine di oliva",
+                        "Cipolla",
+                        "Rosmarino fresco",
+                        "Sale",
+                        "Pepe nero"
                     ]
                 }
             ],
@@ -3239,6 +3392,20 @@
                         "Olio Extra Vergine d'Oliva q.b.",
                         "Prezzemolo fresco tritato q.b.",
                         "Sale e Pepe nero q.b."
+                    ]
+                },
+                {
+                    "title": "Risotto Cremoso al Salmone Affumicato, Limone e Crodino Classico",
+                    "ingredients": [
+                        "Riso Carnaroli (o altro riso per risotti)",
+                        "SASHIMI DI SALMONE SAPORI & IDEE CONAD limone e pepe rosa (leggermente scottato o affumicato)",
+                        "Crodino classico",
+                        "Olio Classico SAGRA extra vergine di oliva",
+                        "Brodo vegetale",
+                        "Scorza di limone biologico",
+                        "Erba cipollina",
+                        "Sale",
+                        "Pepe nero"
                     ]
                 }
             ],
