@@ -1,5 +1,5 @@
 {
-    "data_aggiornamento": "16/11/2026 14:15",
+    "data_aggiornamento": "23/11/2026 16:47",
     "database_ricette": {
         "mediterranea": {
             "colazione": [
@@ -409,6 +409,22 @@
                         "Sale",
                         "Pepe nero"
                     ]
+                },
+                {
+                    "title": "Insalata Estiva Mediterranea con Treccione Affumicato e Crema di Philadelphia al Limone",
+                    "ingredients": [
+                        "Insalata orientale Conad Percorso Qualità 125g",
+                        "Treccione Valvo affumicato (100g)",
+                        "Pomodorini ciliegino (150g)",
+                        "Olive taggiasche denocciolate (50g)",
+                        "Cetriolo (1 piccolo)",
+                        "Menta fresca (qualche foglia)",
+                        "PHILADELPHIA Light (100g)",
+                        "Succo di limone (2 cucchiai)",
+                        "Olio EVO (qb)",
+                        "Sale (qb)",
+                        "Pepe nero (qb)"
+                    ]
                 }
             ],
             "cena": [
@@ -701,6 +717,22 @@
                         "Sale",
                         "Pepe nero"
                     ]
+                },
+                {
+                    "title": "Polenta di Mais Morbida al Pecorino con Bon Roll Easy e Verdure Grigliate",
+                    "ingredients": [
+                        "Farina di mais (per polenta, 200g)",
+                        "Brodo vegetale (1L)",
+                        "PECORINO DOLCE SARDO SAPORI & DINTORNI CONAD (50g, grattugiato)",
+                        "Bon Roll Easy (tipo pollo o tacchino, 300g)",
+                        "Zucchine (2 medie)",
+                        "Melanzane (1 media)",
+                        "Peperoni (1, colore a scelta)",
+                        "Olio EVO (qb)",
+                        "Timo fresco (qb)",
+                        "Sale (qb)",
+                        "Pepe nero (qb)"
+                    ]
                 }
             ],
             "merenda": [
@@ -904,6 +936,19 @@
                         "Basilico fresco",
                         "Zucchero (per i pomodorini confit)"
                     ]
+                },
+                {
+                    "title": "Gallette Mediterranee con Crema al Philadelphia, Pomodorini e Basilico",
+                    "ingredients": [
+                        "GALLETTE DI MAIS BIOLOGICHE VERSO NATURA CONAD (4 gallette)",
+                        "PHILADELPHIA Light (70g)",
+                        "Pomodorini confit (50g)",
+                        "Basilico fresco (qualche foglia)",
+                        "Origano secco (un pizzico)",
+                        "Olio EVO (un filo)",
+                        "Sale (qb)",
+                        "Pepe nero (qb)"
+                    ]
                 }
             ]
         },
@@ -1071,6 +1116,18 @@
                         "Zucchero a velo",
                         "Frutta fresca di stagione (fragole, mirtilli)",
                         "Menta fresca"
+                    ]
+                },
+                {
+                    "title": "Smoothie Bowl Energetica con Frutta Fresca, Alpro e Biscotti Oro Ciok Sbriciolati",
+                    "ingredients": [
+                        "BEVANDE VEGETALI ALPRO (tipo mandorla o cocco, 200ml)",
+                        "Banana congelata (1)",
+                        "Frutti di bosco misti (100g)",
+                        "Semi di chia (1 cucchiaio)",
+                        "Granola (30g)",
+                        "BISCOTTI ORO CIOK SAIWA (classico o fondente, 2-3 biscotti sbriciolati)",
+                        "Miele o sciroppo d'agave (qb)"
                     ]
                 }
             ],
@@ -1373,6 +1430,26 @@
                         "Scorza d'arancia non trattata",
                         "Parmigiano Reggiano (o alternativa vegana)",
                         "Pepe nero macinato fresco"
+                    ]
+                },
+                {
+                    "title": "Burger Vegetale di Fagioli Neri su Gallette di Mais con Salsa Vegana all'Alpro",
+                    "ingredients": [
+                        "Fagioli neri precotti (400g)",
+                        "Cipolla rossa (1/2)",
+                        "Aglio (1 spicchio)",
+                        "Pangrattato (30g)",
+                        "Spezie miste (cumino, paprika dolce, qb)",
+                        "GALLETTE DI MAIS BIOLOGICHE VERSO NATURA CONAD (2 gallette, come base)",
+                        "Pomodoro (1, a fette)",
+                        "Lattuga (qualche foglia)",
+                        "BEVANDE VEGETALI ALPRO (tipo avena o soia, 50ml, per salsa)",
+                        "Senape (1 cucchiaino)",
+                        "Aceto di mele (1 cucchiaino)",
+                        "Erba cipollina (qb)",
+                        "Olio EVO (qb)",
+                        "Sale (qb)",
+                        "Pepe nero (qb)"
                     ]
                 }
             ],
@@ -1692,6 +1769,24 @@
                         "Sale",
                         "Pepe nero"
                     ]
+                },
+                {
+                    "title": "Gratin di Patate e Verdure con Crema Leggera al Pecorino e Philadelphia",
+                    "ingredients": [
+                        "Patate (400g)",
+                        "Zucchine (2 medie)",
+                        "Carote (2 medie)",
+                        "Porri (1 piccolo)",
+                        "Brodo vegetale (200ml)",
+                        "PHILADELPHIA Light (150g)",
+                        "PECORINO DOLCE SARDO SAPORI & DINTORNI CONAD (80g, grattugiato)",
+                        "Latte (o BEVANDE VEGETALI ALPRO tipo mandorla, 100ml)",
+                        "Noce moscata (qb)",
+                        "Pangrattato (30g)",
+                        "Olio EVO (qb)",
+                        "Sale (qb)",
+                        "Pepe nero (qb)"
+                    ]
                 }
             ],
             "merenda": [
@@ -1907,6 +2002,20 @@
                         "Lievito per dolci 1 cucchiaino",
                         "Estratto di vaniglia q.b.",
                         "Olio di semi per ungere la padella"
+                    ]
+                },
+                {
+                    "title": "French Toast 'Conad Fusion' con Oro Ciok, Alpro e Noci",
+                    "ingredients": [
+                        "Pane in cassetta (4 fette)",
+                        "Uova (2)",
+                        "BEVANDE VEGETALI ALPRO (tipo mandorla, 100ml)",
+                        "Zucchero di canna (2 cucchiai)",
+                        "Cannella in polvere (1 cucchiaino)",
+                        "Burro (qb, per la cottura)",
+                        "BISCOTTI ORO CIOK SAIWA (classico, 3-4 biscotti, sbriciolati)",
+                        "Noci (30g, tritate)",
+                        "Sciroppo d'acero (qb)"
                     ]
                 }
             ],
@@ -2178,6 +2287,23 @@
                         "Paprika affumicata",
                         "Coriandolo fresco",
                         "Yogurt greco o panna acida"
+                    ]
+                },
+                {
+                    "title": "Wrap Esotico di Bon Roll Easy con Salsa Yogurt e Menta su Gallette di Mais Sbriciolate",
+                    "ingredients": [
+                        "Bon Roll Easy (tipo pollo o tacchino, 150g, cotto e sfilacciato)",
+                        "Yogurt greco (100g)",
+                        "Menta fresca (qualche foglia, tritata)",
+                        "Cetriolo (1/2, tagliato a julienne)",
+                        "Insalata mista (50g)",
+                        "GALLETTE DI MAIS BIOLOGICHE VERSO NATURA CONAD (2 gallette, sbriciolate)",
+                        "Tortillas di grano (2, per i wrap)",
+                        "Spezie (curry, paprika dolce, qb)",
+                        "Succo di limone (1 cucchiaio)",
+                        "Olio EVO (un filo)",
+                        "Sale (qb)",
+                        "Pepe nero (qb)"
                     ]
                 }
             ],
@@ -2498,6 +2624,25 @@
                         "Cipollina fresca",
                         "Salsa di soia",
                         "Zenzero fresco grattugiato"
+                    ]
+                },
+                {
+                    "title": "Tacos di Pollo Sfilacciato alla Birra Peroni con Salsa Fresca e Insalata Orientale",
+                    "ingredients": [
+                        "Bon Roll Easy (tipo pollo, 300g)",
+                        "Birra Peroni (150ml)",
+                        "Cipolla (1/2)",
+                        "Peperoni (1, a striscioline)",
+                        "Pomodori pelati (200g)",
+                        "Tortillas di mais (6)",
+                        "Insalata orientale Conad Percorso Qualità 125g",
+                        "PHILADELPHIA Light (50g, per salsa)",
+                        "Coriandolo fresco (qb)",
+                        "Lime (1)",
+                        "Spezie messicane (cumino, paprika, origano, qb)",
+                        "Olio EVO (qb)",
+                        "Sale (qb)",
+                        "Pepe nero (qb)"
                     ]
                 }
             ],
@@ -2925,6 +3070,18 @@
                         "Noci tritate",
                         "Cannella in polvere"
                     ]
+                },
+                {
+                    "title": "Porridge Crema di Riso e Mais con Alpro, Frutta e Semi",
+                    "ingredients": [
+                        "Farina di riso (30g)",
+                        "Farina di mais (o semolino di mais fine, 30g)",
+                        "BEVANDE VEGETALI ALPRO (tipo avena o mandorla, 250ml)",
+                        "Acqua (100ml)",
+                        "Miele o sciroppo d'agave (1 cucchiaio)",
+                        "Frutta fresca (banana a rondelle, frutti di bosco, qb)",
+                        "Semi di chia o lino (1 cucchiaino)"
+                    ]
                 }
             ],
             "pranzo": [
@@ -3163,6 +3320,23 @@
                         "Rosmarino fresco",
                         "Sale",
                         "Pepe nero"
+                    ]
+                },
+                {
+                    "title": "Insalata Tiepida di Patate Nuove e Mais con Treccione Affumicato e Dressing all'Alpro",
+                    "ingredients": [
+                        "Patate nuove (300g)",
+                        "Mais (chicchi, 150g)",
+                        "Treccione Valvo affumicato (80g, tagliato a cubetti)",
+                        "Pomodorini ciliegino (100g, tagliati a metà)",
+                        "Rucola (50g)",
+                        "BEVANDE VEGETALI ALPRO (tipo avena o soia, 70ml, per il dressing)",
+                        "Senape di Digione (1 cucchiaino, assicurarsi senza glutine)",
+                        "Aceto di mele (1 cucchiaio)",
+                        "Olio EVO (qb)",
+                        "Erba cipollina (qb)",
+                        "Sale (qb)",
+                        "Pepe nero (qb)"
                     ]
                 }
             ],
@@ -3406,6 +3580,21 @@
                         "Erba cipollina",
                         "Sale",
                         "Pepe nero"
+                    ]
+                },
+                {
+                    "title": "Risotto Cremoso al Grano Saraceno con Asparagi, Philadelphia e Pecorino",
+                    "ingredients": [
+                        "Grano saraceno (200g)",
+                        "Asparagi (250g)",
+                        "Brodo vegetale (700ml)",
+                        "Cipolla (1/2, tritata)",
+                        "PHILADELPHIA Light (80g)",
+                        "PECORINO DOLCE SARDO SAPORI & DINTORNI CONAD (60g, grattugiato)",
+                        "Olio EVO (qb)",
+                        "Vino bianco secco (50ml, assicurarsi senza glutine, facoltativo)",
+                        "Sale (qb)",
+                        "Pepe nero (qb)"
                     ]
                 }
             ],
