@@ -1,5 +1,5 @@
 {
-    "data_aggiornamento": "23/11/2026 16:47",
+    "data_aggiornamento": "30/11/2026 17:44",
     "database_ricette": {
         "mediterranea": {
             "colazione": [
@@ -425,6 +425,19 @@
                         "Sale (qb)",
                         "Pepe nero (qb)"
                     ]
+                },
+                {
+                    "title": "Insalata Estiva di Bocconcini di Bufala, Pomodori Secchi e Uva al Profumo di Menta",
+                    "ingredients": [
+                        "BOCCONCINI DI MOZZARELLA DI BUFALA CAMPANA SAPORI & DINTORNI CONAD 270g",
+                        "POMODORI SECCHI DI CALABRIA SAPORI & DINTORNI CONAD in olio d'oliva 270g",
+                        "Uva bianca Italia Conad Percorso Qualità",
+                        "Menta fresca",
+                        "Olio extra vergine d'oliva",
+                        "Aceto balsamico di Modena",
+                        "Sale",
+                        "Pepe nero"
+                    ]
                 }
             ],
             "cena": [
@@ -733,6 +746,20 @@
                         "Sale (qb)",
                         "Pepe nero (qb)"
                     ]
+                },
+                {
+                    "title": "Pollo Rosolato al Chianti con Patate Bologna Arrosto e Pomodorini Confit",
+                    "ingredients": [
+                        "Petto di pollo",
+                        "CORTE ALLE MURA Chianti DOCG Riserva",
+                        "Patate Bologna DOP",
+                        "Pomodorini ciliegino",
+                        "Aglio",
+                        "Rosmarino fresco",
+                        "Olio extra vergine d'oliva",
+                        "Sale",
+                        "Pepe nero macinato"
+                    ]
                 }
             ],
             "merenda": [
@@ -949,6 +976,16 @@
                         "Sale (qb)",
                         "Pepe nero (qb)"
                     ]
+                },
+                {
+                    "title": "Spiedini Freddi di Mozzarella di Bufala, Olive Taggiasche e Pomodori Secchi",
+                    "ingredients": [
+                        "MERIVIO Mozzarella di latte di bufala",
+                        "POMODORI SECCHI DI CALABRIA SAPORI & DINTORNI CONAD in olio d'oliva 270g",
+                        "Olive taggiasche denocciolate",
+                        "Basilico fresco",
+                        "Stuzzicadenti"
+                    ]
                 }
             ]
         },
@@ -1128,6 +1165,16 @@
                         "Granola (30g)",
                         "BISCOTTI ORO CIOK SAIWA (classico o fondente, 2-3 biscotti sbriciolati)",
                         "Miele o sciroppo d'agave (qb)"
+                    ]
+                },
+                {
+                    "title": "Energy Parfait con Cereali al Cioccolato, Yogurt Greco e Uva Croccante",
+                    "ingredients": [
+                        "CEREALI CIOCCOLATO FITNESS NESTLÉ latte/fondente 375g",
+                        "Yogurt greco naturale",
+                        "Uva bianca Italia Conad Percorso Qualità",
+                        "Semi di chia",
+                        "Sciroppo d'acero (opzionale)"
                     ]
                 }
             ],
@@ -1450,6 +1497,21 @@
                         "Olio EVO (qb)",
                         "Sale (qb)",
                         "Pepe nero (qb)"
+                    ]
+                },
+                {
+                    "title": "Risotto Cremoso ai Funghi Porcini, Chianti e Profumo di Timo",
+                    "ingredients": [
+                        "Riso Carnaroli",
+                        "Funghi porcini freschi o secchi",
+                        "CORTE ALLE MURA Chianti DOCG Riserva",
+                        "Brodo vegetale",
+                        "Cipolla bionda",
+                        "Parmigiano Reggiano DOP",
+                        "Burro",
+                        "Timo fresco",
+                        "Olio extra vergine d'oliva",
+                        "Sale"
                     ]
                 }
             ],
@@ -1787,6 +1849,21 @@
                         "Sale (qb)",
                         "Pepe nero (qb)"
                     ]
+                },
+                {
+                    "title": "Sformato di Patate Bologna, Mozzarella di Bufala e Pomodori Secchi",
+                    "ingredients": [
+                        "Patate Bologna DOP",
+                        "MERIVIO Mozzarella di latte di bufala",
+                        "POMODORI SECCHI DI CALABRIA SAPORI & DINTORNI CONAD in olio d'oliva 270g",
+                        "Uova",
+                        "Latte",
+                        "Parmigiano Reggiano grattugiato",
+                        "Noce moscata",
+                        "Sale",
+                        "Pepe nero",
+                        "Pangrattato"
+                    ]
                 }
             ],
             "merenda": [
@@ -2016,6 +2093,17 @@
                         "BISCOTTI ORO CIOK SAIWA (classico, 3-4 biscotti, sbriciolati)",
                         "Noci (30g, tritate)",
                         "Sciroppo d'acero (qb)"
+                    ]
+                },
+                {
+                    "title": "Magic Milk Cereal Bowl Tropicale con Frutta Fresca e Uva",
+                    "ingredients": [
+                        "CEREALI CIOCCOLATO FITNESS NESTLÉ latte/fondente 375g",
+                        "Latte intero",
+                        "Uva bianca Italia Conad Percorso Qualità",
+                        "Banana",
+                        "Mango",
+                        "CANNUCCCE MAGIC MILK POLARETTI cioccolato/fragola x7"
                     ]
                 }
             ],
@@ -2304,6 +2392,22 @@
                         "Olio EVO (un filo)",
                         "Sale (qb)",
                         "Pepe nero (qb)"
+                    ]
+                },
+                {
+                    "title": "Kebab Bowl Mediterraneo con Patate Speziate e Salsa Tzatziki Rivisitata",
+                    "ingredients": [
+                        "Kebab di pollo 300g",
+                        "Patate Bologna DOP",
+                        "Yogurt naturale greco",
+                        "Cetriolo",
+                        "Aglio",
+                        "Menta fresca",
+                        "Paprika dolce",
+                        "Origano",
+                        "Olio extra vergine d'oliva",
+                        "Succo di limone",
+                        "Sale"
                     ]
                 }
             ],
@@ -2643,6 +2747,19 @@
                         "Olio EVO (qb)",
                         "Sale (qb)",
                         "Pepe nero (qb)"
+                    ]
+                },
+                {
+                    "title": "Wurstel Wudy 'Hot Dog' Americani con Salsa Agrodolce all'Uva e Cipolle Caramellate",
+                    "ingredients": [
+                        "WURSTEL WUDY AIA classico 300g",
+                        "Uva bianca Italia Conad Percorso Qualità",
+                        "Cipolla rossa",
+                        "Aceto di mele",
+                        "Zucchero di canna",
+                        "Panini per hot dog",
+                        "Senape di Digione",
+                        "Maionese"
                     ]
                 }
             ],
@@ -3338,6 +3455,20 @@
                         "Sale (qb)",
                         "Pepe nero (qb)"
                     ]
+                },
+                {
+                    "title": "Insalata Tiepida di Grano Saraceno con Kebab di Pollo, Bocconcini di Bufala e Pomodori Secchi",
+                    "ingredients": [
+                        "Chicchi di Grano Saraceno",
+                        "Kebab di pollo 300g",
+                        "BOCCONCINI DI MOZZARELLA DI BUFALA CAMPANA SAPORI & DINTORNI CONAD 270g",
+                        "POMODORI SECCHI DI CALABRIA SAPORI & DINTORNI CONAD in olio d'oliva 270g",
+                        "Rucola fresca",
+                        "Olio extra vergine d'oliva",
+                        "Succo di limone",
+                        "Sale",
+                        "Pepe nero"
+                    ]
                 }
             ],
             "cena": [
@@ -3596,6 +3727,20 @@
                         "Sale (qb)",
                         "Pepe nero (qb)"
                     ]
+                },
+                {
+                    "title": "Spiedini di Pollo Kebab e Patate Arrosto al Chianti con Rosmarino",
+                    "ingredients": [
+                        "Kebab di pollo 300g",
+                        "Patate Bologna DOP",
+                        "CORTE ALLE MURA Chianti DOCG Riserva",
+                        "Rosmarino fresco",
+                        "Aglio",
+                        "Olio extra vergine d'oliva",
+                        "Sale",
+                        "Pepe nero",
+                        "Spiedini di legno"
+                    ]
                 }
             ],
             "merenda": [
@@ -3683,6 +3828,19 @@
                         "100g Gelato Senza Zuccheri Aggiunti Piacersi Conad yogurt",
                         "100ml Succhi Pfanner (gusto frutti rossi)",
                         "foglie di menta fresca per decorare"
+                    ]
+                },
+                {
+                    "title": "Cialde Croccanti di Mais e Grano Saraceno con Crema di Mozzarella di Bufala e Uva Caramellata",
+                    "ingredients": [
+                        "Farina di mais",
+                        "Farina di Grano Saraceno",
+                        "Acqua",
+                        "Sale",
+                        "MERIVIO Mozzarella di latte di bufala",
+                        "Uva bianca Italia Conad Percorso Qualità",
+                        "Miele",
+                        "Olio extra vergine d'oliva"
                     ]
                 }
             ]
