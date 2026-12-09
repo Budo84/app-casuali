@@ -1,31 +1,27 @@
 # 🛒 Spesa Magica
 
-La lista della spesa divertente per bambini (dai 6 anni). Il grande prepara la lista, il bambino spunta i prodotti al supermercato e intanto vince stelle e adesivi.
+Scrivi o incolla la lista della spesa, una cosa per riga: diventa una lista di carte con **immagine + parola** che il bambino spunta toccandole.
 
-## Cosa fa
-- **Area dei grandi** (si apre tenendo premuto il 🔒 per 1 secondo): scegli i prodotti per reparto toccando le figure (più tocchi = più pezzi), aggiungi prodotti tuoi con l'emoji che preferisci.
-- **Modalità bambino**: carte grandi con immagini, nomi in STAMPATELLO, quantità mostrate con le figurine da contare.
-  - 🔊 la voce legge il nome del prodotto (utile per chi sta imparando a leggere)
-  - 🐻 l'orsetto dice cosa cercare dopo e fa i complimenti
-  - 🛒 il carrello avanza verso il traguardo 🏁 a ogni prodotto preso
-  - ✨ coriandoli, suoni, ⭐ una stella per ogni prodotto
-  - 🏆 a fine spesa si vince un adesivo nuovo per l'album (24 animali da collezionare)
-- I prodotti sono raggruppati per reparto, così si gira il supermercato in ordine.
-- **↺ Togli spunte**: riusa la stessa lista la settimana dopo.
-- Funziona **offline** e salva tutto sul telefono (niente account, niente dati inviati).
+## Come si usa
+1. Incolla la lista (anche copiata dalle Note del telefono), una cosa per riga.
+   Puoi scrivere le quantità così: `3 mele` oppure `yogurt x4`.
+2. Tocca **✨ Crea la lista**.
+3. Il bambino tocca la carta quando mette il prodotto nel carrello: ✅, suono, coriandoli. Il tasto 🔊 legge il nome ad alta voce.
+4. Quando ha preso tutto: coppa 🏆 e festa.
+5. Con la matita ✏️ torni al testo per cambiare la lista.
+
+Funziona anche senza connessione e ricorda la lista.
 
 ## Pubblicarla su GitHub Pages
-1. Crea un nuovo repository su GitHub (es. `spesa-magica`), anche pubblico.
-2. Carica **tutti i file di questa cartella** nella radice del repository (*Add file → Upload files*), inclusa la cartella `icons`.
-3. Vai su **Settings → Pages**, in *Source* scegli **Deploy from a branch**, branch `main`, cartella `/ (root)`, e salva.
+1. Crea un repository su GitHub (es. `spesa-magica`).
+2. Carica tutti i file di questa cartella, compresa la cartella `icons`.
+3. **Settings → Pages** → *Deploy from a branch* → `main`, cartella `/ (root)` → Save.
 4. Dopo 1–2 minuti l'app è su `https://TUO-NOME.github.io/spesa-magica/`.
 
 ## Installarla sul telefono
-- **Android (Chrome)**: apri il link → menu **⋮** → **Installa app**.
-- **iPhone/iPad (Safari)**: apri il link → **Condividi** ⬆️ → **Aggiungi alla schermata Home**.
+- **Android (Chrome)**: menu ⋮ → **Installa app**.
+- **iPhone (Safari)**: **Condividi** ⬆️ → **Aggiungi alla schermata Home**.
 
-## Modifiche
-- I prodotti, gli adesivi e le frasi di complimento sono in `data.js`.
-- Dopo una modifica, cambia `spesa-magica-v1` in `sw.js` (es. `v2`), così i telefoni scaricano la nuova versione (si aggiorna alla seconda apertura).
-
-Nota: su iPhone i suoni non si sentono se l'interruttore silenzioso è attivo.
+## Aggiungere immagini
+Le parole riconosciute sono in `data.js` (es. `'banan': '🍌'`, basta l'inizio della parola). Se una parola non è riconosciuta compare 🛒.
+Dopo una modifica cambia il numero di versione in `sw.js` (`spesa-magica-v2` → `v3`).

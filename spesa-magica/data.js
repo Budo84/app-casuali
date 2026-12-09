@@ -1,50 +1,58 @@
-// Catalogo prodotti: [nome, emoji]
-const CATS = [
-  { id: 'frutta', name: 'Frutta', emoji: '🍎', color: '#FF6B6B', items: [
-    ['Mele','🍎'],['Banane','🍌'],['Arance','🍊'],['Pere','🍐'],['Uva','🍇'],['Fragole','🍓'],
-    ['Limoni','🍋'],['Anguria','🍉'],['Pesche','🍑'],['Kiwi','🥝'],['Ananas','🍍'],['Ciliegie','🍒'],
-    ['Mirtilli','🫐'],['Cocco','🥥'] ]},
-  { id: 'verdura', name: 'Verdura', emoji: '🥕', color: '#40A86B', items: [
-    ['Carote','🥕'],['Pomodori','🍅'],['Patate','🥔'],['Cetrioli','🥒'],['Broccoli','🥦'],['Insalata','🥬'],
-    ['Cipolle','🧅'],['Aglio','🧄'],['Peperoni','🫑'],['Mais','🌽'],['Melanzane','🍆'],['Funghi','🍄'],
-    ['Avocado','🥑'] ]},
-  { id: 'frigo', name: 'Latte e frigo', emoji: '🥛', color: '#4EA8DE', items: [
-    ['Latte','🥛'],['Formaggio','🧀'],['Mozzarella','🧀'],['Burro','🧈'],['Uova','🥚'],['Yogurt','🥣'],
-    ['Prosciutto','🥓'] ]},
-  { id: 'pane', name: 'Pane e pasta', emoji: '🍞', color: '#F4A261', items: [
-    ['Pane','🍞'],['Pasta','🍝'],['Riso','🍚'],['Cornetti','🥐'],['Baguette','🥖'],['Pizza','🍕'],
-    ['Cereali','🥣'],['Grissini','🥨'],['Farina','🌾'],['Piadine','🫓'] ]},
-  { id: 'carne', name: 'Carne e pesce', emoji: '🍗', color: '#E76F51', items: [
-    ['Pollo','🍗'],['Carne','🥩'],['Pesce','🐟'],['Gamberi','🍤'],['Würstel','🌭'],['Hamburger','🍔'],
-    ['Salame','🍖'],['Tonno','🐠'] ]},
-  { id: 'dispensa', name: 'Dispensa', emoji: '🥫', color: '#B5838D', items: [
-    ['Olio','🫒'],['Sale','🧂'],['Miele','🍯'],['Marmellata','🫙'],['Passata','🥫'],['Fagioli','🫘'],
-    ['Caffè','☕'],['Tè','🍵'],['Arachidi','🥜'] ]},
-  { id: 'dolci', name: 'Dolci e snack', emoji: '🍪', color: '#B76EF0', items: [
-    ['Biscotti','🍪'],['Cioccolato','🍫'],['Caramelle','🍬'],['Gelato','🍦'],['Ciambelle','🍩'],
-    ['Merendine','🧁'],['Popcorn','🍿'],['Torta','🎂'],['Lecca-lecca','🍭'] ]},
-  { id: 'bevande', name: 'Bevande', emoji: '🧃', color: '#2BB3D6', items: [
-    ['Acqua','💧'],['Succo','🧃'],['Bibita','🥤'],['Tè freddo','🧋'] ]},
-  { id: 'casa', name: 'Casa e igiene', emoji: '🧼', color: '#7FA046', items: [
-    ['Carta igienica','🧻'],['Sapone','🧼'],['Spazzolino','🪥'],['Shampoo','🧴'],['Spugne','🧽'],
-    ['Detersivo','🫧'],['Sacchetti','🛍️'],['Pannolini','👶'],['Lampadine','💡'],['Pile','🔋'] ]},
-  { id: 'animali', name: 'Animali', emoji: '🐾', color: '#E9A400', items: [
-    ['Cibo cane','🐶'],['Cibo gatto','🐱'],['Cibo pesci','🐠'] ]},
-];
+// Parole → immagine. Basta l'inizio della parola (senza accenti), es. "banan" vale per banana e banane.
+// Le parole più lunghe hanno la precedenza (es. "melanzan" prima di "mel").
+const EMOJI = {
+  // frutta
+  'mel': '🍎', 'banan': '🍌', 'aranc': '🍊', 'mandarin': '🍊', 'clementin': '🍊', 'per': '🍐', 'uva': '🍇',
+  'fragol': '🍓', 'limon': '🍋', 'anguri': '🍉', 'cocomer': '🍉', 'melon': '🍈', 'pesc': '🍑', 'albicocc': '🍑',
+  'kiwi': '🥝', 'anana': '🍍', 'ciliegi': '🍒', 'mirtill': '🫐', 'cocco': '🥥', 'frutta': '🍎', 'mango': '🥭',
+  'prugn': '🍑', 'lampon': '🍓', 'castagn': '🌰', 'noc': '🌰',
+  // verdura
+  'carot': '🥕', 'pomodor': '🍅', 'pelati': '🥫', 'passata': '🥫', 'patat': '🥔', 'cetriol': '🥒', 'zucchin': '🥒',
+  'broccol': '🥦', 'cavol': '🥦', 'insalat': '🥬', 'lattug': '🥬', 'spinac': '🥬', 'cipoll': '🧅', 'aglio': '🧄',
+  'peperon': '🫑', 'peperoncin': '🌶️', 'mais': '🌽', 'melanzan': '🍆', 'fungh': '🍄', 'avocado': '🥑',
+  'zucca': '🎃', 'verdur': '🥦', 'basilic': '🌿', 'prezzemol': '🌿', 'piselli': '🫛', 'fagiol': '🫘',
+  'ceci': '🫘', 'lenticch': '🫘', 'olive': '🫒',
+  // frigo
+  'latte': '🥛', 'formagg': '🧀', 'parmigian': '🧀', 'grana': '🧀', 'mozzarell': '🧀', 'ricott': '🧀',
+  'stracchin': '🧀', 'burro': '🧈', 'uov': '🥚', 'yogurt': '🥣', 'panna': '🥛', 'prosciutt': '🥓',
+  'salam': '🍖', 'mortadell': '🍖', 'pancett': '🥓', 'speck': '🥓', 'bresaol': '🍖',
+  // pane e pasta
+  'pane': '🍞', 'pan ': '🍞', 'pan di stelle': '🍪', 'gocciole': '🍪', 'oreo': '🍪', 'kinder': '🍫','panin': '🥖', 'baguette': '🥖', 'pasta': '🍝', 'spaghett': '🍝', 'penne': '🍝',
+  'fusill': '🍝', 'tortellin': '🥟', 'ravioli': '🥟', 'gnocch': '🥔', 'riso': '🍚', 'cornett': '🥐',
+  'brioche': '🥐', 'croissant': '🥐', 'pizza': '🍕', 'cereal': '🥣', 'grissin': '🥨', 'cracker': '🍘',
+  'fette biscottate': '🍞', 'farina': '🌾', 'piadin': '🫓', 'focacci': '🍞', 'tramezzin': '🥪', 'toast': '🥪',
+  // carne e pesce
+  'pollo': '🍗', 'tacchin': '🍗', 'carne': '🥩', 'bistecc': '🥩', 'macinat': '🥩', 'manzo': '🥩',
+  'maiale': '🥩', 'salsicc': '🌭', 'wurstel': '🌭', 'hamburger': '🍔', 'polpett': '🧆', 'pesce': '🐟',
+  'salmon': '🐟', 'merluzz': '🐟', 'tonno': '🐟', 'gamber': '🍤', 'cozze': '🦪', 'vongol': '🦪',
+  'calamar': '🦑', 'polpo': '🐙', 'bastoncin': '🐟', 'cotolett': '🍗',
+  // dispensa
+  'olio': '🫒', 'sale': '🧂', 'pepe': '🧂', 'zucchero': '🍬', 'miele': '🍯', 'marmellat': '🫙',
+  'nutella': '🍫', 'crema': '🍫', 'caffe': '☕', 'the': '🍵', 'te ': '🍵', 'camomill': '🍵', 'tisan': '🍵',
+  'aceto': '🫙', 'maionese': '🫙', 'ketchup': '🍅', 'senape': '🫙', 'brodo': '🍲', 'dado': '🍲',
+  'arachid': '🥜', 'mandorl': '🥜', 'nocciol': '🌰', 'lievito': '🧁', 'pangrattato': '🍞', 'sugo': '🥫',
+  'pesto': '🌿', 'scatolett': '🥫', 'mais in scatola': '🌽',
+  // dolci e snack
+  'biscott': '🍪', 'cioccolat': '🍫', 'caramell': '🍬', 'gelat': '🍦', 'ghiacciol': '🍧', 'ciambell': '🍩',
+  'merendin': '🧁', 'muffin': '🧁', 'popcorn': '🍿', 'torta': '🎂', 'lecca': '🍭', 'patatin': '🍟',
+  'chips': '🍟', 'budino': '🍮', 'crostat': '🥧', 'wafer': '🍫', 'snack': '🍫', 'chewing': '🍬', 'gomm': '🍬',
+  'pandoro': '🎂', 'panettone': '🎂', 'dolc': '🍰', 'cono': '🍦', 'pancake': '🥞', 'waffle': '🧇',
+  // bevande
+  'acqua': '💧', 'succ': '🧃', 'spremut': '🧃', 'bibit': '🥤', 'coca': '🥤', 'aranciata': '🥤',
+  'the freddo': '🧋', 'te freddo': '🧋', 'vino': '🍷', 'birra': '🍺', 'spumante': '🍾', 'prosecco': '🍾',
+  'latte di': '🥛', 'ghiaccio': '🧊',
+  // casa e igiene
+  'carta igienica': '🧻', 'carta': '🧻', 'scottex': '🧻', 'fazzolett': '🤧', 'tovagliol': '🧻',
+  'sapone': '🧼', 'bagnoschiuma': '🧴', 'shampoo': '🧴', 'balsamo': '🧴', 'crema mani': '🧴', 'crema corpo': '🧴', 'deodorant': '🧴',
+  'dentifricio': '🪥', 'spazzolin': '🪥', 'spugn': '🧽', 'detersiv': '🫧', 'ammorbident': '🫧',
+  'candeggin': '🫧', 'sgrassator': '🫧', 'piatti': '🍽️', 'sacchett': '🛍️', 'sacchi': '🗑️',
+  'spazzatura': '🗑️', 'pannolin': '👶', 'salviett': '🧻', 'lampadin': '💡', 'pile': '🔋', 'batteri': '🔋',
+  'cerott': '🩹', 'alluminio': '🧻', 'pellicola': '🧻', 'stuzzicadent': '🪥', 'fiammifer': '🔥',
+  'candel': '🕯️', 'fiori': '💐', 'piant': '🪴', 'regalo': '🎁', 'palloncin': '🎈',
+  // animali
+  'cane': '🐶', 'crocchett': '🐶', 'gatt': '🐱', 'croccantin': '🐱', 'sabbiett': '🐱', 'pesci': '🐠',
+  // scuola
+  'quadern': '📒', 'matit': '✏️', 'penn': '🖊️', 'pennarell': '🖍️', 'colla': '🧴', 'gomma': '🧽'
+};
 
-const CUSTOM_CAT = { id: 'altro', name: 'Altro', emoji: '✨', color: '#7D8597' };
-
-// Emoji tra cui scegliere per i prodotti personalizzati
-const PICK_EMOJI = ['🛒','⭐','🎁','🥫','🧃','🍪','🍬','🧀','🥛','🍞','🍎','🥕','🍝','🥤','🍫','🍦',
-  '🧁','🥜','🍯','🧂','🌶️','🫒','🍋','🥥','🍄','🧴','🧻','🐶','🎈','🌸','🕯️','🖍️','📒','🎂','🍼','🧸','🔋','🩹'];
-
-// Adesivi da collezionare: [emoji, nome]
-const STICKERS = [
-  ['🦁','Leone'],['🐯','Tigre'],['🐼','Panda'],['🐨','Koala'],['🦊','Volpe'],['🐸','Rana'],
-  ['🐵','Scimmietta'],['🦄','Unicorno'],['🐙','Polpo'],['🦋','Farfalla'],['🐢','Tartaruga'],['🐬','Delfino'],
-  ['🦖','Dinosauro'],['🐧','Pinguino'],['🦉','Gufo'],['🐝','Ape'],['🐞','Coccinella'],['🦒','Giraffa'],
-  ['🐘','Elefante'],['🦓','Zebra'],['🐳','Balena'],['🦜','Pappagallo'],['🦔','Riccio'],['🐰','Coniglio']
-];
-
-const CHEERS = ['Bravo!','Super!','Fantastico!','Evviva!','Grande!','Che campione!','Ottimo lavoro!','Sei un mito!','Perfetto!','Wow!'];
-const CHEER_EMOJI = ['🎉','⭐','🥳','👏','🌟','💪','🚀'];
+const CHEERS = ['Bravo!', 'Super!', 'Evviva!', 'Grande!', 'Fantastico!', 'Perfetto!', 'Wow!', 'Che campione!'];

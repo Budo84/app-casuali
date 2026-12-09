@@ -1,5 +1,5 @@
 // Cambia il numero di versione quando modifichi i file, così i telefoni scaricano l'aggiornamento
-const CACHE = 'spesa-magica-v1';
+const CACHE = 'spesa-magica-v2';
 const ASSETS = [
   './', './index.html', './style.css', './data.js', './app.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'
