@@ -1,387 +1,662 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gestione Pizze</title>
-    <link rel="manifest" href="./manifest.json">
-    <meta name="theme-color" content="#e74c3c">
-    <style>
-        :root {
-            --primary: #e74c3c;
-            --bg: #f4f4f4;
-            --text: #333;
-            --card-bg: #fff;
-        }
-        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); margin: 0; padding-bottom: 80px; }
-        
-        header { background: var(--primary); color: white; padding: 1rem; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 5px rgba(0,0,0,0.2); display:flex; justify-content:space-between; align-items:center; }
-        h1 { margin: 0; font-size: 1.2rem; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le mie pizze</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#C0392B">
+<link rel="icon" type="image/png" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pizze">
+<style>
+  :root {
+    --red: #C0392B; --red-d: #962D22; --red-l: #FBEAE8;
+    --cream: #FFF9F2; --ink: #2B2522; --muted: #7A706A; --line: #EEE6DE;
+    --white-cat: #9AA5AE; --gold: #F2B01E; --green: #2E8B57; --r: 16px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--cream); color: var(--ink); font-size: 16px; line-height: 1.4; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 0; background: none; padding: 0; }
+  .hidden { display: none !important; }
 
-        .search-container { padding: 1rem; background: white; border-bottom: 1px solid #ddd; }
-        input[type="text"], select, textarea { width: 100%; padding: 12px; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; font-size: 16px; background: #f9f9f9; }
-        
-        /* Filtri a pillola */
-        .filters { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; -webkit-overflow-scrolling: touch; }
-        .filter-chip { background: #eee; padding: 8px 16px; border-radius: 20px; font-size: 0.9rem; cursor: pointer; border: none; transition: 0.2s; white-space: nowrap;}
-        .filter-chip.active { background: var(--primary); color: white; }
+  header {
+    position: sticky; top: 0; z-index: 20; background: var(--red); color: #fff;
+    padding: calc(10px + env(safe-area-inset-top)) 14px 12px; box-shadow: 0 2px 8px rgba(0,0,0,.15);
+  }
+  .bar { display: flex; align-items: center; gap: 10px; max-width: 900px; margin: 0 auto; }
+  .bar h1 { flex: 1; margin: 0; font-size: 21px; }
+  .bar h1 small { font-weight: 600; opacity: .8; font-size: 14px; margin-left: 4px; }
+  .hbtn { width: 42px; height: 42px; border-radius: 12px; background: rgba(255,255,255,.18); font-size: 20px; color: #fff; }
+  .search { max-width: 900px; margin: 10px auto 0; position: relative; }
+  .search input { width: 100%; padding: 12px 40px 12px 14px; border-radius: 12px; border: 0; font-size: 16px; outline: none; }
+  .search .clear { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; border-radius: 50%; color: var(--muted); font-size: 18px; }
 
-        /* Griglia Pizze */
-        .pizza-list { padding: 1rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem; }
-        .pizza-card { background: var(--card-bg); border-radius: 12px; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.1); position: relative; border-top: 4px solid #ccc; }
-        .pizza-card.Rossa { border-top-color: var(--primary); }
-        .pizza-card.Bianca { border-top-color: #bdc3c7; }
+  .tools { max-width: 900px; margin: 0 auto; padding: 10px 14px 0; }
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: none; padding: 8px 14px; border-radius: 999px; background: #fff; border: 1.5px solid var(--line); font-size: 14px; font-weight: 700; white-space: nowrap; }
+  .chip.on { background: var(--red); border-color: var(--red); color: #fff; }
+  .row2 { display: flex; gap: 8px; align-items: center; }
+  .row2 select { flex: 1; padding: 9px 10px; border-radius: 10px; border: 1.5px solid var(--line); background: #fff; font-size: 14px; font-weight: 600; }
+  .ingbtn { padding: 9px 12px; border-radius: 10px; border: 1.5px solid var(--line); background: #fff; font-size: 14px; font-weight: 700; white-space: nowrap; }
+  .ingbtn.on { border-color: var(--red); color: var(--red); background: var(--red-l); }
+  .ingpanel { margin-top: 10px; background: #fff; border-radius: 14px; padding: 12px; border: 1.5px solid var(--line); }
+  .ingpanel p { margin: 0 0 8px; font-size: 13px; color: var(--muted); }
+  .ingpanel .chips { flex-wrap: wrap; overflow: visible; max-height: 190px; overflow-y: auto; }
+  .ingpanel .chip { padding: 6px 11px; font-size: 13px; }
+  .ingpanel .chip small { opacity: .6; margin-left: 3px; }
 
-        /* Immagini */
-        .pizza-img-container { width: 100%; height: 180px; background: #eee; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-        .pizza-img-container img { width: 100%; height: 100%; object-fit: cover; }
-        .pizza-placeholder { font-size: 3rem; }
+  .count { max-width: 900px; margin: 6px auto 0; padding: 0 16px; font-size: 13px; color: var(--muted); font-weight: 600; }
+  .list { max-width: 900px; margin: 0 auto; padding: 8px 14px calc(100px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 10px; }
+  .card { display: flex; gap: 12px; align-items: center; background: #fff; border-radius: var(--r); padding: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.06); text-align: left; width: 100%; border-left: 5px solid var(--white-cat); }
+  .card.Rossa { border-left-color: var(--red); }
+  .thumb { flex: none; width: 72px; height: 72px; border-radius: 12px; background: #F4EDE6; display: grid; place-items: center; font-size: 34px; overflow: hidden; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .card .body { flex: 1; min-width: 0; }
+  .card .name { font-weight: 800; font-size: 16px; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .card .ings { font-size: 13.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+  .card .meta { display: flex; gap: 8px; align-items: center; font-size: 12.5px; color: var(--muted); margin-top: 4px; flex-wrap: wrap; }
+  .stars-s { color: var(--gold); letter-spacing: -1px; }
+  .fav { color: var(--red); }
+  .empty { grid-column: 1 / -1; text-align: center; color: var(--muted); padding: 40px 10px; }
+  .empty div { font-size: 48px; }
 
-        /* Contenuto Card */
-        .card-content { padding: 1rem; padding-top: 2.5rem; position: relative; }
-        .card-header { margin-bottom: 5px; }
-        .pizza-name { font-weight: bold; font-size: 1.1rem; }
-        .pizza-season { font-size: 0.75rem; background: #e8f5e9; color: #2ecc71; padding: 2px 8px; border-radius: 4px; text-transform: uppercase; display:inline-block; margin-top:4px;}
-        .pizza-ingredients { font-size: 0.9rem; color: #666; line-height: 1.4; margin-top: 5px; }
+  .fab {
+    position: fixed; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 30;
+    width: 60px; height: 60px; border-radius: 50%; background: var(--red); color: #fff; font-size: 30px;
+    box-shadow: 0 6px 16px rgba(192,57,43,.4);
+  }
 
-        /* Bottoni Azione (Edit/Delete) */
-        .card-actions { position: absolute; top: -20px; right: 10px; display: flex; gap: 8px; }
-        .action-btn { width: 35px; height: 35px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1rem; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.2); border: none; background: white; }
-        .edit-btn { color: #2980b9; }
-        .delete-btn { color: #c0392b; }
+  /* finestre */
+  .modal { position: fixed; inset: 0; z-index: 50; background: rgba(30,20,15,.5); display: flex; align-items: flex-end; justify-content: center; animation: fade .2s; }
+  .sheet {
+    background: #fff; width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto; border-radius: 22px 22px 0 0;
+    padding: 18px 18px calc(18px + env(safe-area-inset-bottom)); animation: up .25s ease-out;
+  }
+  @media (min-width: 700px) { .modal { align-items: center; } .sheet { border-radius: 22px; } }
+  .sheet h2 { margin: 0 0 12px; font-size: 20px; }
+  .x { float: right; width: 36px; height: 36px; border-radius: 50%; background: #F4EDE6; font-size: 18px; margin: -4px -4px 0 8px; }
+  .lbl { display: block; font-size: 13px; font-weight: 800; color: var(--muted); margin: 14px 0 6px; text-transform: uppercase; letter-spacing: .3px; }
+  .inp { width: 100%; padding: 12px; border-radius: 12px; border: 1.5px solid var(--line); background: #FDFBF8; font-size: 16px; outline: none; }
+  .inp:focus { border-color: var(--red); background: #fff; }
+  textarea.inp { resize: vertical; min-height: 70px; }
+  .seg { display: flex; gap: 8px; }
+  .seg button { flex: 1; padding: 11px; border-radius: 12px; border: 1.5px solid var(--line); font-weight: 800; }
+  .seg button.on { background: var(--red); color: #fff; border-color: var(--red); }
+  .seg button.on.b { background: #6F7B85; border-color: #6F7B85; }
+  .photo { width: 100%; aspect-ratio: 16/10; border-radius: 14px; background: #F4EDE6; display: grid; place-items: center; overflow: hidden; position: relative; font-size: 15px; font-weight: 700; color: var(--muted); }
+  .photo img { width: 100%; height: 100%; object-fit: cover; }
+  .photo input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .photo-actions { display: flex; gap: 8px; margin-top: 6px; }
+  .photo-actions button { font-size: 13px; font-weight: 700; color: var(--red); padding: 4px 6px; }
+  .btn { display: block; width: 100%; padding: 14px; border-radius: 14px; background: var(--red); color: #fff; font-weight: 800; font-size: 17px; margin-top: 16px; }
+  .btn:active { background: var(--red-d); }
+  .btn.sec { background: #F4EDE6; color: var(--ink); margin-top: 8px; }
+  .btn.green { background: var(--green); }
+  .btn.danger { background: #fff; color: var(--red); border: 1.5px solid var(--red-l); }
+  .help { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
 
-        /* Modale */
-        #addModal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center; }
-        .modal-content { background: white; width: 90%; max-width: 500px; padding: 20px; border-radius: 12px; max-height: 90vh; overflow-y: auto; }
-        .btn-primary { background: var(--primary); color: white; border: none; padding: 12px; border-radius: 8px; width: 100%; font-size: 1rem; margin-top: 10px; cursor: pointer; }
-        .btn-secondary { background: #ddd; color: #333; border: none; padding: 10px; border-radius: 8px; width: 100%; margin-top: 5px; cursor: pointer; }
+  /* dettaglio */
+  .d-photo { margin: -18px -18px 14px; aspect-ratio: 16/10; background: #F4EDE6; display: grid; place-items: center; font-size: 72px; overflow: hidden; border-radius: 22px 22px 0 0; }
+  .d-photo img { width: 100%; height: 100%; object-fit: cover; }
+  .d-name { font-size: 22px; font-weight: 800; margin: 0; line-height: 1.25; }
+  .badges { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .badge { font-size: 12.5px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: #F4EDE6; }
+  .badge.Rossa { background: var(--red-l); color: var(--red); }
+  .badge.Bianca { background: #EEF1F3; color: #56626B; }
+  .rate { display: flex; align-items: center; gap: 2px; margin-top: 12px; }
+  .rate button { font-size: 30px; color: #DDD3CA; line-height: 1; padding: 0 2px; }
+  .rate button.on { color: var(--gold); }
+  .rate .heart { margin-left: auto; font-size: 28px; }
+  .ingchips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ingchips span { background: #F4EDE6; padding: 5px 11px; border-radius: 999px; font-size: 14px; font-weight: 600; }
+  .ingchips span.base { opacity: .55; }
+  .notes { white-space: pre-wrap; background: #FFFBEF; border-radius: 12px; padding: 12px; font-size: 15px; border: 1px solid #F3E6C4; }
+  .made { display: flex; align-items: center; gap: 10px; background: #EEF7F1; border-radius: 14px; padding: 12px; margin-top: 16px; }
+  .made .n { font-size: 26px; font-weight: 900; color: var(--green); min-width: 36px; text-align: center; }
+  .made .t { flex: 1; font-size: 14px; color: #3D5A47; }
+  .made button { background: var(--green); color: #fff; font-weight: 800; padding: 10px 12px; border-radius: 12px; font-size: 14px; }
+  .history { font-size: 13px; color: var(--muted); margin: 8px 2px 0; }
+  .history button { color: var(--red); font-weight: 700; font-size: 13px; }
+  .two { display: flex; gap: 8px; }
+  .two .btn { margin-top: 16px; }
 
-        /* Upload Foto */
-        .file-input-container { position: relative; margin-bottom: 15px; }
-        .file-input-button { background: #3498db; color: white; padding: 10px; border-radius: 8px; text-align: center; cursor: pointer; display: block; }
-        #newImageInput { position: absolute; top: 0; right: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
-        #imagePreview { max-width: 100%; max-height: 200px; display:none; border-radius: 8px; margin-top: 10px; margin: 0 auto; display: block;}
+  .stat { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
 
-        /* FAB */
-        .fab { position: fixed; bottom: 20px; right: 20px; background: var(--primary); color: white; width: 56px; height: 56px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 24px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); cursor: pointer; border: none; z-index: 90; }
-    </style>
+  #toast { position: fixed; left: 50%; top: calc(14px + env(safe-area-inset-top)); transform: translate(-50%, -20px); background: var(--ink); color: #fff; padding: 11px 16px; border-radius: 12px; font-weight: 600; font-size: 15px; opacity: 0; pointer-events: none; transition: .25s; z-index: 60; max-width: 90vw; text-align: center; }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+  @keyframes fade { from { opacity: 0; } }
+  @keyframes up { from { transform: translateY(40px); opacity: .5; } }
+</style>
 </head>
 <body>
-
 <header>
-    <h1>🍕 Archivio Pizze</h1>
+  <div class="bar">
+    <h1>🍕 Le mie pizze <small id="total"></small></h1>
+    <button class="hbtn" id="openMenu" aria-label="Backup e impostazioni">⋯</button>
+  </div>
+  <div class="search">
+    <input id="q" type="search" placeholder="Cerca nome, ingrediente o nota…" autocomplete="off">
+    <button class="clear hidden" id="clearQ" aria-label="Cancella">✕</button>
+  </div>
 </header>
 
-<div class="search-container">
-    <input type="text" id="searchInput" placeholder="Cerca pizza o ingrediente..." onkeyup="renderPizzas()">
-    <div class="filters">
-        <button class="filter-chip active" onclick="setFilter('Tutte', this)">Tutte</button>
-        <button class="filter-chip" onclick="setFilter('Rossa', this)">Rosse</button>
-        <button class="filter-chip" onclick="setFilter('Bianca', this)">Bianche</button>
-    </div>
-    <div class="filters" style="margin-top: 5px;">
-        <select id="seasonFilter" onchange="renderPizzas()" style="padding: 5px; border-radius: 20px; border: 1px solid #ccc;">
-            <option value="">📅 Tutte le stagioni</option>
-            <option value="Tutto l'anno">Tutto l'anno</option>
-            <option value="Estate">Estate</option>
-            <option value="Inverno">Inverno</option>
-            <option value="Primavera">Primavera</option>
-            <option value="Autunno">Autunno</option>
-        </select>
-    </div>
+<div class="tools">
+  <div class="chips" id="filters"></div>
+  <div class="row2">
+    <select id="sort" aria-label="Ordina">
+      <option value="name">Ordina: A → Z</option>
+      <option value="recent">Ordina: aggiunte di recente</option>
+      <option value="made">Ordina: le più fatte</option>
+      <option value="last">Ordina: fatte di recente</option>
+      <option value="rating">Ordina: voto</option>
+    </select>
+    <button class="ingbtn" id="ingToggle">🧀 Ingredienti</button>
+  </div>
+  <div class="ingpanel hidden" id="ingPanel">
+    <p>Tocca uno o più ingredienti: vedi le pizze che li contengono tutti.</p>
+    <div class="chips" id="ingChips"></div>
+  </div>
 </div>
-
-<div class="pizza-list" id="pizzaList"></div>
-
-<button class="fab" onclick="openModal()">+</button>
-
-<div id="addModal">
-    <div class="modal-content">
-        <h2 id="modalTitle">Nuova Pizza</h2>
-        
-        <div class="file-input-container">
-            <label class="file-input-button">📷 Scatta/Carica Foto</label>
-            <input type="file" id="newImageInput" accept="image/*" capture="environment" onchange="handleImageUpload(event)">
-        </div>
-        <img id="imagePreview" src="">
-        <canvas id="compressionCanvas" style="display:none;"></canvas>
-
-        <input type="text" id="newName" placeholder="Nome Pizza" style="margin-top:15px;">
-        <select id="newCategory">
-            <option value="Bianca">Bianca</option>
-            <option value="Rossa">Rossa</option>
-        </select>
-        <select id="newSeason">
-            <option value="Tutto l'anno">Tutto l'anno</option>
-            <option value="Primavera">Primavera</option>
-            <option value="Estate">Estate</option>
-            <option value="Autunno">Autunno</option>
-            <option value="Inverno">Inverno</option>
-        </select>
-        <textarea id="newIngredients" rows="3" placeholder="Ingredienti..."></textarea>
-        
-        <button class="btn-primary" onclick="savePizza()">Salva</button>
-        <button class="btn-secondary" onclick="closeModal()">Annulla</button>
-    </div>
-</div>
+<div class="count" id="count"></div>
+<main class="list" id="list"></main>
+<button class="fab" id="add" aria-label="Nuova pizza">+</button>
+<div id="toast"></div>
+<input type="file" id="importFile" accept=".json,application/json" class="hidden">
 
 <script>
-    const rawCsvData = `id,Nome,Categoria,Ingrediente1,Ingrediente2,Ingrediente3,Ingrediente4,Ingrediente5,Ingrediente6,Ingrediente7,Ingrediente8,Ingrediente9,Ingrediente10
-1,Margherita,Rossa,pomodoro,fior di latte,,parmigiano,,parmigiano,basilico,,olio,sale
-2,Margherita con bufala,Rossa,pomodoro,mozzarella di bufala,,parmigiano,,parmigiano,basilico,,olio,sale
-3,Bianca,Bianca,,,,,,,,,olio,sale
-4,Rossa con origano,Rossa,pomodoro,,,,,,origano,,olio,sale
-5,Patate,Bianca,patate,,,,,,rosmarino,,olio,sale
-6,Zucchine,Bianca,zucchine,fior di latte,,,,,,,olio,sale
-7,Funghi bianca,Bianca,funghi,fior di latte,,,,,prezzemolo,,olio,sale
-8,Amatriciana,Rossa,pomodoro,guanciale,,,,pecorino,,pepe,olio,sale
-9,Carbonara,Bianca,uovo,guanciale,,,,pecorino,,pepe,olio,sale
-10,Cacio e Pepe,Bianca,ghiaccio,,,,,pecorino,,pepe,olio,sale
-11,"Gorgonzola, mozzarella, in uscita pere (sottili), guanciale croccante e miele",Bianca,gorgonzola,pere,guanciale,miele,fior di latte,,,,olio,sale
-12,"Base rossa, melanzane grigliate in uscita capocollo e burrata",Rossa,pomodoro,melanzane,capocollo,burrata,,,,,olio,sale
-13,Broccoletti e salsiccia,Bianca,broccoletti,salsiccia,,,,,,,olio,sale
-14,Patate e salsiccia,Bianca,patate,salsiccia,,,,,,,olio,sale
-15,Provola affumicata e speck,Bianca,provola,speck,fior di latte,,,,,,olio,sale
-16,Vergure grigliate,Bianca,zucchine,melanzane,peperoni,fior di latte,,,,,olio,sale
-17,"Base rossa, bresaola rughetta e parmigiano",Rossa,pomodoro,bresaola,rughetta,parmigiano,,,,,olio,sale
-18,Stracchino e ciasculo,Bianca,stracchino,ciauscolo,fior di latte,,,,,,olio,
-19,"Zucchine, melanzane e peperoni",Bianca,zucchine,melanzane,peperoni,,,,,,olio,sale
-20,Zucca e speck,Bianca,zucca,speck,,,,,,,olio,sale
-21,"Fiori di zucca, crema di zucchine e alici",Bianca,fiori di zucca,zucchine,alici,,,,,,olio,sale
-22,"Nduia, peperoni, alici, cipolla, rosmarino e bufala in uscita",Bianca,nduia,peperoni,alici,cipolla,mozzarella di bufala,,rosmarino,,olio,sale
-23,Pizza fritta pomodoro e parmigiano,Rossa,pomodoro,,,,,parmigiano,basilico,,olio,sale
-24,Cicoria e salsiccia,Bianca,salsiccia,cicoria,peperoncino,,,,,,olio,sale
-25,"Crema di ceci, mortadella, limone",Bianca,ceci,mortadella,limone,,,,,,olio,sale
-26,Asparagi e crema di pecorino,Bianca,asparagi,,,,,pecorino,,,olio,sale
-27,Cime di rapa e salsiccia,Bianca,cime di rapa,salsiccia,,,,,,,olio,sale
-28,Funghi rossa,Rossa,pomodoro,funghi,fior di latte,,,,,,olio,sale
-29,Boscaiola bianca,Bianca,funghi,salsiccia,mozzarella,,,,,,olio,sale
-30,Zucca e grana,Bianca,zucca,parmigiano,,,,,,,olio,sale
-31,Zucca e gorgonzola,Bianca,zucca,gorgonzola,,,,,,,olio,sale
-32,"Zucchine, ciauscolo e cipolla",Bianca,zucchine,ciauscolo,cipolla,,,,,,olio,sale
-33,"Base rossa, ricotta e granella di pistacchio",Rossa,pomodoro,ricotta,pistacchio,,,,,,olio,sale
-34,"Crema di asparagi, punte di asparagi e speck croccante in uscita",Bianca,asparagi,speck,,,,,,,olio,sale
-35,Tonno e cipolla,Rossa,pomodoro,tonno,cipolla,,,,,,olio,sale
-36,Peperoni e salsiccia,Bianca,peperoni,salsiccia,,,,,,,olio,sale
-37,Mela e lardo di colonnata,Bianca,mela,lardo,,,,,,,olio,sale
-38,Focaccia bianca,Bianca,,,,,,,,,olio,sale
-39,"Focaccia pomodorini, olive nere e origano",Bianca,pomodorini,olive nere,,,,,origano,,olio,sale
-40,Melanzane,Bianca,melanzane,fior di latte,,,,,,,olio,sale
-41,Gorgonzola,Bianca,gorgonzola,fior di latte,,,,,,,olio,sale
-42,4 Formaggi,Bianca,gorgonzola,parmigiano,stracchino,pecorino,,,,,olio,sale
-43,"Mortadella, Maionese di Pistacchio e Stracciatella in uscita",Bianca,mortadella,pistacchio,stracciatella,,,,,,olio,sale
-44,"Patate, Stracchino e Cipolla",Bianca,patate,stracchino,cipolla,,,,,,olio,sale
-45,Margherita con Prosciutto crudo,Rossa,pomodoro,prosciutto crudo,,,,,,,olio,sale
-46,"Bieta, Olive nere e Peperoncino",Bianca,bieta,olive nere,peperonicino,,,,,,olio,sale
-47,"Cipolline Borretane in agro dolce, Fior di Latte, Alici e Pecorino Romano",Bianca,cipolle,fior di latte,alici,zucchero,aceto,pecorino,,,olio,sale
-48,"Base rossa, puntarelle con olio e aceto e Alici",Rossa,pomodoro,puntarelle,aceto,alici,,,,,olio,sale
-49,Crostino (Cotto e Mozzarella),Bianca,prosciutto cotto,fior di latte,,,,,,,olio,sale
-50,Broccoletti stufati con alici e pecorino,Bianca,broccoletti,alici,,,,pecorino,,,olio,sale
-51,"Base rossa, Peperoni al forno con Alici, Capperi, Olive verdi e Pane grattato",Rossa,peperoni,alici,capperi,olive verdi,pane grattato,,,,olio,sale
-52,Patate al forno (aglio e rosmarino) e Mozzarella,Bianca,patate,fior di latte,aglio,,,,rosmarino,,olio,sale
-53,"Crema di Friarielli (con latte di Bufala Affumicata), Fiordilatte, Bufala Affumicata e salsiccia",Bianca,friarielli,mozzarella di bufala affumicata,fior di latte,salsiccia,,,,,olio,sale
-54,"Crema di Zucchine, Melanzane Grigliate, Ricotta e Parmigiano",Bianca,zucchine,melanzane,ricotta,,,parmigiano,,,olio,sale
-55,"Patate, fiori di zucca, pesto alla genovese e fior di latte",Bianca,patate,fiori di zucca,pesto,fior di latte,,,,,olio,sale
-56,"Carciofi alla romana, guanciale e pecorino",Bianca,carciofi,guanciale,,,aglio,pecorino,mentuccia,,olio,sale
-57,"Cicoria ripassata, alici e pecorino",Bianca,cicoria,alici,,,,pecorino,,,olio,sale
-58,"Base bianca, squacquerone, prosciutto crudo",Bianca,prosciutto crudo,squacquerone,,,,,,,olio,sale
-59,Base rossa pomodorini confit e stracciatella in uscita,Rossa,pomodoro,pomodorini,zucchero,stracciatella,,,,,olio,sale
-60,"Base bianca, fave (poca mozzarella e metà cottura) e pecorino in uscita",Bianca,fave,fior,,,,pecorino,,,olio,sale
-61,Fiori di zucca alici e ricotta,Bianca,fiori di zucca,alici,ricotta,,,,,,olio,sale
-62,Fiori di zucca prosciutto cotto (mozzarella o ricotta),Bianca,fiori di zucca,prosciutto cotto,fior di latte,,,,,,olio,sale
-63,Carciofi alla romana prosciutto arrosto alla griglia e stracciatella in uscita,Bianca,carciofi,prosciutto arrosto,stracciatella,,,,,,olio,sale
-64,Zucchine mozzarella e stracchino (prova foglioline di menta),Bianca,stracchino,fior di latte,,,,,menta,,olio,sale
-65,Zucchine e in uscita salmone affumicato e stracciatella,Bianca,zucchine,salmone affumicato,stracciatella,,,,,,olio,sale
-66,"Prosciutto cotto al forno, mozzarella e funghi champignon",Bianca,prosciutto cotto al forno,fior di latte,funghi,,,,,,olio,sale
-67,"Peperoni cornetti, cipolle, mozzarella e gorgonzola",Bianca,peperoni cornetti,cipolla,fior di latte,gorgonzola,,,,,olio,sale
-68,"Crema di patate (puré),scamorza affumicata, fiori di zucca, fior di latte",Bianca,patate,scamorza affumicata,fiori di zucca,fior di latte,,,,,olio,sale
-69,"Base rossa, scarola, alici, uvetta, pinoli",Rossa,scarola,uvetta,alici,pinoli,,,,,olio,sale
-70,"Crema di zucca, patate, fior di latte, gorgonzola",Bianca,patate,fior di latte,zucca,gorgonzola,,,,,olio,sale
-71,Norma a modo mio,Rossa,melanzane,ricotta salata,parmigliano,,,,,,olio,sale
-72,"Base rossa, rughetta, crudo e bufala",Rossa,pomodoro,prosciutto crudo,rughetta,bufala,,,,,olio,sale
-73,"Base bianca, stracchino, gorgonzola e speck in uscita",Bianca,gorgonzola,stracchino,speck,,,,,,olio,sale
-74,"Base bianca, carciofi alla romana, pancetta tesa, saba",Bianca,carciofi,pancetta,saba,,,,,,olio,sale`;
+(() => {
+'use strict';
 
-    let pizzas = [];
-    let currentFilter = 'Tutte';
-    let tempImageBase64 = null;
-    let editingId = null;
+/* ================= Elenco iniziale (solo al primo avvio) ================= */
+const SEED = `Margherita|Rossa|pomodoro,fior di latte,parmigiano,basilico,olio,sale
+Margherita con bufala|Rossa|pomodoro,mozzarella di bufala,parmigiano,basilico,olio,sale
+Bianca|Bianca|olio,sale
+Rossa con origano|Rossa|pomodoro,origano,olio,sale
+Patate|Bianca|patate,rosmarino,olio,sale
+Zucchine|Bianca|zucchine,fior di latte,olio,sale
+Funghi bianca|Bianca|funghi,fior di latte,prezzemolo,olio,sale
+Amatriciana|Rossa|pomodoro,guanciale,pecorino,pepe,olio,sale
+Carbonara|Bianca|uovo,guanciale,pecorino,pepe,olio,sale
+Cacio e Pepe|Bianca|ghiaccio,pecorino,pepe,olio,sale
+Gorgonzola, mozzarella, in uscita pere (sottili), guanciale croccante e miele|Bianca|gorgonzola,pere,guanciale,miele,fior di latte,olio,sale
+Base rossa, melanzane grigliate in uscita capocollo e burrata|Rossa|pomodoro,melanzane,capocollo,burrata,olio,sale
+Broccoletti e salsiccia|Bianca|broccoletti,salsiccia,olio,sale
+Patate e salsiccia|Bianca|patate,salsiccia,olio,sale
+Provola affumicata e speck|Bianca|provola,speck,fior di latte,olio,sale
+Verdure grigliate|Bianca|zucchine,melanzane,peperoni,fior di latte,olio,sale
+Base rossa, bresaola rughetta e parmigiano|Rossa|pomodoro,bresaola,rughetta,parmigiano,olio,sale
+Stracchino e ciauscolo|Bianca|stracchino,ciauscolo,fior di latte,olio
+Zucchine, melanzane e peperoni|Bianca|zucchine,melanzane,peperoni,olio,sale
+Zucca e speck|Bianca|zucca,speck,olio,sale
+Fiori di zucca, crema di zucchine e alici|Bianca|fiori di zucca,zucchine,alici,olio,sale
+Nduja, peperoni, alici, cipolla, rosmarino e bufala in uscita|Bianca|nduja,peperoni,alici,cipolla,mozzarella di bufala,rosmarino,olio,sale
+Pizza fritta pomodoro e parmigiano|Rossa|pomodoro,parmigiano,basilico,olio,sale
+Cicoria e salsiccia|Bianca|salsiccia,cicoria,peperoncino,olio,sale
+Crema di ceci, mortadella, limone|Bianca|ceci,mortadella,limone,olio,sale
+Asparagi e crema di pecorino|Bianca|asparagi,pecorino,olio,sale
+Cime di rapa e salsiccia|Bianca|cime di rapa,salsiccia,olio,sale
+Funghi rossa|Rossa|pomodoro,funghi,fior di latte,olio,sale
+Boscaiola bianca|Bianca|funghi,salsiccia,fior di latte,olio,sale
+Zucca e grana|Bianca|zucca,parmigiano,olio,sale
+Zucca e gorgonzola|Bianca|zucca,gorgonzola,olio,sale
+Zucchine, ciauscolo e cipolla|Bianca|zucchine,ciauscolo,cipolla,olio,sale
+Base rossa, ricotta e granella di pistacchio|Rossa|pomodoro,ricotta,pistacchio,olio,sale
+Crema di asparagi, punte di asparagi e speck croccante in uscita|Bianca|asparagi,speck,olio,sale
+Tonno e cipolla|Rossa|pomodoro,tonno,cipolla,olio,sale
+Peperoni e salsiccia|Bianca|peperoni,salsiccia,olio,sale
+Mela e lardo di colonnata|Bianca|mela,lardo,olio,sale
+Focaccia bianca|Bianca|olio,sale
+Focaccia pomodorini, olive nere e origano|Bianca|pomodorini,olive nere,origano,olio,sale
+Melanzane|Bianca|melanzane,fior di latte,olio,sale
+Gorgonzola|Bianca|gorgonzola,fior di latte,olio,sale
+4 Formaggi|Bianca|gorgonzola,parmigiano,stracchino,pecorino,olio,sale
+Mortadella, maionese di pistacchio e stracciatella in uscita|Bianca|mortadella,pistacchio,stracciatella,olio,sale
+Patate, stracchino e cipolla|Bianca|patate,stracchino,cipolla,olio,sale
+Margherita con prosciutto crudo|Rossa|pomodoro,prosciutto crudo,olio,sale
+Bieta, olive nere e peperoncino|Bianca|bieta,olive nere,peperoncino,olio,sale
+Cipolline borretane in agrodolce, fior di latte, alici e pecorino romano|Bianca|cipolle,fior di latte,alici,zucchero,aceto,pecorino,olio,sale
+Base rossa, puntarelle con olio e aceto e alici|Rossa|pomodoro,puntarelle,aceto,alici,olio,sale
+Crostino (cotto e mozzarella)|Bianca|prosciutto cotto,fior di latte,olio,sale
+Broccoletti stufati con alici e pecorino|Bianca|broccoletti,alici,pecorino,olio,sale
+Base rossa, peperoni al forno con alici, capperi, olive verdi e pane grattato|Rossa|peperoni,alici,capperi,olive verdi,pane grattato,olio,sale
+Patate al forno (aglio e rosmarino) e mozzarella|Bianca|patate,fior di latte,aglio,rosmarino,olio,sale
+Crema di friarielli (con latte di bufala affumicata), fiordilatte, bufala affumicata e salsiccia|Bianca|friarielli,mozzarella di bufala affumicata,fior di latte,salsiccia,olio,sale
+Crema di zucchine, melanzane grigliate, ricotta e parmigiano|Bianca|zucchine,melanzane,ricotta,parmigiano,olio,sale
+Patate, fiori di zucca, pesto alla genovese e fior di latte|Bianca|patate,fiori di zucca,pesto,fior di latte,olio,sale
+Carciofi alla romana, guanciale e pecorino|Bianca|carciofi,guanciale,aglio,pecorino,mentuccia,olio,sale
+Cicoria ripassata, alici e pecorino|Bianca|cicoria,alici,pecorino,olio,sale
+Base bianca, squacquerone, prosciutto crudo|Bianca|prosciutto crudo,squacquerone,olio,sale
+Base rossa pomodorini confit e stracciatella in uscita|Rossa|pomodoro,pomodorini,zucchero,stracciatella,olio,sale
+Base bianca, fave (poca mozzarella e metà cottura) e pecorino in uscita|Bianca|fave,fior di latte,pecorino,olio,sale
+Fiori di zucca alici e ricotta|Bianca|fiori di zucca,alici,ricotta,olio,sale
+Fiori di zucca prosciutto cotto (mozzarella o ricotta)|Bianca|fiori di zucca,prosciutto cotto,fior di latte,olio,sale
+Carciofi alla romana prosciutto arrosto alla griglia e stracciatella in uscita|Bianca|carciofi,prosciutto arrosto,stracciatella,olio,sale
+Zucchine mozzarella e stracchino (prova foglioline di menta)|Bianca|zucchine,stracchino,fior di latte,menta,olio,sale
+Zucchine e in uscita salmone affumicato e stracciatella|Bianca|zucchine,salmone affumicato,stracciatella,olio,sale
+Prosciutto cotto al forno, mozzarella e funghi champignon|Bianca|prosciutto cotto al forno,fior di latte,funghi,olio,sale
+Peperoni cornetti, cipolle, mozzarella e gorgonzola|Bianca|peperoni cornetti,cipolla,fior di latte,gorgonzola,olio,sale
+Crema di patate (puré), scamorza affumicata, fiori di zucca, fior di latte|Bianca|patate,scamorza affumicata,fiori di zucca,fior di latte,olio,sale
+Base rossa, scarola, alici, uvetta, pinoli|Rossa|scarola,uvetta,alici,pinoli,olio,sale
+Crema di zucca, patate, fior di latte, gorgonzola|Bianca|patate,fior di latte,zucca,gorgonzola,olio,sale
+Norma a modo mio|Rossa|melanzane,ricotta salata,parmigiano,olio,sale
+Base rossa, rughetta, crudo e bufala|Rossa|pomodoro,prosciutto crudo,rughetta,mozzarella di bufala,olio,sale
+Base bianca, stracchino, gorgonzola e speck in uscita|Bianca|gorgonzola,stracchino,speck,olio,sale
+Base bianca, carciofi alla romana, pancetta tesa, saba|Bianca|carciofi,pancetta,saba,olio,sale`;
 
-    function init() {
-        // Carica dati
-        const stored = localStorage.getItem('pizzaDb_v3');
-        if (stored) {
-            pizzas = JSON.parse(stored);
-        } else {
-            parseCSV(rawCsvData);
-        }
-        renderPizzas();
+const SEASONS = ['Primavera', 'Estate', 'Autunno', 'Inverno'];
+const SEASON_ICON = { Primavera: '🌸', Estate: '☀️', Autunno: '🍂', Inverno: '❄️' };
+const BASE_INGS = ['olio', 'sale'];               // non mostrati nelle schede (ci sono quasi sempre)
+const TYPO = { parmigliano: 'parmigiano', peperonicino: 'peperoncino', fior: 'fior di latte', ciasculo: 'ciauscolo', nduia: 'nduja', bufala: 'mozzarella di bufala' };
 
-        // REGISTRAZIONE SERVICE WORKER (Percorso Relativo per sottocartella 'pizza')
-        if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('./sw.js')
-            .then(() => console.log('SW Registered in ./pizza/'))
-            .catch(err => console.error('SW Error:', err));
-        }
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const nowSeason = () => ['Inverno', 'Inverno', 'Primavera', 'Primavera', 'Primavera', 'Estate', 'Estate', 'Estate', 'Autunno', 'Autunno', 'Autunno', 'Inverno'][new Date().getMonth()];
+const today = () => new Date().toISOString().slice(0, 10);
+
+/* ================= Database (IndexedDB: spazio ampio, anche per le foto) ================= */
+const DB = {
+  db: null,
+  open() {
+    return new Promise((res, rej) => {
+      const r = indexedDB.open('pizzeDB', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('pizze', { keyPath: 'id' });
+      r.onsuccess = () => { this.db = r.result; res(); };
+      r.onerror = () => rej(r.error);
+    });
+  },
+  run(mode, fn) {
+    return new Promise((res, rej) => {
+      const tx = this.db.transaction('pizze', mode), st = tx.objectStore('pizze');
+      const out = fn(st);
+      tx.oncomplete = () => res(out && out.result);
+      tx.onerror = () => rej(tx.error);
+      tx.onabort = () => rej(tx.error);
+    });
+  },
+  all() { return this.run('readonly', s => s.getAll()); },
+  put(p) { return this.run('readwrite', s => s.put(p)); },
+  putMany(list) { return this.run('readwrite', s => { list.forEach(p => s.put(p)); }); },
+  del(id) { return this.run('readwrite', s => s.delete(id)); },
+  clear() { return this.run('readwrite', s => s.clear()); }
+};
+
+// Normalizza una pizza (anche quelle del vecchio formato)
+function clean(p) {
+  let ings = (Array.isArray(p.ingredients) ? p.ingredients : String(p.ingredients || '').split(','))
+    .map(s => String(s).trim().toLowerCase()).filter(Boolean).map(s => TYPO[s] || s);
+  ings = [...new Set(ings)];
+  let seasons = Array.isArray(p.seasons) ? p.seasons : (p.season && p.season !== "Tutto l'anno" ? [p.season] : []);
+  seasons = SEASONS.filter(s => seasons.includes(s));
+  return {
+    id: String(p.id || uid()),
+    name: String(p.name || 'Senza nome').trim(),
+    category: p.category === 'Rossa' ? 'Rossa' : 'Bianca',
+    seasons, ingredients: ings,
+    notes: String(p.notes || ''),
+    rating: Math.max(0, Math.min(5, +p.rating || 0)),
+    fav: !!p.fav,
+    image: p.image || null,
+    made: Array.isArray(p.made) ? p.made.filter(Boolean).sort() : [],
+    created: p.created || Date.now(),
+    updated: p.updated || Date.now()
+  };
+}
+
+let pizzas = [];
+async function loadAll() {
+  await DB.open();
+  pizzas = (await DB.all()).map(clean);
+  if (!pizzas.length) {
+    // 1) prova a recuperare i dati della versione precedente
+    let old = null;
+    try { old = JSON.parse(localStorage.getItem('pizzaDb_v3')); } catch (e) {}
+    if (Array.isArray(old) && old.length) {
+      pizzas = old.map((p, i) => clean({ ...p, created: Date.now() - i }));
+      await DB.putMany(pizzas);
+      try { localStorage.setItem('pizzaDb_v3_migrato', '1'); } catch (e) {}
+      toast(`Recuperate ${pizzas.length} pizze dalla versione precedente`);
+    } else {
+      // 2) altrimenti carica l'elenco iniziale
+      pizzas = SEED.split('\n').map((l, i) => {
+        const [name, category, ings] = l.split('|');
+        return clean({ name, category, ingredients: ings, created: Date.now() - i });
+      });
+      await DB.putMany(pizzas);
     }
+  }
+  try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
+}
+async function savePizza(p) {
+  p.updated = Date.now();
+  const i = pizzas.findIndex(x => x.id === p.id);
+  if (i >= 0) pizzas[i] = p; else pizzas.unshift(p);
+  try { await DB.put(p); } catch (e) { alert('Non riesco a salvare: memoria del telefono piena?'); }
+  render();
+}
 
-    function parseCSV(csv) {
-        const lines = csv.split('\n');
-        for (let i = 1; i < lines.length; i++) {
-            const line = lines[i];
-            if(!line) continue;
-            const parts = line.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/);
-            if(parts.length < 3) continue;
+/* ================= Filtri e lista ================= */
+const F = { q: '', cat: '', fav: false, season: false, ings: new Set(), sort: localStorage.getItem('pizzeSort') || 'name' };
 
-            const name = parts[1].replace(/"/g, '').trim();
-            const cat = parts[2].trim();
-            const ingredients = [];
-            for(let j=3; j<=12; j++) {
-                if(parts[j] && parts[j].trim() !== '') {
-                    ingredients.push(parts[j].replace(/"/g, '').trim().toLowerCase());
-                }
-            }
-            pizzas.push({
-                id: Date.now() + i,
-                name: name,
-                category: cat,
-                season: "Tutto l'anno",
-                ingredients: ingredients,
-                image: null
-            });
-        }
-        saveData();
-    }
+function renderFilters() {
+  const chips = [
+    ['', 'Tutte'], ['Rossa', '🔴 Rosse'], ['Bianca', '⚪ Bianche']
+  ].map(([v, l]) => `<button class="chip${F.cat === v ? ' on' : ''}" data-cat="${v}">${l}</button>`).join('');
+  $('filters').innerHTML = chips +
+    `<button class="chip${F.fav ? ' on' : ''}" data-f="fav">❤️ Preferite</button>` +
+    `<button class="chip${F.season ? ' on' : ''}" data-f="season">${SEASON_ICON[nowSeason()]} Di stagione</button>`;
+}
+function renderIngChips() {
+  const freq = {};
+  pizzas.forEach(p => p.ingredients.forEach(i => { if (!BASE_INGS.includes(i)) freq[i] = (freq[i] || 0) + 1; }));
+  const list = Object.keys(freq).sort((a, b) => freq[b] - freq[a] || a.localeCompare(b, 'it'));
+  $('ingChips').innerHTML = list.map(i => `<button class="chip${F.ings.has(i) ? ' on' : ''}" data-ing="${esc(i)}">${esc(i)}<small>${freq[i]}</small></button>`).join('');
+  const n = F.ings.size;
+  $('ingToggle').textContent = n ? `🧀 Ingredienti (${n})` : '🧀 Ingredienti';
+  $('ingToggle').classList.toggle('on', n > 0);
+}
+function matches(p) {
+  if (F.cat && p.category !== F.cat) return false;
+  if (F.fav && !p.fav) return false;
+  if (F.season && p.seasons.length && !p.seasons.includes(nowSeason())) return false;
+  for (const i of F.ings) if (!p.ingredients.includes(i)) return false;
+  if (F.q) {
+    const words = F.q.toLowerCase().split(/\s+/).filter(Boolean);
+    const hay = (p.name + ' ' + p.ingredients.join(' ') + ' ' + p.notes).toLowerCase();
+    if (!words.every(w => hay.includes(w))) return false;
+  }
+  return true;
+}
+const lastMade = p => p.made.length ? p.made[p.made.length - 1] : '';
+function sorter(a, b) {
+  switch (F.sort) {
+    case 'recent': return b.created - a.created;
+    case 'made': return b.made.length - a.made.length || a.name.localeCompare(b.name, 'it');
+    case 'last': return lastMade(b).localeCompare(lastMade(a)) || a.name.localeCompare(b.name, 'it');
+    case 'rating': return b.rating - a.rating || a.name.localeCompare(b.name, 'it');
+    default: return a.name.localeCompare(b.name, 'it');
+  }
+}
+function ago(d) {
+  if (!d) return '';
+  const days = Math.round((new Date(today()) - new Date(d)) / 864e5);
+  if (days <= 0) return 'oggi';
+  if (days === 1) return 'ieri';
+  if (days < 30) return `${days} giorni fa`;
+  if (days < 365) return `${Math.round(days / 30)} mesi fa`;
+  return new Date(d).toLocaleDateString('it-IT');
+}
+const starsTxt = n => n ? '★'.repeat(n) : '';
 
-    function saveData() {
-        try {
-            localStorage.setItem('pizzaDb_v3', JSON.stringify(pizzas));
-            renderPizzas();
-        } catch(e) { alert('Memoria piena! Cancella qualche foto.'); }
-    }
+function render() {
+  $('total').textContent = `(${pizzas.length})`;
+  renderFilters();
+  renderIngChips();
+  const list = pizzas.filter(matches).sort(sorter);
+  const filtered = list.length !== pizzas.length;
+  $('count').textContent = filtered ? `${list.length} di ${pizzas.length} pizze` : '';
+  $('list').innerHTML = list.length ? list.map(p => {
+    const ings = p.ingredients.filter(i => !BASE_INGS.includes(i)).join(', ') || 'olio e sale';
+    const meta = [
+      p.fav ? '<span class="fav">❤️</span>' : '',
+      p.rating ? `<span class="stars-s">${starsTxt(p.rating)}</span>` : '',
+      p.made.length ? `<span>🍕 ${p.made.length}× · ${ago(lastMade(p))}</span>` : '',
+      p.seasons.length ? `<span>${p.seasons.map(s => SEASON_ICON[s]).join('')}</span>` : ''
+    ].filter(Boolean).join('');
+    return `<button class="card ${p.category}" data-open="${p.id}">
+      <span class="thumb">${p.image ? `<img src="${p.image}" alt="" loading="lazy">` : '🍕'}</span>
+      <span class="body">
+        <span class="name">${esc(p.name)}</span>
+        <span class="ings">${esc(ings)}</span>
+        ${meta ? `<span class="meta">${meta}</span>` : ''}
+      </span>
+    </button>`;
+  }).join('') : `<div class="empty"><div>🔍</div>Nessuna pizza trovata.<br>${filtered ? 'Prova a togliere qualche filtro.' : ''}</div>`;
+}
 
-    // Compressione Immagini
-    function handleImageUpload(event) {
-        const file = event.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = function(e) {
-            const img = new Image();
-            img.onload = function() {
-                const canvas = document.getElementById('compressionCanvas');
-                const ctx = canvas.getContext('2d');
-                const MAX_W = 400; 
-                const scale = MAX_W / img.width;
-                canvas.width = MAX_W;
-                canvas.height = img.height * scale;
-                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                tempImageBase64 = canvas.toDataURL('image/jpeg', 0.7);
-                document.getElementById('imagePreview').src = tempImageBase64;
-                document.getElementById('imagePreview').style.display = 'block';
-            }
-            img.src = e.target.result;
-        }
-        reader.readAsDataURL(file);
-    }
+/* ================= Finestre ================= */
+function openModal(html) {
+  closeModal();
+  const m = document.createElement('div');
+  m.className = 'modal'; m.id = 'modal';
+  m.innerHTML = `<div class="sheet">${html}</div>`;
+  document.body.appendChild(m);
+  document.body.style.overflow = 'hidden';
+  return m;
+}
+function closeModal() { const m = $('modal'); if (m) m.remove(); document.body.style.overflow = ''; }
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2400);
+}
 
-    // UI & Logica
-    function setFilter(type, btn) {
-        currentFilter = type;
-        document.querySelectorAll('.filter-chip').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        renderPizzas();
-    }
+// ---- dettaglio ----
+let current = null;
+function openDetail(id) {
+  const p = pizzas.find(x => x.id === id); if (!p) return;
+  current = p;
+  const base = p.ingredients.filter(i => BASE_INGS.includes(i)), main = p.ingredients.filter(i => !BASE_INGS.includes(i));
+  const hist = p.made.slice(-5).reverse().map(d => new Date(d).toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: 'numeric' }));
+  openModal(`
+    <div class="d-photo">${p.image ? `<img src="${p.image}" alt="">` : '🍕'}</div>
+    <button class="x" data-close aria-label="Chiudi">✕</button>
+    <h2 class="d-name">${esc(p.name)}</h2>
+    <div class="badges">
+      <span class="badge ${p.category}">${p.category === 'Rossa' ? '🔴 Rossa' : '⚪ Bianca'}</span>
+      ${p.seasons.length ? p.seasons.map(s => `<span class="badge">${SEASON_ICON[s]} ${s}</span>`).join('') : '<span class="badge">📅 Tutto l\'anno</span>'}
+    </div>
+    <div class="rate">
+      ${[1, 2, 3, 4, 5].map(n => `<button class="${n <= p.rating ? 'on' : ''}" data-rate="${n}" aria-label="${n} stelle">★</button>`).join('')}
+      <button class="heart" data-favtoggle aria-label="Preferita">${p.fav ? '❤️' : '🤍'}</button>
+    </div>
+    <span class="lbl">Ingredienti</span>
+    <div class="ingchips">${main.map(i => `<span>${esc(i)}</span>`).join('')}${base.map(i => `<span class="base">${esc(i)}</span>`).join('')}</div>
+    ${p.notes ? `<span class="lbl">Note</span><div class="notes">${esc(p.notes)}</div>` : ''}
+    <div class="made">
+      <span class="n">${p.made.length}</span>
+      <span class="t">${p.made.length ? `volte fatta<br>ultima: <b>${ago(lastMade(p))}</b>` : 'Non l\'hai<br>ancora segnata'}</span>
+      <button data-madetoday>🍕 Fatta oggi</button>
+    </div>
+    ${hist.length ? `<p class="history">Ultime volte: ${hist.join(' · ')} ${p.made.length ? '<button data-undomade>annulla l\'ultima</button>' : ''}</p>` : ''}
+    <div class="two">
+      <button class="btn sec" data-edit>✏️ Modifica</button>
+      <button class="btn sec" data-copy>📄 Duplica</button>
+    </div>
+    <button class="btn danger" data-delete>Elimina pizza</button>`);
+}
 
-    function renderPizzas() {
-        const list = document.getElementById('pizzaList');
-        const search = document.getElementById('searchInput').value.toLowerCase();
-        const season = document.getElementById('seasonFilter').value;
-        list.innerHTML = '';
+// ---- modifica / nuova ----
+let draft = null;
+function openEdit(p, asNew = false) {
+  draft = p ? JSON.parse(JSON.stringify(p)) : clean({ name: '', category: 'Rossa', ingredients: 'pomodoro, fior di latte, olio, sale' });
+  draft._new = asNew || !p;
+  openModal(`
+    <button class="x" data-close aria-label="Chiudi">✕</button>
+    <h2>${draft._new ? 'Nuova pizza' : 'Modifica pizza'}</h2>
+    <div class="photo" id="photoBox">${draft.image ? `<img src="${draft.image}" alt="">` : '📷 Tocca per aggiungere una foto'}
+      <input type="file" accept="image/*" id="photoIn"></div>
+    ${draft.image ? '<div class="photo-actions"><button data-rmphoto>Togli la foto</button></div>' : ''}
+    <label class="lbl" for="eName">Nome</label>
+    <input class="inp" id="eName" value="${esc(draft.name)}" placeholder="Es. Zucca, salsiccia e provola" autocomplete="off">
+    <span class="lbl">Base</span>
+    <div class="seg" id="eCat">
+      <button data-ecat="Rossa" class="${draft.category === 'Rossa' ? 'on' : ''}">🔴 Rossa</button>
+      <button data-ecat="Bianca" class="b ${draft.category === 'Bianca' ? 'on' : ''}">⚪ Bianca</button>
+    </div>
+    <span class="lbl">Stagione</span>
+    <div class="chips" id="eSeasons" style="flex-wrap:wrap">${SEASONS.map(s => `<button class="chip${draft.seasons.includes(s) ? ' on' : ''}" data-eseason="${s}">${SEASON_ICON[s]} ${s}</button>`).join('')}</div>
+    <p class="help">Nessuna selezionata = tutto l'anno.</p>
+    <label class="lbl" for="eIngs">Ingredienti</label>
+    <textarea class="inp" id="eIngs" rows="3" placeholder="separati da virgola">${esc(draft.ingredients.join(', '))}</textarea>
+    <label class="lbl" for="eNotes">Note</label>
+    <textarea class="inp" id="eNotes" rows="4" placeholder="Dosi, cottura, cosa mettere in uscita, cosa migliorare…">${esc(draft.notes)}</textarea>
+    <button class="btn" data-save>Salva</button>
+    <button class="btn sec" data-close>Annulla</button>`);
+  if (!p) setTimeout(() => $('eName').focus(), 50);
+}
+function readEdit() {
+  draft.name = $('eName').value.trim();
+  draft.ingredients = $('eIngs').value.split(/[,\n]/).map(s => s.trim().toLowerCase()).filter(Boolean);
+  draft.notes = $('eNotes').value.trim();
+}
+function compress(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const MAX = 1000, scale = Math.min(1, MAX / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      res(c.toDataURL('image/jpeg', 0.8));
+    };
+    img.onerror = rej;
+    img.src = url;
+  });
+}
 
-        const filtered = pizzas.filter(p => {
-            if(currentFilter !== 'Tutte' && p.category !== currentFilter) return false;
-            if(season && p.season !== season) return false;
-            return p.name.toLowerCase().includes(search) || p.ingredients.some(i => i.includes(search));
-        });
+// ---- backup ----
+function openMenu() {
+  const made = pizzas.reduce((s, p) => s + p.made.length, 0);
+  const top = [...pizzas].sort((a, b) => b.made.length - a.made.length)[0];
+  const photos = pizzas.filter(p => p.image).length;
+  openModal(`
+    <button class="x" data-close aria-label="Chiudi">✕</button>
+    <h2>Archivio e backup</h2>
+    <div class="stat"><span>Pizze nell'archivio</span><b>${pizzas.length}</b></div>
+    <div class="stat"><span>Con foto</span><b>${photos}</b></div>
+    <div class="stat"><span>Pizze sfornate segnate</span><b>${made}</b></div>
+    ${top && top.made.length ? `<div class="stat"><span>La più fatta</span><b>${esc(top.name)} (${top.made.length})</b></div>` : ''}
+    <button class="btn green" data-export>⬇️ Salva un backup</button>
+    <p class="help">Crea un file con tutte le pizze, foto comprese. Tienilo su Drive, iCloud o mandalo a te stesso: ti serve se cambi telefono o se il browser cancella i dati.</p>
+    <button class="btn sec" data-import>⬆️ Carica un backup</button>
+    <p class="help">Aggiunge le pizze del file a quelle che hai; quelle già presenti vengono aggiornate.</p>
+    <button class="btn sec" data-sharelist>💬 Condividi l'elenco delle pizze</button>`);
+}
+async function exportBackup() {
+  const data = JSON.stringify({ app: 'le-mie-pizze', version: 1, exported: new Date().toISOString(), pizzas }, null, 1);
+  const name = `pizze-backup-${today()}.json`;
+  const file = new File([data], name, { type: 'application/json' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: 'Backup pizze' }); return; } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(file); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  toast('Backup salvato nei download');
+}
+async function importBackup(file) {
+  try {
+    const d = JSON.parse(await file.text());
+    const list = Array.isArray(d) ? d : d.pizzas;
+    if (!Array.isArray(list)) throw new Error('formato');
+    const incoming = list.map(clean);
+    let added = 0, updated = 0;
+    // stessa pizza = stesso codice oppure stesso nome: viene aggiornata, non duplicata
+    const key = s => s.toLowerCase().replace(/\s+/g, ' ').trim();
+    const removed = [];
+    incoming.forEach(p => {
+      let i = pizzas.findIndex(x => x.id === p.id);
+      if (i < 0) i = pizzas.findIndex(x => key(x.name) === key(p.name));
+      if (i >= 0) { if (pizzas[i].id !== p.id) removed.push(pizzas[i].id); pizzas[i] = p; updated++; }
+      else { pizzas.push(p); added++; }
+    });
+    await DB.run('readwrite', s => { removed.forEach(id => s.delete(id)); incoming.forEach(p => s.put(p)); });
+    closeModal(); render();
+    toast(`Backup caricato: ${added} nuove, ${updated} aggiornate`);
+  } catch (e) { alert('Questo file non sembra un backup delle pizze.'); }
+}
+function shareList() {
+  const txt = '🍕 *Le mie pizze*\n\n' + [...pizzas].sort((a, b) => a.name.localeCompare(b.name, 'it'))
+    .map(p => `${p.category === 'Rossa' ? '🔴' : '⚪'} ${p.name}`).join('\n');
+  if (navigator.share) navigator.share({ text: txt }).catch(() => {});
+  else window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(txt), '_blank');
+}
 
-        filtered.forEach(p => {
-            const imgHtml = p.image 
-                ? `<div class="pizza-img-container"><img src="${p.image}"></div>` 
-                : `<div class="pizza-img-container"><span class="pizza-placeholder">🍕</span></div>`;
-            
-            const div = document.createElement('div');
-            div.className = `pizza-card ${p.category}`;
-            div.innerHTML = `
-                ${imgHtml}
-                <div class="card-content">
-                    <div class="card-actions">
-                        <button class="action-btn edit-btn" onclick="openModal(${p.id})">✏️</button>
-                        <button class="action-btn delete-btn" onclick="deletePizza(${p.id})">&times;</button>
-                    </div>
-                    <div class="card-header">
-                        <div class="pizza-name">${p.name}</div>
-                        <span class="pizza-season">${p.season}</span>
-                    </div>
-                    <div class="pizza-ingredients">${p.ingredients.join(', ')}</div>
-                </div>
-            `;
-            list.appendChild(div);
-        });
-    }
+/* ================= Eventi ================= */
+document.addEventListener('click', async e => {
+  const t = e.target.closest('button, .modal');
+  if (!t) return;
+  if (t.id === 'modal') { if (e.target === t) closeModal(); return; }
+  const d = t.dataset;
 
-    function openModal(id = null) {
-        editingId = id;
-        tempImageBase64 = null;
-        document.getElementById('imagePreview').style.display = 'none';
-        
-        if(id) {
-            const p = pizzas.find(x => x.id === id);
-            document.getElementById('modalTitle').innerText = 'Modifica Pizza';
-            document.getElementById('newName').value = p.name;
-            document.getElementById('newCategory').value = p.category;
-            document.getElementById('newSeason').value = p.season;
-            document.getElementById('newIngredients').value = p.ingredients.join(', ');
-            if(p.image) {
-                tempImageBase64 = p.image;
-                document.getElementById('imagePreview').src = p.image;
-                document.getElementById('imagePreview').style.display = 'block';
-            }
-        } else {
-            document.getElementById('modalTitle').innerText = 'Nuova Pizza';
-            document.getElementById('newName').value = '';
-            document.getElementById('newIngredients').value = '';
-        }
-        document.getElementById('addModal').style.display = 'flex';
-    }
+  if (t.id === 'add') return openEdit(null);
+  if (t.id === 'openMenu') return openMenu();
+  if (t.id === 'clearQ') { $('q').value = ''; F.q = ''; $('clearQ').classList.add('hidden'); return render(); }
+  if (t.id === 'ingToggle') { $('ingPanel').classList.toggle('hidden'); return; }
+  if (d.cat != null) { F.cat = d.cat; return render(); }
+  if (d.f === 'fav') { F.fav = !F.fav; return render(); }
+  if (d.f === 'season') { F.season = !F.season; return render(); }
+  if (d.ing != null) { F.ings.has(d.ing) ? F.ings.delete(d.ing) : F.ings.add(d.ing); return render(); }
+  if (d.open) return openDetail(d.open);
+  if (d.close != null) return closeModal();
 
-    function closeModal() { document.getElementById('addModal').style.display = 'none'; }
+  // dettaglio
+  if (d.rate && current) { const n = +d.rate; current.rating = current.rating === n ? 0 : n; await savePizza(current); return openDetail(current.id); }
+  if (d.favtoggle != null && current) { current.fav = !current.fav; await savePizza(current); return openDetail(current.id); }
+  if (d.madetoday != null && current) { current.made.push(today()); await savePizza(current); toast('🍕 Segnata! Buona pizza'); return openDetail(current.id); }
+  if (d.undomade != null && current) { current.made.pop(); await savePizza(current); return openDetail(current.id); }
+  if (d.edit != null && current) return openEdit(current);
+  if (d.copy != null && current) return openEdit(clean({ ...current, id: uid(), name: current.name + ' (copia)', made: [], rating: 0, fav: false }), true);
+  if (d.delete != null && current) {
+    if (!confirm(`Eliminare "${current.name}"?`)) return;
+    pizzas = pizzas.filter(x => x.id !== current.id);
+    await DB.del(current.id); closeModal(); render(); toast('Pizza eliminata'); return;
+  }
 
-    function savePizza() {
-        const name = document.getElementById('newName').value;
-        if(!name) return alert('Nome obbligatorio');
-        
-        const cat = document.getElementById('newCategory').value;
-        const season = document.getElementById('newSeason').value;
-        const ings = document.getElementById('newIngredients').value.split(',').map(s=>s.trim().toLowerCase()).filter(s=>s);
+  // modifica
+  if (d.ecat) { draft.category = d.ecat; document.querySelectorAll('[data-ecat]').forEach(b => b.classList.toggle('on', b === t)); return; }
+  if (d.eseason) {
+    draft.seasons = draft.seasons.includes(d.eseason) ? draft.seasons.filter(s => s !== d.eseason) : [...draft.seasons, d.eseason];
+    t.classList.toggle('on'); return;
+  }
+  if (d.rmphoto != null) { readEdit(); draft.image = null; return openEdit(draft, draft._new); }
+  if (d.save != null) {
+    readEdit();
+    if (!draft.name) { $('eName').focus(); return toast('Scrivi il nome della pizza'); }
+    const isNew = draft._new; delete draft._new;
+    const p = clean(draft);
+    if (isNew) p.created = Date.now();
+    await savePizza(p);
+    closeModal(); toast(isNew ? 'Pizza aggiunta' : 'Modifiche salvate');
+    return;
+  }
 
-        if(editingId) {
-            const idx = pizzas.findIndex(p => p.id === editingId);
-            pizzas[idx] = { ...pizzas[idx], name, category: cat, season, ingredients: ings, image: tempImageBase64 || pizzas[idx].image };
-        } else {
-            pizzas.unshift({ id: Date.now(), name, category: cat, season, ingredients: ings, image: tempImageBase64 });
-        }
-        saveData();
-        closeModal();
-    }
+  // backup
+  if (d.export != null) return exportBackup();
+  if (d.import != null) return $('importFile').click();
+  if (d.sharelist != null) return shareList();
+});
 
-    function deletePizza(id) {
-        if(confirm('Eliminare?')) {
-            pizzas = pizzas.filter(p => p.id !== id);
-            saveData();
-        }
-    }
+document.addEventListener('change', async e => {
+  if (e.target.id === 'photoIn' && e.target.files[0]) {
+    try {
+      readEdit();
+      draft.image = await compress(e.target.files[0]);
+      openEdit(draft, draft._new);
+    } catch (err) { alert('Non riesco a leggere questa foto.'); }
+  }
+  if (e.target.id === 'importFile' && e.target.files[0]) { await importBackup(e.target.files[0]); e.target.value = ''; }
+  if (e.target.id === 'sort') { F.sort = e.target.value; try { localStorage.setItem('pizzeSort', F.sort); } catch (er) {} render(); }
+});
+$('q').addEventListener('input', e => { F.q = e.target.value.trim(); $('clearQ').classList.toggle('hidden', !F.q); render(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 
-    init();
+/* ================= Avvio ================= */
+(async () => {
+  $('sort').value = F.sort;
+  try { await loadAll(); } catch (e) { alert('Il browser non permette di salvare i dati (modalità privata?).'); }
+  render();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+})();
+})();
 </script>
 </body>
 </html>
