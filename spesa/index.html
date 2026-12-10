@@ -1,510 +1,243 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
-    <title>Spesa Smart</title>
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-    <style>
-        :root { --primary: #2E7D32; --bg: #f5f5f5; --card: #fff; --text: #333; --accent: #ff9800; --danger: #d32f2f; --lock: #C2185B; --price: #00897b; }
-        body { font-family: 'Segoe UI', Roboto, Helvetica, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding-bottom: 90px; user-select: none; }
-        header { background: var(--primary); color: white; padding: 15px; position: sticky; top:0; z-index:100; display:flex; justify-content:space-between; align-items:center; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
-        .status-badge { display: flex; align-items: center; font-size: 0.75rem; background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 20px; }
-        .dot { width: 8px; height: 8px; border-radius: 50%; background: #ccc; margin-right: 6px; }
-        .dot.online { background: #00E676; box-shadow: 0 0 5px #00E676; }
-        .page { display: none; padding: 15px; animation: slideIn 0.3s ease-out; }
-        .page.active { display: block; }
-        @keyframes slideIn { from { transform: translateY(10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-        /* CARDS */
-        .card { background: var(--card); padding: 0; border-radius: 12px; margin-bottom: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); overflow: hidden; page-break-inside: avoid; transition: 0.3s; }
-        .day-header { background: #e8f5e9; color: var(--primary); padding: 10px 15px; font-weight: bold; border-bottom: 1px solid #c8e6c9; }
-        .meal-row { padding: 12px 15px; border-bottom: 1px solid #f0f0f0; display: flex; align-items: center; position: relative; }
-        .meal-row.danger-alert { background-color: #ffebee; border-left: 6px solid var(--danger); }
-        .meal-row.danger-alert .meal-title { color: var(--danger); font-weight: 900; text-decoration: underline; }
-        .meal-content { flex: 1; padding-right: 80px; } 
-        .meal-title { font-weight: 600; font-size: 1rem; color: #444; }
-        .meal-ing { font-size: 0.85rem; color: #777; margin-top: 2px; }
-        .meal-actions { position: absolute; right: 10px; top: 12px; display: flex; gap: 5px; }
-        .action-btn { cursor: pointer; color: #ccc; font-size: 1.3rem; padding: 4px; border-radius: 50%; transition: 0.2s; }
-        .action-btn:hover { background: #eee; color: var(--primary); }
-        .action-btn.active-lock { color: var(--lock); }
-        .action-btn.active-fav { color: var(--danger); }
-        .allergen-warning { color: white; background: var(--danger); font-size: 0.75rem; display: flex; align-items: center; margin-top: 6px; font-weight: bold; padding: 4px 8px; border-radius: 6px; display: inline-flex; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
-        /* UI */
-        .chip-container { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 15px; }
-        .choice-chip { display: none; } 
-        .choice-label { padding: 8px 12px; background: #eee; border-radius: 20px; font-size: 0.85rem; cursor: pointer; border: 1px solid #ddd; transition: 0.2s; }
-        .choice-chip:checked + .choice-label { background: var(--primary); color: white; border-color: var(--primary); font-weight: bold; }
-        .new-recipe-box { background: white; padding: 15px; border-radius: 10px; border: 2px dashed var(--primary); margin-bottom: 20px; }
-        .new-recipe-box input { width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; }
-        .add-item-box { display: flex; gap: 10px; margin-bottom: 15px; background: white; padding: 10px; border-radius: 8px; border: 1px solid #ddd; }
-        .add-item-box input { flex: 1; padding: 8px; border: none; outline: none; font-size: 1rem; }
-        .add-item-box button { background: var(--primary); color: white; border: none; width: 40px; border-radius: 4px; font-size: 1.2rem; cursor: pointer; }
-        .shop-item { background: white; padding: 10px; margin-bottom: 8px; border-radius: 8px; border: 1px solid #eee; display: flex; flex-direction: column; gap: 8px; }
-        .shop-item.checked { opacity: 0.6; background: #f9f9f9; }
-        .input-qty { width: 40px; padding: 8px; border: 1px solid #ddd; border-radius: 6px; text-align: center; background: #f0f8ff; font-weight: bold; }
-        .input-price { flex: 1; padding: 8px; border: 1px solid #ddd; border-radius: 6px; text-align: center; }
-        .input-price.auto-price { background: #e0f2f1; color: #00695c; font-weight: bold; border: 1px solid #b2dfdb; }
-        .total-float { position: fixed; bottom: 80px; left: 15px; right: 15px; background: #333; color: white; padding: 15px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 5px 15px rgba(0,0,0,0.3); z-index: 900; }
-        .offer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        .offer-card { background: white; padding: 10px; border-radius: 8px; border: 1px solid #ddd; text-align: center; cursor: pointer; }
-        .offer-price { color: var(--price); font-weight: bold; font-size: 1.1rem; }
-        .family-chip { background: white; border: 1px solid #ddd; padding: 8px 12px; border-radius: 20px; display: inline-flex; align-items: center; margin-right: 5px; margin-bottom: 5px; }
-        .input-group { display: flex; gap: 10px; margin-bottom: 10px; }
-        .input-group input, .input-group select { flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 8px; }
-        .settings-box { background: white; padding: 15px; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
-        .btn { width: 100%; padding: 12px; background: var(--primary); color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 1rem; margin-top: 10px; }
-        .btn-outline { background: transparent; border: 2px solid var(--primary); color: var(--primary); }
-        .btn-small { width: auto; padding: 8px 15px; margin: 0; font-size: 0.9rem; }
-        .nav { position: fixed; bottom: 0; width: 100%; background: white; border-top: 1px solid #ddd; display: flex; height: 65px; z-index: 1000; padding-bottom: env(safe-area-inset-bottom); }
-        .nav a { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #999; text-decoration: none; font-size: 0.75rem; }
-        .nav a.active { color: var(--primary); font-weight: bold; }
-        .nav i { font-size: 24px; margin-bottom: 4px; }
-        textarea { width: 100%; height: 100px; padding: 10px; border: 1px solid #ddd; border-radius: 8px; font-family: monospace; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Spesa Smart</title>
+<meta name="theme-color" content="#2E7D32">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Spesa Smart">
+<style>
+  :root {
+    --g: #2E7D32; --g-d: #1B5E20; --g-l: #E8F5E9; --red: #C62828; --red-l: #FFEBEE; --orange: #EF6C00; --orange-l: #FFF3E0;
+    --teal: #00796B; --teal-l: #E0F2F1; --pink: #C2185B; --ink: #212121; --muted: #757575; --line: #E7E7E7; --bg: #F4F5F3; --r: 14px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); font-size: 16px; line-height: 1.4;
+         padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 0; background: none; padding: 0; }
+  .hidden { display: none !important; }
+
+  header { position: sticky; top: 0; z-index: 30; background: var(--g); color: #fff; padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+           display: flex; align-items: center; gap: 10px; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+  header h1 { flex: 1; margin: 0; font-size: 19px; }
+  header h1 small { display: block; font-size: 12px; font-weight: 500; opacity: .85; }
+  .sync { display: flex; align-items: center; gap: 6px; background: rgba(255,255,255,.18); color: #fff; padding: 7px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 700; max-width: 52vw; }
+  .sync span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #BDBDBD; flex: none; }
+  .sync.ok .dot { background: #69F0AE; } .sync.busy .dot { background: #FFF59D; animation: blink 1s infinite; }
+  .sync.auth .dot { background: #FFB74D; } .sync.err .dot { background: #FF8A80; }
+  @keyframes blink { 50% { opacity: .3; } }
+
+  main { max-width: 760px; margin: 0 auto; padding: 12px; }
+  .page { display: none; } .page.on { display: block; animation: in .2s ease-out; }
+  @keyframes in { from { opacity: 0; transform: translateY(6px); } }
+  h2 { font-size: 18px; margin: 18px 4px 10px; } h2:first-child { margin-top: 4px; }
+  .card { background: #fff; border-radius: var(--r); box-shadow: 0 1px 3px rgba(0,0,0,.06); margin-bottom: 12px; overflow: hidden; }
+  .pad { padding: 14px; }
+  .muted { color: var(--muted); } .small { font-size: 13px; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .inp, select.inp, textarea.inp { width: 100%; padding: 11px 12px; border-radius: 11px; border: 1.5px solid var(--line); background: #FAFAFA; font-size: 16px; outline: none; }
+  .inp:focus { border-color: var(--g); background: #fff; }
+  textarea.inp { min-height: 90px; resize: vertical; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 12px 16px; border-radius: 12px; background: var(--g); color: #fff; font-weight: 800; }
+  .btn:active { background: var(--g-d); }
+  .btn.wide { width: 100%; margin-top: 10px; }
+  .btn.sec { background: #EEF0EC; color: var(--ink); } .btn.org { background: var(--orange); } .btn.red { background: #fff; color: var(--red); border: 1.5px solid var(--red-l); }
+  .btn.small { padding: 8px 12px; font-size: 14px; border-radius: 10px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { padding: 7px 12px; border-radius: 999px; border: 1.5px solid var(--line); background: #fff; font-size: 14px; font-weight: 700; }
+  .chip.on { background: var(--g); border-color: var(--g); color: #fff; }
+
+  /* menu */
+  .toolbar { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; }
+  .toolbar select { flex: 1; padding: 10px; border-radius: 11px; border: 1.5px solid var(--line); background: #fff; font-weight: 700; color: var(--g); }
+  .day { background: var(--g-l); color: var(--g-d); padding: 9px 14px; font-weight: 800; }
+  .meal { display: flex; gap: 10px; padding: 11px 12px 11px 14px; border-top: 1px solid #F1F1F1; align-items: flex-start; }
+  .meal .ico { font-size: 22px; width: 28px; flex: none; text-align: center; }
+  .meal .txt { flex: 1; min-width: 0; }
+  .meal .t { font-weight: 700; }
+  .meal .i { font-size: 13.5px; color: var(--muted); margin-top: 1px; }
+  .meal .acts { display: flex; gap: 2px; flex: none; }
+  .meal .acts button { width: 36px; height: 36px; border-radius: 50%; font-size: 17px; filter: grayscale(1); opacity: .45; }
+  .meal .acts button.on { filter: none; opacity: 1; }
+  .meal.danger { background: var(--red-l); box-shadow: inset 5px 0 0 var(--red); }
+  .warn { display: inline-block; margin-top: 5px; background: var(--red); color: #fff; font-size: 12.5px; font-weight: 800; padding: 3px 8px; border-radius: 7px; }
+  .mine { font-size: 11px; background: #E3F2FD; color: #1565C0; padding: 1px 6px; border-radius: 5px; font-weight: 800; vertical-align: 2px; }
+
+  /* spesa */
+  .addbar { display: flex; gap: 8px; margin-bottom: 10px; }
+  .addbar .inp { flex: 1; }
+  .item { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-top: 1px solid #F1F1F1; }
+  .item:first-child { border-top: 0; }
+  .check { flex: none; width: 30px; height: 30px; border-radius: 9px; border: 2px solid #BDBDBD; color: #fff; font-weight: 900; }
+  .item.done .check { background: var(--g); border-color: var(--g); }
+  .item .body { flex: 1; min-width: 0; }
+  .item .nm { font-weight: 700; word-break: break-word; }
+  .item.done .nm { text-decoration: line-through; color: var(--muted); }
+  .item .sub { font-size: 12.5px; color: var(--muted); }
+  .item .sub .off { color: var(--teal); font-weight: 700; }
+  .qp { display: flex; align-items: center; gap: 4px; flex: none; }
+  .qp input { width: 42px; padding: 7px 4px; text-align: center; border-radius: 9px; border: 1.5px solid var(--line); background: #FAFAFA; font-weight: 700; font-size: 15px; }
+  .qp input.price { width: 64px; }
+  .qp input.price.auto { background: var(--teal-l); border-color: #B2DFDB; color: var(--teal); }
+  .del { flex: none; width: 32px; height: 32px; border-radius: 9px; color: #9E9E9E; font-size: 16px; }
+  .total { position: fixed; left: 12px; right: 12px; bottom: calc(72px + env(safe-area-inset-bottom)); z-index: 20; max-width: 736px; margin: 0 auto;
+           background: #263238; color: #fff; border-radius: 14px; padding: 13px 16px; display: flex; align-items: center; gap: 10px; box-shadow: 0 6px 16px rgba(0,0,0,.25); }
+  .total b { margin-left: auto; font-size: 20px; color: #A7FFEB; }
+  .total small { opacity: .7; }
+  .listactions { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 80px; }
+
+  /* offerte */
+  .offers { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .offer { background: #fff; border-radius: 12px; padding: 10px; text-align: left; box-shadow: 0 1px 3px rgba(0,0,0,.06); display: flex; flex-direction: column; gap: 4px; }
+  .offer .n { font-size: 13.5px; line-height: 1.3; }
+  .offer .p { color: var(--teal); font-weight: 900; font-size: 17px; }
+  .offer .a { font-size: 12px; font-weight: 800; color: var(--g); }
+  .offer.added .a { color: var(--muted); }
+  .src { font-size: 13px; color: var(--muted); padding: 2px 4px 10px; }
+
+  /* opzioni */
+  .member { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-top: 1px solid #F1F1F1; }
+  .member:first-child { border-top: 0; }
+  .member .nm { flex: 1; font-weight: 700; }
+  .tag { font-size: 12px; font-weight: 800; padding: 3px 8px; border-radius: 7px; background: var(--red-l); color: var(--red); margin-left: 4px; }
+  .step { background: var(--orange-l); border-radius: 12px; padding: 12px; margin-top: 10px; font-size: 14.5px; }
+  .copy { display: flex; gap: 6px; margin-top: 6px; }
+  .copy code { flex: 1; background: #fff; border-radius: 8px; padding: 8px; font-size: 13px; overflow-x: auto; white-space: nowrap; }
+
+  nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: #fff; border-top: 1px solid var(--line); display: flex;
+             padding-bottom: env(safe-area-inset-bottom); }
+  nav.tabs button { flex: 1; padding: 8px 0 9px; display: flex; flex-direction: column; align-items: center; gap: 1px; font-size: 11.5px; font-weight: 700; color: #9E9E9E; }
+  nav.tabs button span { font-size: 22px; filter: grayscale(1); opacity: .6; }
+  nav.tabs button.on { color: var(--g); } nav.tabs button.on span { filter: none; opacity: 1; }
+  nav.tabs .badge { position: relative; }
+  nav.tabs .badge i { position: absolute; top: -4px; right: -10px; background: var(--orange); color: #fff; font-style: normal; font-size: 10.5px; font-weight: 900; border-radius: 999px; padding: 1px 5px; }
+
+  #toast { position: fixed; left: 50%; top: calc(64px + env(safe-area-inset-top)); transform: translate(-50%, -12px); background: #263238; color: #fff;
+           padding: 11px 16px; border-radius: 12px; font-weight: 600; font-size: 14.5px; opacity: 0; pointer-events: none; transition: .25s; z-index: 60; max-width: 90vw; text-align: center; }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  @media print {
+    header, nav.tabs, .toolbar, .meal .acts, .total, #toast { display: none !important; }
+    body { background: #fff; padding: 0; } .page { display: none !important; } #p-menu { display: block !important; }
+    .card { box-shadow: none; border: 1px solid #ddd; break-inside: avoid; }
+  }
+</style>
 </head>
 <body>
-
 <header>
-    <div style="display:flex; flex-direction:column;">
-        <span style="font-weight:bold; font-size:1.1rem;">Spesa Smart</span>
-        <small style="font-size:0.7rem; opacity:0.9">Allergeni & Offerte</small>
-    </div>
-    <div class="status-badge" onclick="window.location.reload()"><div id="statusDot" class="dot"></div><span id="statusText">Sync</span></div>
+  <h1>Spesa Smart <small id="updated">Menu, spesa e offerte</small></h1>
+  <button class="sync" id="sync"><i class="dot"></i><span id="syncTxt">Solo su questo telefono</span></button>
 </header>
 
-<div id="p-menu" class="page active">
-    <div class="settings-box" style="display:flex; justify-content:space-between; align-items:center; padding: 10px 15px;">
-        <div style="display:flex; flex-direction:column;">
-            <label style="font-size:0.7rem; color:#666;">Filtro Dieta</label>
-            <select id="dietType" onchange="saveDietSettings()" style="border:none; background:transparent; font-weight:bold; color:var(--primary); font-size:1rem; outline:none;">
-                <option value="mediterranea">Mediterranea</option>
-                <option value="vegetariana">Vegetariana</option>
-                <option value="senza_glutine">Senza Glutine</option>
-                <option value="mondo">Dal Mondo</option>
-                <option value="mix">Tutto (Mix)</option>
-            </select>
-        </div>
-        <div style="display:flex; gap:5px;">
-            <button class="btn btn-outline btn-small" onclick="generateMenu(true)" title="Nuovo Menu"><i class="material-icons" style="vertical-align:middle;">autorenew</i></button>
-            <button class="btn btn-outline btn-small" onclick="exportPDF()" title="Scarica PDF" style="border-color:#d32f2f; color:#d32f2f;"><i class="material-icons" style="vertical-align:middle;">picture_as_pdf</i></button>
-        </div>
+<main>
+  <!-- MENU -->
+  <section class="page on" id="p-menu">
+    <div class="toolbar">
+      <select id="diet" aria-label="Tipo di dieta">
+        <option value="mediterranea">🫒 Mediterranea</option>
+        <option value="vegetariana">🥦 Vegetariana</option>
+        <option value="senza_glutine">🌾 Senza glutine</option>
+        <option value="mondo">🌍 Dal mondo</option>
+        <option value="mix">🎲 Tutto (mix)</option>
+      </select>
+      <button class="btn small" id="newMenu">🔄 Nuovo menu</button>
+      <button class="btn small sec" id="print" aria-label="Stampa o salva PDF">🖨️</button>
     </div>
-    <div id="printableArea"><div id="menuList" style="padding-bottom: 20px;"></div></div>
-</div>
+    <p class="small muted" style="margin:-4px 4px 10px">🔄 cambia un piatto · ❤️ preferito · 🔒 lo tieni quando rifai il menu</p>
+    <div id="menuList"></div>
+  </section>
 
-<div id="p-ricette" class="page">
-    <h3>📖 Aggiungi al Database</h3>
-    <div class="new-recipe-box">
-        <label>Titolo:</label><input type="text" id="customTitle" placeholder="es. Pollo al Curry">
-        <label>Ingredienti (virgola):</label><input type="text" id="customIng" placeholder="es. Pollo, Riso, Curry">
-        <label style="margin-top:10px; display:block; font-weight:bold;">Categorie:</label>
-        <div class="chip-container">
-            <input type="checkbox" id="cat_med" class="choice-chip" name="cat" value="mediterranea"><label for="cat_med" class="choice-label">Mediterranea</label>
-            <input type="checkbox" id="cat_veg" class="choice-chip" name="cat" value="vegetariana"><label for="cat_veg" class="choice-label">Vegetariana</label>
-            <input type="checkbox" id="cat_gf" class="choice-chip" name="cat" value="senza_glutine"><label for="cat_gf" class="choice-label">Senza Glutine</label>
-            <input type="checkbox" id="cat_mondo" class="choice-chip" name="cat" value="mondo"><label for="cat_mondo" class="choice-label">Mondo</label>
-        </div>
-        <label style="margin-top:10px; display:block; font-weight:bold;">Pasto:</label>
-        <div class="chip-container">
-            <input type="checkbox" id="meal_col" class="choice-chip" name="type" value="colazione"><label for="meal_col" class="choice-label">Colazione</label>
-            <input type="checkbox" id="meal_pra" class="choice-chip" name="type" value="pranzo"><label for="meal_pra" class="choice-label">Pranzo</label>
-            <input type="checkbox" id="meal_cen" class="choice-chip" name="type" value="cena"><label for="meal_cen" class="choice-label">Cena</label>
-            <input type="checkbox" id="meal_mer" class="choice-chip" name="type" value="merenda"><label for="meal_mer" class="choice-label">Merenda</label>
-        </div>
-        <button class="btn" onclick="uploadRecipeToCloud()">☁️ Invia al Database</button>
-        <p id="recUpStatus" style="font-size:0.8rem; color:#666; margin-top:5px; text-align:center;"></p>
+  <!-- SPESA -->
+  <section class="page" id="p-spesa">
+    <div class="addbar">
+      <input class="inp" id="newItem" placeholder="Aggiungi prodotti (anche più righe o separati da virgola)" autocomplete="off" enterkeyhint="done">
+      <button class="btn" id="addItem">+</button>
     </div>
-</div>
+    <div class="card" id="shopList"></div>
+    <div class="listactions" id="listActions"></div>
+    <div class="total" id="totalBar"><span>Da spendere</span><small id="totalInfo"></small><b id="total">0,00 €</b></div>
+  </section>
 
-<div id="p-spesa" class="page">
-    <h3>🛒 Spesa</h3>
-    <div class="add-item-box"><input type="text" id="manualItemName" placeholder="Aggiungi..."><button onclick="addManualItem()">+</button></div>
-    <div id="shopList" style="padding-bottom: 80px;"></div>
-    <div class="total-float"><span>Totale</span><span id="totalPrice" style="font-weight:bold; color:#b2dfdb;">€ 0.00</span></div>
-</div>
+  <!-- OFFERTE -->
+  <section class="page" id="p-offerte">
+    <h2>🏷️ Offerte dai volantini</h2>
+    <div class="chips" id="stores" style="margin-bottom:8px"></div>
+    <div class="src" id="storeSrc"></div>
+    <input class="inp" id="offerQ" placeholder="Cerca un prodotto in offerta…" style="margin-bottom:10px" autocomplete="off">
+    <div class="offers" id="offerList"></div>
 
-<div id="p-offerte" class="page">
-    <h3>Gestione Volantini</h3>
-    <div class="settings-box" style="margin-bottom:20px; border:2px solid var(--primary);">
-        <h4 style="margin-top:0;">1. Carica Volantino</h4>
-        <div style="font-size:0.85rem; color:#666; margin-bottom:10px;">Carica il PDF. Il file verrà salvato nel cloud senza avviare subito l'analisi.</div>
-        <input type="text" id="pdfName" placeholder="Nome Supermercato (es. Conad)" style="width:100%; padding:8px; margin-bottom:5px; border:1px solid #ddd;">
-        <input type="file" id="pdfFile" accept="application/pdf">
-        <button class="btn" onclick="uploadPDF()" id="btnUp" style="margin-top:10px;">📤 Carica PDF</button>
-        <p id="upStatus" style="font-size:0.8rem; color:#666; margin-top:5px;"></p>
+    <h2>📤 Nuovo volantino</h2>
+    <div class="card pad" id="uploadBox"></div>
+  </section>
+
+  <!-- RICETTE -->
+  <section class="page" id="p-ricette">
+    <h2>📖 Aggiungi una ricetta di famiglia</h2>
+    <div class="card pad">
+      <input class="inp" id="rTitle" placeholder="Nome, es. Pollo al curry" autocomplete="off">
+      <input class="inp" id="rIngs" placeholder="Ingredienti separati da virgola" style="margin-top:8px" autocomplete="off">
+      <p class="small muted" style="margin:12px 0 6px">Va bene per:</p>
+      <div class="chips" id="rCats"></div>
+      <p class="small muted" style="margin:12px 0 6px">Pasto:</p>
+      <div class="chips" id="rTypes"></div>
+      <button class="btn wide" id="saveRecipe">Salva ricetta</button>
     </div>
-    <div class="settings-box" style="margin-bottom:20px; border:2px solid var(--accent);">
-        <h4 style="margin-top:0;">2. Avvia Analisi</h4>
-        <div style="font-size:0.85rem; color:#666; margin-bottom:10px;">Dopo aver caricato, premi qui per svegliare il robot e fargli leggere il PDF.</div>
-        <button class="btn" onclick="startAnalysis()" style="background:var(--accent);">🚀 Avvia Analisi Offerte</button>
-        <p id="analysisStatus" style="font-size:0.8rem; color:#666; margin-top:5px;"></p>
-    </div>
-    <hr>
-    <h3>Offerte Rilevate</h3>
-    <select id="storeSelect" onchange="renderOffers()" style="width:100%; padding:10px; margin-bottom:15px; border-radius:8px; border:1px solid #ddd;"></select>
-    <div id="offerList" class="offer-grid"></div>
-</div>
+    <h2>Le vostre ricette</h2>
+    <div class="card" id="myRecipes"></div>
+  </section>
 
-<div id="p-famiglia" class="page">
-    <h3>👨‍👩‍👧‍👦 Famiglia</h3>
-    <div class="input-group"><input type="text" id="memberName" placeholder="Nome"><select id="memberAllergy"><option value="">Nessuna</option><option value="Glutine">Glutine</option><option value="Lattosio">Lattosio</option><option value="Uova">Uova</option><option value="Pesce">Pesce</option><option value="Frutta a guscio">Frutta a guscio</option><option value="Diabete">Diabete</option></select></div>
-    <button class="btn" onclick="addFamilyMember()">Aggiungi</button>
-    <div id="familyContainer" style="margin-top:15px;"></div>
-    
-    <hr>
-    <h3>✏️ Modifica Allergeni</h3>
-    <div class="settings-box">
-        <p style="font-size:0.85rem; color:#666;">Seleziona la categoria e modifica le parole chiave (separate da virgola).</p>
-        <select id="editAllergenSelect" onchange="loadAllergenKeywords()" style="width:100%; padding:10px; margin-bottom:10px; border-radius:8px;">
-            <option value="Glutine">Glutine</option>
-            <option value="Lattosio">Lattosio</option>
-            <option value="Uova">Uova</option>
-            <option value="Pesce">Pesce</option>
-            <option value="Frutta a guscio">Frutta a guscio</option>
-            <option value="Diabete">Diabete</option>
-        </select>
-        <textarea id="allergenKeywords" placeholder="Parole chiave..."></textarea>
-        <button class="btn" onclick="saveAllergens()" style="background:var(--lock);">Salva Modifiche</button>
-        <p id="allSaveStatus" style="font-size:0.8rem; color:#666; text-align:center; margin-top:5px;"></p>
+  <!-- OPZIONI -->
+  <section class="page" id="p-opzioni">
+    <h2>☁️ Google Drive</h2>
+    <div class="card pad" id="driveBox"></div>
+
+    <h2>👨‍👩‍👧 Famiglia e allergie</h2>
+    <div class="card" id="familyList"></div>
+    <div class="card pad">
+      <input class="inp" id="mName" placeholder="Nome" autocomplete="off">
+      <p class="small muted" style="margin:10px 0 6px">Allergie o attenzioni:</p>
+      <div class="chips" id="mAll"></div>
+      <button class="btn wide" id="addMember">Aggiungi</button>
     </div>
 
-    <hr>
-    <h3>⚙️ Configurazione</h3>
-    <div class="settings-box">
-        <input type="text" id="ghRepo" placeholder="Repo GitHub" style="width:100%; margin-bottom:5px; border:1px solid #ddd; padding:8px;">
-        <input type="password" id="ghToken" placeholder="Token GitHub" style="width:100%; margin-bottom:5px; border:1px solid #ddd; padding:8px;">
-        <button onclick="saveCreds()" style="padding:5px; width:100%;">Salva Login</button>
+    <h2>⚠️ Parole che fanno scattare l'allerta</h2>
+    <div class="card pad">
+      <select class="inp" id="allCat"></select>
+      <textarea class="inp" id="allWords" style="margin-top:8px" placeholder="parole separate da virgola"></textarea>
+      <button class="btn wide" id="saveAll">Salva parole</button>
     </div>
-    <button class="btn" style="background:var(--danger);" onclick="hardReset()">⚠️ Reset App</button>
-</div>
 
-<nav class="nav">
-    <a onclick="go('p-menu', this)" class="active"><i class="material-icons">restaurant_menu</i>Menu</a>
-    <a onclick="go('p-ricette', this)"><i class="material-icons">cloud_upload</i>Nuova</a>
-    <a onclick="go('p-spesa', this)"><i class="material-icons">shopping_cart</i>Spesa</a>
-    <a onclick="go('p-offerte', this)"><i class="material-icons">local_offer</i>Offerte</a>
-    <a onclick="go('p-famiglia', this)"><i class="material-icons">settings</i>Opz</a>
+    <h2>💾 Backup</h2>
+    <div class="card pad">
+      <p class="small muted" style="margin-top:0">Con Drive collegato i dati sono già al sicuro sul tuo Drive. Puoi anche salvare una copia su file.</p>
+      <div class="row"><button class="btn sec" id="exportBk" style="flex:1">⬇️ Salva copia</button><button class="btn sec" id="importBk" style="flex:1">⬆️ Carica copia</button></div>
+      <input type="file" id="bkFile" accept=".json,application/json" class="hidden">
+      <button class="btn red wide" id="reset">Cancella tutti i dati da questo telefono</button>
+    </div>
+    <p class="small muted" style="text-align:center" id="ver"></p>
+  </section>
+</main>
+
+<nav class="tabs">
+  <button class="on" data-tab="p-menu"><span>🍽️</span>Menu</button>
+  <button data-tab="p-spesa"><span class="badge">🛒<i id="shopBadge" class="hidden"></i></span>Spesa</button>
+  <button data-tab="p-offerte"><span>🏷️</span>Offerte</button>
+  <button data-tab="p-ricette"><span>📖</span>Ricette</button>
+  <button data-tab="p-opzioni"><span>⚙️</span>Opzioni</button>
 </nav>
+<div id="toast"></div>
+<input type="file" id="flyerFile" accept="application/pdf,image/*" multiple class="hidden">
 
-<script>
-    let db = null;
-    let offersDb = null;
-    let menu = JSON.parse(localStorage.getItem('smart_menu')) || [];
-    let family = JSON.parse(localStorage.getItem('smart_family')) || [];
-    let locked = JSON.parse(localStorage.getItem('smart_locked')) || {};
-    let favorites = JSON.parse(localStorage.getItem('smart_fav')) || [];
-    let shopData = JSON.parse(localStorage.getItem('smart_shop_data')) || {}; 
-    let dietSettings = localStorage.getItem('smart_diet') || 'mediterranea';
-    
-    // Default Map (usata se il file non carica)
-    let riskMap = {
-        "Glutine": ["pane", "pasta", "farina", "biscotti", "cereali", "orzo", "farro", "kamut", "seitan", "pizza", "focaccia", "crostini", "pangrattato", "piadina", "malto", "segale", "spaghetti", "penne", "fusilli", "rigatoni", "lasagne", "tortellini", "ravioli", "couscous", "bulgur", "gnocchi", "tagliatelle", "pappardelle", "orecchiette", "cracker", "fette biscottate"],
-        "Lattosio": ["latte", "yogurt", "formaggio", "mozzarella", "burro", "panna", "parmigiano", "ricotta", "mascarpone", "fiordilatte", "besciamella", "provola", "gorgonzola", "stracchino", "robbiola", "scamorza", "pecorino", "grana", "gelato", "crema"],
-        "Uova": ["uova", "frittata", "mayonese", "crema", "carbonara", "pancakes", "meringa", "tiramisù", "albume", "tuorlo", "pan di spagna", "crepes", "zabaione"],
-        "Pesce": ["pesce", "tonno", "merluzzo", "salmone", "sogliola", "gamberi", "cozze", "vongole", "acciughe", "crostacei", "molluschi", "spada", "calamari", "polpo", "orata", "branzino", "sarde", "gamberetti", "scampi"],
-        "Frutta a guscio": ["noci", "mandorle", "nocciole", "pistacchi", "anacardi", "arachidi", "pesto", "macadamia", "pinoli", "praline", "croccante", "nocciolata", "marzapane", "granella"],
-        "Diabete": ["zucchero", "miele", "cioccolato", "torta", "biscotti", "dolce", "marmellata", "succo", "sciroppo", "bevanda", "canditi", "brioche", "nutella", "caramello", "gelato", "dessert", "merendina"]
-    };
-
-    async function init() {
-        renderFamily();
-        loadAllergenKeywords(); // Carica nel form
-        document.getElementById('dietType').value = dietSettings;
-        if(localStorage.getItem('gh_repo')) document.getElementById('ghRepo').value = localStorage.getItem('gh_repo');
-        if(localStorage.getItem('gh_token')) document.getElementById('ghToken').value = localStorage.getItem('gh_token');
-        updateStatus('loading');
-        
-        try {
-            // 1. CARICA ALLERGENI
-            try {
-                const resAll = await fetch('allergeni.json?t=' + Date.now());
-                if(resAll.ok) riskMap = await resAll.json();
-            } catch(e) { console.log("Uso riskMap default"); }
-
-            // 2. CARICA RICETTE
-            const res = await fetch('dati_settimanali.json?t=' + Date.now());
-            if(res.ok) db = await res.json();
-            
-            // 3. CARICA OFFERTE
-            try {
-                const resOff = await fetch('offerte.json?t=' + Date.now());
-                if(resOff.ok) offersDb = normalizzaOfferte(await resOff.json());
-            } catch(e) { console.log("Nessuna offerta ancora"); }
-
-            updateStatus('online');
-            
-            const sel = document.getElementById('storeSelect');
-            sel.innerHTML = "";
-            const stores = Object.keys(offersDb || {});
-            if(stores.length>0) {
-                stores.forEach(s => { let opt=document.createElement('option'); opt.value=s; opt.innerText=s; sel.appendChild(opt); });
-                sel.value = stores[0];
-            } else { sel.innerHTML = "<option>Nessun Volantino</option>"; }
-
-            if(!menu.length) generateMenu(false);
-            renderAll();
-        } catch(e) { console.error(e); updateStatus('offline'); if(menu.length) renderAll(); }
-    }
-
-    function updateStatus(s) { document.getElementById('statusDot').className = 'dot ' + s; document.getElementById('statusText').innerText = s === 'online' ? 'Aggiornato' : 'Offline'; }
-
-    // Converte prezzi eventualmente restituiti come stringa (es. "1,99") in numeri validi,
-    // così un dato "sporco" nel volantino non rompe più la pagina Offerte/Spesa.
-    function normalizzaOfferte(db) {
-        if(!db) return db;
-        Object.keys(db).forEach(store => {
-            if(Array.isArray(db[store])) {
-                db[store].forEach(item => {
-                    let p = item.price;
-                    if(typeof p === 'string') p = parseFloat(p.replace(',', '.'));
-                    item.price = (typeof p === 'number' && !isNaN(p)) ? p : 0;
-                });
-            }
-        });
-        return db;
-    }
-
-    // --- EDIT ALLERGENI ---
-    function loadAllergenKeywords() {
-        let cat = document.getElementById('editAllergenSelect').value;
-        if(riskMap[cat]) document.getElementById('allergenKeywords').value = riskMap[cat].join(', ');
-        else document.getElementById('allergenKeywords').value = "";
-    }
-
-    async function saveAllergens() {
-        let cat = document.getElementById('editAllergenSelect').value;
-        let text = document.getElementById('allergenKeywords').value;
-        let keywords = text.split(',').map(s => s.trim()).filter(s => s.length > 0);
-        
-        riskMap[cat] = keywords;
-        
-        // Upload to GitHub
-        let repo = document.getElementById('ghRepo').value.trim();
-        let token = document.getElementById('ghToken').value.trim();
-        let status = document.getElementById('allSaveStatus');
-        
-        if(!repo || !token) return alert("Configura GitHub!");
-        
-        status.innerText = "⏳ Salvataggio...";
-        try {
-            let url = `https://api.github.com/repos/${repo}/contents/spesa/allergeni.json`;
-            let sha = null; 
-            try{ let c = await fetch(url, {headers:{Authorization:`token ${token}`}}); if(c.ok) sha = (await c.json()).sha; } catch(e){}
-            
-            let content = btoa(JSON.stringify(riskMap, null, 4)); // Pretty print
-            
-            let res = await fetch(url, {
-                method: 'PUT',
-                headers: { Authorization: `token ${token}`, 'Content-Type': 'application/json' },
-                body: JSON.stringify({ message: "Update Allergeni", content: content, sha: sha })
-            });
-            
-            if(res.ok) { status.innerText = "✅ Salvato!"; renderAll(); } 
-            else throw new Error("Err");
-        } catch(e) { status.innerText = "❌ Errore"; }
-    }
-
-    async function startAnalysis() {
-        let repo = document.getElementById('ghRepo').value.trim(), token = document.getElementById('ghToken').value.trim(), status = document.getElementById('analysisStatus');
-        if(!repo || !token) return alert("Mancano le credenziali GitHub in Opzioni!");
-        status.innerText = "⏳ Invio comando al robot...";
-        try {
-            let url = `https://api.github.com/repos/${repo}/dispatches`;
-            let res = await fetch(url, { method: 'POST', headers: { 'Authorization': `token ${token}`, 'Accept': 'application/vnd.github.v3+json' }, body: JSON.stringify({ event_type: "start_analysis" }) });
-            if(res.ok) { status.innerText = "✅ Comando inviato! Il robot sta lavorando. Attendi 2 minuti e ricarica la pagina."; alert("Analisi avviata. Attendi 2 minuti poi ricarica l'App per vedere i prezzi."); } 
-            else { throw new Error("Errore GitHub: " + res.status); }
-        } catch(e) { status.innerText = "❌ Errore: " + e.message; }
-    }
-
-    async function uploadPDF() {
-        let r=document.getElementById('ghRepo').value, t=document.getElementById('ghToken').value, n=document.getElementById('pdfName').value, f=document.getElementById('pdfFile').files[0], s=document.getElementById('upStatus');
-        if(!r||!t||!n||!f) return alert("Dati mancanti");
-        s.innerText="Upload in corso...";
-        let reader = new FileReader();
-        reader.onload = async function() {
-            try {
-                let url=`https://api.github.com/repos/${r}/contents/spesa/volantini/${n.toLowerCase().replace(/\s/g,'')}.pdf`;
-                let sha=null; try{let c=await fetch(url,{headers:{Authorization:`token ${t}`}}); if(c.ok) sha=(await c.json()).sha;}catch(e){}
-                let res=await fetch(url,{method:'PUT',headers:{Authorization:`token ${t}`,'Content-Type':'application/json'},body:JSON.stringify({message:"Up",content:reader.result.split(',')[1],sha:sha})});
-                if(!res.ok) throw new Error("Err Github");
-                s.innerText="✅ File caricato! Ora premi 'Avvia Analisi'.";
-            } catch(e) { s.innerText="Errore: "+e.message; }
-        };
-        reader.readAsDataURL(f);
-    }
-
-    function exportPDF() {
-        const el = document.getElementById('printableArea');
-        const btns = el.querySelectorAll('.meal-actions');
-        btns.forEach(b => b.style.display = 'none');
-        const opt = { margin: 10, filename: `Menu_${new Date().toLocaleDateString()}.pdf`, image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2 }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } };
-        html2pdf().from(el).set(opt).save().then(() => { btns.forEach(b => b.style.display = 'flex'); });
-    }
-
-    async function uploadRecipeToCloud() {
-        let t = document.getElementById('customTitle').value.trim();
-        let i = document.getElementById('customIng').value.trim();
-        let rStatus = document.getElementById('recUpStatus');
-        let selectedCats = []; document.querySelectorAll('input[name="cat"]:checked').forEach(el => selectedCats.push(el.value));
-        let selectedTypes = []; document.querySelectorAll('input[name="type"]:checked').forEach(el => selectedTypes.push(el.value));
-        if(!t || !i || selectedCats.length===0 || selectedTypes.length===0) return alert("Compila tutto!");
-        let payload = { categories: selectedCats, types: selectedTypes, recipe: { title: t, ingredients: i.split(',').map(s => s.trim()), isCustom: true } };
-        let repo = document.getElementById('ghRepo').value.trim(), token = document.getElementById('ghToken').value.trim();
-        if(!repo || !token) return alert("Configura GitHub!");
-        rStatus.innerText = "⏳ Invio...";
-        try {
-            let filename = `rec_${Date.now()}.json`;
-            let content = btoa(JSON.stringify(payload, null, 2));
-            let url = `https://api.github.com/repos/${repo}/contents/spesa/ricette_utenti/${filename}`;
-            let res = await fetch(url, { method: 'PUT', headers: { Authorization: `token ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ message: `Nuova Ricetta: ${t}`, content: content }) });
-            if(!res.ok) throw new Error("Errore GitHub");
-            rStatus.innerText = "✅ Inviata!"; alert("Ricetta inviata!");
-            document.getElementById('customTitle').value = ""; document.getElementById('customIng').value = "";
-            document.querySelectorAll('input[type="checkbox"]').forEach(c => c.checked = false);
-        } catch(e) { rStatus.innerText = "❌ Errore: " + e.message; }
-    }
-
-    function saveDietSettings() { dietSettings = document.getElementById('dietType').value; localStorage.setItem('smart_diet', dietSettings); generateMenu(true); }
-    function getPoolForMeal(type) {
-        let pools = [];
-        if(db && db.database_ricette) {
-            if(dietSettings === 'mix') { Object.keys(db.database_ricette).forEach(cat => { if(db.database_ricette[cat][type]) pools = pools.concat(db.database_ricette[cat][type]); }); } 
-            else { if(db.database_ricette[dietSettings] && db.database_ricette[dietSettings][type]) { pools = pools.concat(db.database_ricette[dietSettings][type]); } }
-        }
-        return pools;
-    }
-    function pickSafeRecipe(pool, avoidTitle) {
-        let safePool = pool.filter(r => checkAllergens(r.ingredients) === null);
-        if(safePool.length === 0) safePool = pool;
-        if(avoidTitle) safePool = safePool.filter(r => r.title !== avoidTitle);
-        if(safePool.length === 0) return {title: "Libero", ingredients: []};
-        return safePool[Math.floor(Math.random() * safePool.length)];
-    }
-    function generateMenu(force) {
-        const days = ['Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato','Domenica'];
-        const types = ['colazione','pranzo','merenda','cena'];
-        let newMenu = force ? [] : menu;
-        for(let i=0; i<7; i++) {
-            if(!force && newMenu[i]) continue;
-            let dayObj = { day: days[i], meals: {} };
-            types.forEach(t => {
-                let k = `${i}_${t}`;
-                if(locked[k] && force) dayObj.meals[t] = locked[k];
-                else {
-                    let pool = getPoolForMeal(t);
-                    let pick = pickSafeRecipe(pool, null);
-                    dayObj.meals[t] = pick;
-                }
-            });
-            if(force) newMenu.push(dayObj); else newMenu[i] = dayObj;
-        }
-        menu = newMenu;
-        localStorage.setItem('smart_menu', JSON.stringify(menu));
-        updateShopDataFromMenu(); renderAll();
-    }
-    function swapMeal(dayIdx, type) {
-        if(locked[`${dayIdx}_${type}`]) return alert("Sblocca prima!");
-        let current = menu[dayIdx].meals[type];
-        let pool = getPoolForMeal(type);
-        let newR = pickSafeRecipe(pool, current.title);
-        menu[dayIdx].meals[type] = newR;
-        localStorage.setItem('smart_menu', JSON.stringify(menu));
-        updateShopDataFromMenu(); renderAll();
-    }
-    function updateShopDataFromMenu() {
-        let needs = {};
-        menu.forEach(d => Object.values(d.meals).forEach(m => { if(m.ingredients) m.ingredients.forEach(i => needs[i] = (needs[i]||0)+1); }));
-        let newData = {};
-        Object.keys(needs).forEach(item => {
-            let exist = shopData[item];
-            if(exist) newData[item] = { qty: needs[item], price: exist.price, checked: exist.checked, isManual: false, isOffer: exist.isOffer };
-            else newData[item] = { qty: needs[item], price: 0, checked: false, isManual: false, isOffer: false };
-            if(!newData[item].price) { let off = findBestOffer(item); if(off > 0) { newData[item].price = off; newData[item].isOffer = true; } }
-        });
-        Object.keys(shopData).forEach(item => { if(shopData[item].isManual) newData[item] = shopData[item]; });
-        shopData = newData;
-        localStorage.setItem('smart_shop_data', JSON.stringify(shopData));
-    }
-    function findBestOffer(itemName) {
-        if(!offersDb) return 0;
-        let best = 0;
-        Object.values(offersDb).forEach(list => { let match = list.find(o => o.name.toLowerCase().includes(itemName.toLowerCase())); if(match) { if(best === 0 || match.price < best) best = match.price; } });
-        return best;
-    }
-    function addManualItem() {
-        let name = document.getElementById('manualItemName').value.trim();
-        if(!name) return;
-        name = name.charAt(0).toUpperCase() + name.slice(1);
-        if(!shopData[name]) { shopData[name] = { qty: 1, price: 0, checked: false, isManual: true, isOffer: false }; let off = findBestOffer(name); if(off > 0) { shopData[name].price = off; shopData[name].isOffer = true; } } 
-        else { shopData[name].qty++; shopData[name].isManual = true; }
-        document.getElementById('manualItemName').value = ""; localStorage.setItem('smart_shop_data', JSON.stringify(shopData)); renderShop();
-    }
-    function renderShop() {
-        const c = document.getElementById('shopList'); c.innerHTML = "";
-        let total = 0;
-        let keys = Object.keys(shopData).sort((a,b) => (shopData[a].checked === shopData[b].checked) ? a.localeCompare(b) : (shopData[a].checked ? 1 : -1));
-        if(keys.length === 0) { c.innerHTML = "<p style='text-align:center;color:#999'>Lista vuota.</p>"; document.getElementById('totalPrice').innerText="€ 0.00"; return; }
-        keys.forEach(name => {
-            let item = shopData[name];
-            let sub = item.qty * item.price;
-            if(!item.checked) total += sub;
-            let pCls = item.isOffer ? 'auto-price' : '';
-            c.innerHTML += `<div class="shop-item ${item.checked?'checked':''}"><div class="shop-header"><span class="item-name">${name} ${item.isManual?'<small style="color:orange">*</small>':''}</span><div style="display:flex;"><i class="material-icons delete-item" onclick="deleteItem('${name}')">delete</i><i class="material-icons check-btn ${item.checked?'checked':''}" onclick="toggleCheck('${name}')">check_circle</i></div></div><div class="item-inputs"><input type="number" class="input-qty" value="${item.qty}" onchange="updateShopItem('${name}','qty',this.value)"><span>x</span><input type="number" class="input-price ${pCls}" value="${item.price}" step="0.01" onchange="updateShopItem('${name}','price',this.value)"></div></div>`;
-        });
-        document.getElementById('totalPrice').innerText = "€ " + total.toFixed(2);
-    }
-    function updateShopItem(n, f, v) { if(shopData[n]) { shopData[n][f]=parseFloat(v)||0; if(f==='price') shopData[n].isOffer=false; localStorage.setItem('smart_shop_data',JSON.stringify(shopData)); renderShop(); } }
-    function toggleCheck(n) { if(shopData[n]) { shopData[n].checked=!shopData[n].checked; localStorage.setItem('smart_shop_data',JSON.stringify(shopData)); renderShop(); } }
-    function deleteItem(n) { if(confirm("Rimuovere?")) { delete shopData[n]; localStorage.setItem('smart_shop_data',JSON.stringify(shopData)); renderShop(); } }
-    function renderOffers() {
-        const c = document.getElementById('offerList'); c.innerHTML = "";
-        const s = document.getElementById('storeSelect').value;
-        if(!s || !offersDb || !offersDb[s]) return;
-        offersDb[s].forEach(o => { c.innerHTML += `<div class="offer-card" onclick="addOfferToList('${o.name}',${o.price})"><div style="font-size:0.9rem">${o.name}</div><div style="color:#00897b;font-weight:bold">€${o.price.toFixed(2)}</div><small>+ Aggiungi</small></div>`; });
-    }
-    function addOfferToList(n,p) { if(!shopData[n]) shopData[n]={qty:1,price:p,checked:false,isManual:true,isOffer:true}; else {shopData[n].price=p;shopData[n].isOffer=true;} localStorage.setItem('smart_shop_data',JSON.stringify(shopData)); alert("Aggiunto!"); renderShop(); }
-    
-    function renderMenu() {
-        const c = document.getElementById('menuList'); c.innerHTML = "";
-        menu.forEach((d, dayIdx) => {
-            let html = `<div class="card"><div class="day-header">${d.day}</div>`;
-            ['colazione','pranzo','merenda','cena'].forEach(t => {
-                let m = d.meals[t];
-                let k = `${dayIdx}_${t}`;
-                let isL = !!locked[k];
-                let isF = favorites.includes(m.title);
-                let w = checkAllergens(m.ingredients);
-                let ico = t==='colazione'?'☕': t==='pranzo'?'🍝': t==='merenda'?'🍎':'🌙';
-                let dangerClass = w ? 'danger-alert' : '';
-                html += `<div class="meal-row ${dangerClass}"><div style="font-size:24px; width:35px;">${ico}</div><div class="meal-content"><div class="meal-title">${m.title} ${m.isCustom?'<span style="font-size:0.7rem;background:#E3F2FD;padding:2px;border-radius:4px">MIO</span>':''}</div><div class="meal-ing">${m.ingredients?m.ingredients.join(', '):''}</div>${w?`<div class="allergen-warning"><i class="material-icons" style="font-size:16px; margin-right:5px;">warning</i> ${w}</div>`:''}</div><div class="meal-actions"><i class="material-icons action-btn" onclick="swapMeal(${dayIdx},'${t}')">sync</i><i class="material-icons action-btn ${isF?'active-fav':''}" onclick="toggleFav('${m.title}')">${isF?'favorite':'favorite_border'}</i><i class="material-icons action-btn ${isL?'active-lock':''}" onclick="toggleLock(${dayIdx},'${t}')">${isL?'lock':'lock_open'}</i></div></div>`;
-            });
-            c.innerHTML += html + "</div>";
-        });
-    }
-
-    function checkAllergens(ings) {
-        if(!ings) return null;
-        let hits = [];
-        family.forEach(f => {
-            if(f.allergy && riskMap[f.allergy]) {
-                let keys = riskMap[f.allergy];
-                if(ings.some(ing => keys.some(k => ing.toLowerCase().includes(k.toLowerCase())))) hits.push(f.name + " (" + f.allergy + ")");
-            }
-        });
-        return hits.length ? "PERICOLO: " + hits.join(', ') : null;
-    }
-
-    function toggleLock(d,t){ let k=`${d}_${t}`; if(locked[k]) delete locked[k]; else locked[k]=menu[d].meals[t]; localStorage.setItem('smart_locked',JSON.stringify(locked)); renderMenu(); }
-    function toggleFav(t){ if(favorites.includes(t)) favorites=favorites.filter(x=>x!==t); else favorites.push(t); localStorage.setItem('smart_fav',JSON.stringify(favorites)); renderMenu(); }
-    function addFamilyMember() { let n=document.getElementById('memberName').value, a=document.getElementById('memberAllergy').value; if(n){ family.push({name:n, allergy:a}); localStorage.setItem('smart_family',JSON.stringify(family)); renderFamily(); renderMenu(); } }
-    function renderFamily() { document.getElementById('familyContainer').innerHTML = family.map((f,i)=>`<div class="family-chip">${f.name} ${f.allergy||''} <i class="material-icons" style="font-size:16px; margin-left:5px; cursor:pointer" onclick="family.splice(${i},1); localStorage.setItem('smart_family',JSON.stringify(family)); renderFamily(); renderMenu();">close</i></div>`).join(''); }
-    function saveCreds() { localStorage.setItem('gh_repo', document.getElementById('ghRepo').value); localStorage.setItem('gh_token', document.getElementById('ghToken').value); alert("Login Salvato"); }
-    function hardReset() { if(confirm("Reset Totale?")) { localStorage.clear(); location.reload(); } }
-    function go(p,b) { document.querySelectorAll('.page').forEach(x=>x.classList.remove('active')); document.getElementById(p).classList.add('active'); document.querySelectorAll('.nav a').forEach(x=>x.classList.remove('active')); b.classList.add('active'); renderAll(); }
-    function renderAll() { renderMenu(); renderShop(); renderOffers(); }
-    init();
-</script>
+<script src="config.js"></script>
+<script src="drive.js"></script>
+<script src="app.js"></script>
 </body>
 </html>

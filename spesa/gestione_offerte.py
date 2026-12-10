@@ -6,9 +6,12 @@ import time
 import requests
 import fitz  # Libreria PyMuPDF
 import sys
+import re
+import tempfile
+from datetime import datetime, timezone
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-print("--- 🛒 AVVIO ANALISI OFFERTE (METODO DIRETTO REST API) ---")
+print("--- 🛒 AVVIO ANALISI OFFERTE ---")
 
 API_KEY = os.environ.get("GEMINI_KEY")
 if not API_KEY:
@@ -119,29 +122,218 @@ def analizza_lotto(nome, image_parts, etichetta):
     return None
 
 
-def prepara_lotti(fp, nome):
-    """Apre il PDF e prepara la lista di lotti (etichetta, image_parts) senza ancora chiamare l'AI."""
-    doc = fitz.open(fp)
+MAX_IMG_SIDE = 2200        # le foto dei volantini cartacei vengono ridotte a questo lato massimo
+
+
+def prepara_lotti(fonte, nome, filetype=None):
+    """Prepara i lotti (etichetta, image_parts) da un PDF o da una foto.
+    `fonte` puo' essere un percorso o i byte del file; `filetype` es. "pdf", "jpg", "png"."""
+    if isinstance(fonte, (bytes, bytearray)):
+        doc = fitz.open(stream=fonte, filetype=filetype or "pdf")
+    else:
+        doc = fitz.open(fonte)
     max_pages = min(len(doc), MAX_PAGES)
     if len(doc) > MAX_PAGES:
-        print(f"   ℹ️ {nome}: il PDF ha {len(doc)} pagine, ne analizzo solo {MAX_PAGES}.")
+        print(f"   ℹ️ {nome}: il file ha {len(doc)} pagine, ne analizzo solo {MAX_PAGES}.")
 
     lotti = []
-    num_batch = 0
     for start in range(0, max_pages, PAGES_PER_BATCH):
-        num_batch += 1
         end = min(start + PAGES_PER_BATCH, max_pages)
         image_parts = []
         for i in range(start, end):
             page = doc.load_page(i)
-            pix = page.get_pixmap(matrix=fitz.Matrix(IMG_SCALE, IMG_SCALE))
-            img_bytes = pix.tobytes("jpeg")
-            b64_img = base64.b64encode(img_bytes).decode("utf-8")
+            if doc.is_pdf:
+                scale = IMG_SCALE
+            else:  # foto: la riduciamo se e' enorme
+                lato = max(page.rect.width, page.rect.height) or 1
+                scale = min(1.0, MAX_IMG_SIDE / lato)
+            pix = page.get_pixmap(matrix=fitz.Matrix(scale, scale))
+            b64_img = base64.b64encode(pix.tobytes("jpeg")).decode("utf-8")
             image_parts.append({"inline_data": {"mime_type": "image/jpeg", "data": b64_img}})
-        etichetta = f"{nome} p.{start + 1}-{end}"
-        lotti.append((etichetta, image_parts))
+        lotti.append((f"{nome} p.{start + 1}-{end}", image_parts))
     doc.close()
     return lotti
+
+
+def analizza_negozi(job_per_store):
+    """job_per_store: {negozio: [(etichetta, image_parts), ...]}.
+    Ritorna ({negozio: [prodotti]} per i negozi riusciti, [errori])."""
+    tutti = [(nome, et, parts) for nome, lotti in job_per_store.items() for et, parts in lotti]
+    print(f"🤖 Analisi di {len(tutti)} lotti in parallelo (max {MAX_WORKERS} alla volta)...")
+    risultati = {n: [] for n in job_per_store}
+    falliti = {n: 0 for n in job_per_store}
+    visti = {n: set() for n in job_per_store}
+
+    with ThreadPoolExecutor(max_workers=MAX_WORKERS) as ex:
+        futs = {ex.submit(analizza_lotto, nome, parts, et): nome for nome, et, parts in tutti}
+        for fut in as_completed(futs):
+            nome = futs[fut]
+            try:
+                ris = fut.result()
+            except Exception as e:
+                print(f"   ⚠️ Errore imprevisto per '{nome}': {e}")
+                ris = None
+            if ris is None:
+                falliti[nome] += 1
+                continue
+            for prodotto in ris:
+                try:
+                    key = (str(prodotto.get("name", "")).strip().lower(), round(float(prodotto.get("price", 0)), 2))
+                except (TypeError, ValueError):
+                    continue
+                if key[0] and key[1] > 0 and key not in visti[nome]:
+                    visti[nome].add(key)
+                    risultati[nome].append({"name": str(prodotto["name"]).strip(), "price": key[1]})
+
+    ok, errori = {}, []
+    for nome, lotti in job_per_store.items():
+        if lotti and falliti[nome] == len(lotti):
+            msg = f"Tutti i {len(lotti)} lotti sono falliti per '{nome}'."
+            print(f"❌ {msg}")
+            errori.append(msg)
+            continue
+        ok[nome] = risultati[nome]
+        print(f"✅ '{nome}': {len(risultati[nome])} prodotti ({falliti[nome]}/{len(lotti)} lotti falliti).")
+    return ok, errori
+
+
+def carica_offerte(path):
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            d = json.load(f)
+        d.pop("Info", None)
+        return d
+    except Exception:
+        return {}
+
+
+def salva_offerte(path, offerte, vecchio_testo):
+    testo = json.dumps(offerte, indent=4, ensure_ascii=False)
+    if testo == vecchio_testo:
+        print("💤 Nessuna novità: offerte.json invariato.")
+        return False
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(testo)
+    print("💾 offerte.json aggiornato.")
+    return True
+
+
+def segnala_output(cambiato):
+    out = os.environ.get("GITHUB_OUTPUT")
+    if out:
+        with open(out, "a") as f:
+            f.write(f"changed={'true' if cambiato else 'false'}\n")
+
+
+# =====================================================================
+# MODALITÀ GOOGLE DRIVE: i volantini stanno in una cartella di Drive
+# =====================================================================
+DRIVE_API = "https://www.googleapis.com/drive/v3/files"
+TIPI = {"application/pdf": "pdf", "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic"}
+
+
+def nome_negozio(nome_file):
+    """'Conad.pdf' -> 'Conad'; 'lidl 2.jpg' -> 'Lidl'; 'eurospin_10-16 dic.pdf' -> 'Eurospin'.
+    Piu' file dello stesso negozio (es. foto di piu' pagine) vengono uniti."""
+    stem = os.path.splitext(nome_file)[0].replace("_", " ").replace("-", " ")
+    stem = re.split(r"\s\d", " " + stem.strip(), maxsplit=1)[0].strip()   # toglie numeri/date finali
+    stem = re.sub(r"\s+(dal|al|del|settimana|volantino|offerte?)$", "", stem, flags=re.I).strip()
+    return " ".join(w if w.isupper() else w.capitalize() for w in stem.split()) or "Volantino"
+
+
+def drive_token():
+    from google.oauth2 import service_account
+    from google.auth.transport.requests import Request
+    info = json.loads(os.environ["GOOGLE_SA_JSON"])
+    creds = service_account.Credentials.from_service_account_info(
+        info, scopes=["https://www.googleapis.com/auth/drive.readonly"])
+    creds.refresh(Request())
+    return creds.token
+
+
+def drive_lista(token, folder_id):
+    files, page = [], None
+    while True:
+        params = {
+            "q": f"'{folder_id}' in parents and trashed = false",
+            "fields": "nextPageToken, files(id, name, mimeType, modifiedTime)",
+            "pageSize": 200, "supportsAllDrives": "true", "includeItemsFromAllDrives": "true",
+        }
+        if page:
+            params["pageToken"] = page
+        r = requests.get(DRIVE_API, params=params, headers={"Authorization": f"Bearer {token}"}, timeout=30)
+        if r.status_code != 200:
+            raise RuntimeError(f"Drive ha risposto {r.status_code}: {r.text[:300]}")
+        d = r.json()
+        files += d.get("files", [])
+        page = d.get("nextPageToken")
+        if not page:
+            return files
+
+
+def drive_scarica(token, file_id):
+    r = requests.get(f"{DRIVE_API}/{file_id}", params={"alt": "media", "supportsAllDrives": "true"},
+                     headers={"Authorization": f"Bearer {token}"}, timeout=180)
+    r.raise_for_status()
+    return r.content
+
+
+def analizza_da_drive(file_out_path):
+    folder_id = os.environ["DRIVE_FOLDER_ID"].strip()
+    vecchio = open(file_out_path, encoding="utf-8").read() if os.path.exists(file_out_path) else ""
+    offerte = carica_offerte(file_out_path)
+    fonti = offerte.pop("_fonti", {})
+
+    token = drive_token()
+    files = [f for f in drive_lista(token, folder_id) if f["mimeType"] in TIPI]
+    print(f"📂 Nella cartella Drive ci sono {len(files)} volantini (PDF o foto).")
+
+    gruppi = {}
+    for f in files:
+        gruppi.setdefault(nome_negozio(f["name"]), []).append(f)
+
+    # 1) i negozi il cui volantino non c'e' piu' su Drive spariscono (niente offerte scadute)
+    for negozio in list(offerte.keys()):
+        if negozio not in gruppi:
+            print(f"🗑️ '{negozio}': volantino non più su Drive, tolgo le sue offerte.")
+            offerte.pop(negozio, None)
+            fonti.pop(negozio, None)
+
+    # 2) analizza solo i negozi con file nuovi o modificati
+    da_fare = {}
+    for negozio, lista in gruppi.items():
+        firma = {f["id"]: f["modifiedTime"] for f in lista}
+        if fonti.get(negozio, {}).get("files") == firma and negozio in offerte:
+            print(f"⏭️ '{negozio}': già analizzato.")
+            continue
+        da_fare[negozio] = (lista, firma)
+
+    errori = []
+    if da_fare:
+        job = {}
+        for negozio, (lista, _) in da_fare.items():
+            lotti = []
+            for f in sorted(lista, key=lambda x: x["name"]):
+                print(f"⬇️ Scarico '{f['name']}' ({negozio})")
+                try:
+                    lotti += prepara_lotti(drive_scarica(token, f["id"]), negozio, TIPI[f["mimeType"]])
+                except Exception as e:
+                    print(f"   ❌ Non riesco a leggere '{f['name']}': {e}")
+            job[negozio] = lotti
+        risultati, errori = analizza_negozi(job)
+        oggi = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        for negozio, prodotti in risultati.items():
+            offerte[negozio] = prodotti
+            fonti[negozio] = {"files": da_fare[negozio][1], "aggiornato": oggi,
+                              "file": [f["name"] for f in da_fare[negozio][0]]}
+
+    risultato = dict(sorted(offerte.items()))
+    risultato["_fonti"] = fonti
+    cambiato = salva_offerte(file_out_path, risultato, vecchio)
+    segnala_output(cambiato)
+    if errori:
+        print(f"⚠️ {len(errori)} volantini non letti: verranno ritentati al prossimo giro.")
+        sys.exit(1)
 
 
 import subprocess
@@ -171,7 +363,8 @@ def ultimo_commit_timestamp(filepath, repo_root):
         return 0
 
 
-def analizza():
+def analizza_locale():
+    """Vecchia modalità: PDF nella cartella spesa/volantini della repo."""
     t0 = time.time()
     base = os.path.dirname(os.path.abspath(__file__))
     paths = [os.path.join(base, "volantini"), os.path.join(os.getcwd(), "spesa", "volantini")]
@@ -285,5 +478,15 @@ def analizza():
         sys.exit(1)
 
 
+
 if __name__ == "__main__":
-    analizza()
+    base = os.path.dirname(os.path.abspath(__file__))
+    if os.environ.get("GOOGLE_SA_JSON") and os.environ.get("DRIVE_FOLDER_ID"):
+        print("☁️ Modalità Google Drive")
+        analizza_da_drive(os.path.join(base, "offerte.json"))
+    elif os.environ.get("GITHUB_EVENT_NAME") == "schedule":
+        print("⏭️ Drive non configurato: il controllo automatico ogni 3 ore serve solo con Drive. Salto.")
+        segnala_output(False)
+    else:
+        print("📁 Modalità cartella locale (spesa/volantini). Per usare Drive imposta i secret GOOGLE_SA_JSON e DRIVE_FOLDER_ID.")
+        analizza_locale()
