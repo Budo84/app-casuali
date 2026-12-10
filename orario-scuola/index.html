@@ -5,6 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Orario Scolastico Completo V28 - Versione Stabile</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#3b82f6">
+    <link rel="icon" type="image/png" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
     <style>
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 20px; max-width: 1200px; margin: auto; background-color: #f4f6f9; color: #333; }
         h1, h2, h3 { color: #2c3e50; }
@@ -99,6 +105,12 @@
             body.printing-subs #tab-interactive { display: none !important; }
             body.printing-subs #tab-subs { display: none !important; }
         }
+        .pill { display:inline-flex; align-items:center; gap:4px; background:#f1f5f9; border:1px solid #e2e8f0; border-radius:999px; padding:3px 4px 3px 10px; margin:0 4px 6px 0; }
+        .pill button { padding:0 7px; margin:0; background:transparent; color:#dc2626; font-weight:bold; min-height:0; height:22px; line-height:22px; }
+        .prop-box { margin-top:8px; background:#f0f9ff; border:1px solid #7dd3fc; border-radius:6px; padding:10px; font-size:14px; }
+        .prop-row { display:flex; gap:10px; align-items:center; justify-content:space-between; padding:6px 0; border-top:1px dashed #bae6fd; }
+        .prop-row button { margin:0; padding:6px 12px; white-space:nowrap; }
+        .hours-ok { color:#166534; font-weight:bold; } .hours-over { color:#dc2626; font-weight:bold; }
     </style>
 </head>
 <body>
@@ -114,12 +126,12 @@
     <h1>Gestione Orario, Compresenze & Sorveglianze</h1>
 
     <div class="tabs">
-        <button class="tab-btn active" onclick="openTab('tab-config')">1. Dati Base</button>
-        <button class="tab-btn primary" onclick="openTab('tab-teachers')">2. Assegnazioni</button>
-        <button class="tab-btn" onclick="openTab('tab-compose')">3. Componi Orario</button>
-        <button class="tab-btn warning" onclick="openTab('tab-subs')">4. Assenze & Supplenze</button>
-        <button class="tab-btn" style="background:#8b5cf6; color:white;" onclick="openTab('tab-interactive')">5. Monitor & Stampa</button>
-        <button class="tab-btn" onclick="openTab('tab-db')" style="margin-left: auto; background: #64748b; color:white;">Dati & Excel</button>
+        <button class="tab-btn active" onclick="openTab('tab-config', this)">1. Dati Base</button>
+        <button class="tab-btn primary" onclick="openTab('tab-teachers', this)">2. Assegnazioni</button>
+        <button class="tab-btn" onclick="openTab('tab-compose', this)">3. Componi Orario</button>
+        <button class="tab-btn warning" onclick="openTab('tab-subs', this)">4. Assenze & Supplenze</button>
+        <button class="tab-btn" style="background:#8b5cf6; color:white;" onclick="openTab('tab-interactive', this)">5. Monitor & Stampa</button>
+        <button class="tab-btn" onclick="openTab('tab-db', this)" style="margin-left: auto; background: #64748b; color:white;">Dati & Excel</button>
     </div>
 
     <div id="tab-config" class="tab-content active">
@@ -128,6 +140,10 @@
             <input type="text" id="s-name" placeholder="es. Matematica, Sorveglianza Mensa"><button onclick="addSubject()">Salva Materia</button></div>
             
             <div class="card"><div class="card-header">Aggiungi Classe</div><label>Ordine:</label><select id="c-level"></select><input type="text" id="c-name" placeholder="es. 1A"><button onclick="addClass()">Salva Classe</button></div>
+
+            <div class="card"><div class="card-header">Materie e classi inserite</div>
+                <div id="manage-lists" style="max-height:260px; overflow-y:auto; font-size:14px;"></div>
+            </div>
             
             <div class="card" style="grid-column: span 3; border-left: 5px solid #f59e0b;">
                 <div class="card-header" style="background:#fef3c7; color:#b45309;">Generatore Automatico Settimana base</div>
@@ -172,6 +188,14 @@
         </div>
         <div id="assignment-workspace" class="card" style="display:none; margin-top:20px; border-left: 4px solid #3b82f6;">
             <div class="card-header">Classi in cui insegna: <span id="assign-teacher-name" style="color:#3b82f6;"></span></div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end; background:#f8fafc; padding:10px; border-radius:6px; margin-bottom:10px;">
+                <div style="flex:2; min-width:160px;"><label>Nome:</label><input type="text" id="edit-t-name" style="margin:0;"></div>
+                <div style="flex:1; min-width:120px;"><label>Giorno libero:</label><select id="edit-t-dayoff" style="margin:0;"><option value="Nessuno">Nessuno</option><option>Lunedì</option><option>Martedì</option><option>Mercoledì</option><option>Giovedì</option><option>Venerdì</option></select></div>
+                <div style="flex:1; min-width:90px;"><label>Monte ore:</label><input type="number" id="edit-t-hours" style="margin:0;"></div>
+                <button onclick="saveTeacherInfo()" style="margin:0;">Salva dati</button>
+                <button class="danger" onclick="deleteTeacher()" style="margin:0;">Elimina docente</button>
+                <div id="teacher-hours-info" style="width:100%; font-size:13px;"></div>
+            </div>
             <p style="font-size:12px;">Seleziona la materia e metti la spunta. Per la sorveglianza, usa una materia fittizia (es. "Mensa").</p>
             <div id="class-flags-container" style="max-height: 400px; overflow-y: auto; border: 1px solid #ccc; padding: 10px; background:#fff;"></div>
             <button class="primary" style="margin-top: 15px;" onclick="saveTeacherAssignments()">💾 Salva Assegnazioni</button>
@@ -226,6 +250,7 @@
             <div><label>Docente Assente:</label><select id="sub-absent-teacher" onchange="loadAbsentTeacherLessons()"></select></div>
             <div><label>Data Assenza (Calendario):</label><input type="date" id="sub-date" onchange="loadAbsentTeacherLessons()"></div>
         </div>
+        <div id="auto-plan" style="margin-top:15px;"></div>
         <div id="sub-lessons-area" style="margin-top:20px;"></div>
     </div>
 
@@ -289,7 +314,10 @@
             </div>
         </div>
         <div class="grid-3" style="margin-bottom: 30px; background:#f8fafc; padding:20px; border-radius:8px; border:1px solid #e2e8f0;">
-            <div style="grid-column: span 3;"><h3 style="margin-top:0;">Esportazioni File Excel (.xlsx)</h3></div>
+            <div style="grid-column: span 3;"><h3 style="margin-top:0;">Esportazioni File Excel (.xlsx)</h3>
+                <label style="font-weight:normal; cursor:pointer;"><input type="checkbox" id="export-include-subs" checked style="width:auto; margin-right:6px;">Includi le supplenze della settimana del</label>
+                <input type="date" id="export-date" style="width:170px; display:inline-block; margin-left:6px;">
+                <p style="font-size:12px; color:#64748b; margin:4px 0 0;">Senza spunta esporti l'orario normale, senza supplenze.</p></div>
             <div><label>Tabellone per Ordine</label><select id="export-level-select"></select><button onclick="exportExcelByLevel()" class="excel-btn">Esporta Ordine</button></div>
             <div><label>Orario Singola Classe</label><select id="export-class-select"></select><button onclick="exportExcelByClass()" class="excel-btn">Esporta Classe</button></div>
             <div><label>Orario Singolo Docente</label><select id="export-teacher-select"></select><button onclick="exportExcelByTeacher()" class="excel-btn">Esporta Docente</button></div>
@@ -304,26 +332,73 @@
             settings: { strictPrim: false, strictSec: true, strictDays: ['Martedì', 'Giovedì'] }
         };
         
-        let db = JSON.parse(localStorage.getItem('school_db_v28')) || defaultDB;
-        
-        if (!db.settings) db.settings = { strictPrim: false, strictSec: true, strictDays: ['Martedì', 'Giovedì'] };
-        if (!db.settings.strictDays) db.settings.strictDays = ['Martedì', 'Giovedì'];
-
+        // Carica i dati: versione attuale o, se manca, una delle precedenti. Completa i campi mancanti.
+        function normalizeDB(d) {
+            const base = JSON.parse(JSON.stringify(defaultDB));
+            d = (d && typeof d === 'object') ? d : {};
+            ['levels', 'subjects', 'classes', 'timeslots', 'teachers', 'lessons', 'substitutions'].forEach(k => { if (!Array.isArray(d[k])) d[k] = base[k]; });
+            if (!d.levels.length) d.levels = base.levels;
+            d.settings = { ...base.settings, ...(d.settings || {}) };
+            if (!Array.isArray(d.settings.strictDays)) d.settings.strictDays = base.settings.strictDays;
+            d.teachers.forEach(t => { if (!Array.isArray(t.assignments)) t.assignments = []; if (!t.dayOff) t.dayOff = 'Nessuno'; if (!t.maxHours) t.maxHours = 18; });
+            if (!d.levels.some(l => l.id === "lvl_inf" || l.name.toLowerCase() === "infanzia")) d.levels.unshift({ id: "lvl_inf", name: "Infanzia" });
+            return d;
+        }
+        function loadDB() {
+            for (const k of ['school_db_v28', 'school_db_v27', 'school_db_v26', 'school_db_v24']) {
+                try { const raw = localStorage.getItem(k); if (raw) return normalizeDB(JSON.parse(raw)); } catch (e) { console.error('Dati illeggibili in ' + k, e); }
+            }
+            return normalizeDB(null);
+        }
+        function saveDB() {
+            try { localStorage.setItem('school_db_v28', JSON.stringify(db)); }
+            catch (e) { alert("⚠️ Non riesco a salvare: la memoria del browser è piena. Esporta subito un backup (scheda Dati & Excel)."); }
+        }
+        let db = loadDB();
         let currentTeacherId = null;
         let currentInteractiveLessonId = null;
 
-        if (!localStorage.getItem('school_db_v28')) {
-            if(localStorage.getItem('school_db_v27')) db = JSON.parse(localStorage.getItem('school_db_v27'));
-            else if(localStorage.getItem('school_db_v26')) db = JSON.parse(localStorage.getItem('school_db_v26'));
-            else if(localStorage.getItem('school_db_v24')) db = JSON.parse(localStorage.getItem('school_db_v24'));
-            
-            if (!db.settings) db.settings = { strictPrim: false, strictSec: true, strictDays: ['Martedì', 'Giovedì'] };
-            if (!db.settings.strictDays) db.settings.strictDays = ['Martedì', 'Giovedì'];
-            localStorage.setItem('school_db_v28', JSON.stringify(db));
+        // ---------- utilità ----------
+        const DAYS = ['Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì'];
+        const newId = p => p + Date.now() + Math.random().toString(36).substring(2, 7);
+        // testo sicuro dentro l'HTML
+        function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+        // testo sicuro dentro onclick="f('...')" (es. tipi di fascia con apostrofo)
+        function jsq(s) { return String(s ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/</g, '\\x3c').replace(/\n/g, ' '); }
+        const toMin = t => { const [h, m] = String(t || '0:0').split(':').map(Number); return (h || 0) * 60 + (m || 0); };
+        // due fasce si sovrappongono se sono nello stesso giorno e i loro orari si incrociano (anche tra ordini di scuola diversi)
+        function slotsOverlap(a, b) { return !!a && !!b && a.day === b.day && toMin(a.start) < toMin(b.end) && toMin(b.start) < toMin(a.end); }
+        const slotById = id => db.timeslots.find(ts => ts.id === id);
+        const lessonById = id => db.lessons.find(l => l.id === id);
+        const teacherName = id => db.teachers.find(t => t.id === id)?.name || '(docente eliminato)';
+        // un docente è "assente" in una data se almeno una sua lezione di quel giorno è coperta da un supplente
+        // (le sostituzioni con reason 'spostamento' non contano: il docente è a scuola, solo in un'altra ora)
+        function isAbsentOn(teacherId, dateVal) {
+            return db.substitutions.some(s => s.date === dateVal && s.reason !== 'spostamento' && lessonById(s.lessonId)?.teacherId === teacherId);
         }
-
-        if (!db.levels.some(l => l.id === "lvl_inf" || l.name.toLowerCase() === "infanzia")) {
-            db.levels.unshift({ id: "lvl_inf", name: "Infanzia" });
+        const subOn = (lessonId, dateVal) => db.substitutions.find(s => s.lessonId === lessonId && s.date === dateVal);
+        // chi c'è al posto del titolare (null = nessuno: in classe resta il compresente)
+        const subName = sub => sub.subTeacherId ? teacherName(sub.subTeacherId) : 'nessuno (resta il compresente)';
+        const subBadge = sub => sub.reason === 'spostamento' ? '[SPOSTATO]' : '[SOST]';
+        // impegno del docente in una fascia: lezione propria (orario settimanale) o supplenza in quella data
+        function teacherBusyAt(teacherId, slot, dateVal, ignoreLessonId) {
+            // le sue lezioni che in quella data sono già coperte da altri (assente o spostato) non lo impegnano
+            const lesson = db.lessons.find(l => l.teacherId === teacherId && l.id !== ignoreLessonId && slotsOverlap(slotById(l.timeslotId), slot) && !(dateVal && subOn(l.id, dateVal)));
+            if (lesson) return { type: 'lesson', lesson };
+            if (dateVal) {
+                const sub = db.substitutions.find(s => s.subTeacherId === teacherId && s.date === dateVal && slotsOverlap(slotById(lessonById(s.lessonId)?.timeslotId), slot));
+                if (sub) return { type: 'sub', lesson: lessonById(sub.lessonId) };
+            }
+            return null;
+        }
+        // minuti di lezione in orario per un docente (per il confronto col monte ore)
+        function teacherMinutes(teacherId) {
+            return db.lessons.filter(l => l.teacherId === teacherId).reduce((sum, l) => { const ts = slotById(l.timeslotId); return sum + (ts ? Math.max(0, toMin(ts.end) - toMin(ts.start)) : 0); }, 0);
+        }
+        const fmtHours = mins => (Math.round(mins / 6) / 10).toString().replace('.', ',');
+        function teacherLevelNames(t) {
+            const ids = [...new Set(t.assignments.map(a => db.classes.find(c => c.id === a.classId)?.levelId))];
+            return ids.map(lid => db.levels.find(l => l.id === lid)?.name.replace('Scuola ', '')).filter(Boolean).join(', ');
         }
 
         // Funzioni Helper Date
@@ -365,20 +440,21 @@
             return dates;
         }
 
-        function openTab(tabId) {
+        function openTab(tabId, btn) {
             document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
             document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
             document.getElementById(tabId).classList.add('active');
-            event.currentTarget.classList.add('active');
+            if (btn) btn.classList.add('active');
             updateUI();
         }
 
         function updateUI() {
-            localStorage.setItem('school_db_v28', JSON.stringify(db));
+            saveDB();
             
             const todayStr = getLocalYYYYMMDD();
             if (!document.getElementById('sub-date').value) document.getElementById('sub-date').value = todayStr;
             if (!document.getElementById('interactive-date').value) document.getElementById('interactive-date').value = todayStr;
+            if (document.getElementById('export-date') && !document.getElementById('export-date').value) document.getElementById('export-date').value = todayStr;
 
             const state = {
                 tsLevel: document.getElementById('ts-level')?.value,
@@ -459,6 +535,7 @@
             if(document.getElementById('tab-subs').classList.contains('active')) loadAbsentTeacherLessons();
             
             renderTimeslotsList();
+            renderManageLists();
         }
 
         function toggleStrictSub() {
@@ -471,6 +548,17 @@
             
             updateUI();
             if (document.getElementById('sub-absent-teacher')?.value) loadAbsentTeacherLessons();
+        }
+
+        // stampa con titolo (= nome del PDF) e, se serve, una classe CSS; ripristina tutto a stampa finita
+        function printWith(title, bodyClass) {
+            const originalTitle = document.title;
+            document.title = title;
+            if (bodyClass) document.body.classList.add(bodyClass);
+            const restore = () => { document.title = originalTitle; if (bodyClass) document.body.classList.remove(bodyClass); window.removeEventListener('afterprint', restore); };
+            window.addEventListener('afterprint', restore);
+            window.print();
+            setTimeout(restore, 60000); // sicurezza se 'afterprint' non arriva
         }
 
         function printTimetable() {
@@ -488,10 +576,7 @@
                 if(el.value && el.selectedIndex >= 0) exportName = "Orario_Docente_" + el.options[el.selectedIndex].text.replace(/[\s\(\)]+/g, '_').replace(/_$/, '');
             }
             
-            const originalTitle = document.title;
-            document.title = exportName; 
-            window.print();
-            setTimeout(() => document.title = originalTitle, 1000); 
+            printWith(exportName);
         }
 
         function printSubstitutions() {
@@ -514,7 +599,7 @@
             
             let printHtml = `<h2 style="text-align:center; color:black;">Riepilogo Supplenze - ${formattedDate.toUpperCase()}</h2>
             <table style="width:100%; border-collapse:collapse; text-align:left; font-size:12pt;" border="1" cellpadding="8">
-            <tr style="background:#eee;"><th>Fascia Oraria</th><th>Classe (Ordine)</th><th>Docente Assente</th><th>Sostituto</th></tr>`;
+            <tr style="background:#eee;"><th>Fascia Oraria</th><th>Classe (Ordine)</th><th>Docente Assente</th><th>Sostituto</th><th>Firma</th></tr>`;
             
             let subsData = daySubs.map(sub => {
                 const l = db.lessons.find(x => x.id === sub.lessonId);
@@ -522,8 +607,8 @@
                 const ts = db.timeslots.find(x => x.id === l.timeslotId);
                 const c = db.classes.find(x => x.id === l.classId);
                 const lvl = db.levels.find(x => x.id === c?.levelId);
-                const tAssente = db.teachers.find(x => x.id === l.teacherId);
-                const tSost = db.teachers.find(x => x.id === sub.subTeacherId);
+                const tAssente = { name: teacherName(l.teacherId) + (sub.reason === 'spostamento' ? ' (spostato, presente)' : '') };
+                const tSost = { name: subName(sub) + (sub.note ? ` – ${sub.note}` : '') };
                 return { 
                     start: ts?.start || '?', 
                     end: ts?.end || '?', 
@@ -534,20 +619,15 @@
                 };
             }).filter(Boolean);
 
-            subsData.sort((a,b) => a.start.localeCompare(b.start));
+            subsData.sort((a,b) => toMin(a.start) - toMin(b.start) || a.className.localeCompare(b.className));
 
             subsData.forEach(dt => {
-                printHtml += `<tr><td>${dt.start} - ${dt.end}</td><td>${dt.className} (${dt.levelName})</td><td style="color:#dc2626;">${dt.absent}</td><td style="color:#166534; font-weight:bold;">${dt.subbed}</td></tr>`;
+                printHtml += `<tr><td>${dt.start} - ${dt.end}</td><td>${esc(dt.className)} (${esc(dt.levelName)})</td><td style="color:#dc2626;">${esc(dt.absent)}</td><td style="color:#166534; font-weight:bold;">${esc(dt.subbed)}</td><td style="width:22%"></td></tr>`;
             });
             printHtml += `</table>`;
             reportDiv.innerHTML = printHtml;
 
-            const originalTitle = document.title;
-            document.title = "Supplenze_" + dateVal;
-            document.body.classList.add('printing-subs');
-            window.print();
-            document.body.classList.remove('printing-subs');
-            setTimeout(() => document.title = originalTitle, 1000);
+            printWith("Supplenze_" + dateVal, 'printing-subs');
         }
 
         function addMinutes(timeStr, minsToAdd) {
@@ -576,7 +656,7 @@
                 let currentTime = startStr;
                 for(let i=1; i<=totalHours; i++) {
                     let endTime = addMinutes(currentTime, duration);
-                    db.timeslots.push({ id: "ts_" + Date.now() + Math.random().toString(36).substring(2,7), levelId, day, type: 'Lezione', start: currentTime, end: endTime });
+                    db.timeslots.push({ id: newId("ts_"), levelId, day, type: 'Lezione', start: currentTime, end: endTime });
                     currentTime = endTime;
                 }
             });
@@ -587,8 +667,9 @@
 
         function addTimeslot() { 
             const s=document.getElementById('ts-start').value, e=document.getElementById('ts-end').value, type=document.getElementById('ts-type').value || 'Lezione'; 
+            if(s&&e&&toMin(e)<=toMin(s)) return alert("L'orario di fine deve essere dopo l'inizio.");
             if(s&&e){ 
-                db.timeslots.push({id:"ts_"+Date.now(), levelId:document.getElementById('ts-level').value, day:document.getElementById('ts-day').value, type:type, start:s, end:e}); 
+                db.timeslots.push({id:newId("ts_"), levelId:document.getElementById('ts-level').value, day:document.getElementById('ts-day').value, type:type, start:s, end:e}); 
                 db.timeslots.sort((a,b)=>a.start.localeCompare(b.start)); 
                 document.getElementById('view-ts-level').value = document.getElementById('ts-level').value; 
                 updateUI(); 
@@ -615,15 +696,15 @@
 
             uniqueSlots.forEach(slot => {
                 const isLesson = slot.type === 'Lezione';
-                const label = isLesson ? `${hourCounter}° Fascia` : `<b style="color:#b45309">${slot.type}</b>`;
+                const label = isLesson ? `${hourCounter}° Fascia` : `<b style="color:#b45309">${esc(slot.type)}</b>`;
                 if(isLesson) hourCounter++;
 
                 html += `<tr>
                     <td style="font-size:14px;">${label}</td>
-                    <td><input type="time" value="${slot.start}" onchange="updateTimeslotGroup('${levelId}', '${slot.start}', '${slot.end}', '${slot.type}', 'start', this.value)" style="margin:0; padding:8px; width:auto; border:2px solid #cbd5e1;"></td>
-                    <td><input type="time" value="${slot.end}" onchange="updateTimeslotGroup('${levelId}', '${slot.start}', '${slot.end}', '${slot.type}', 'end', this.value)" style="margin:0; padding:8px; width:auto; border:2px solid #cbd5e1;"></td>
-                    <td><input type="text" class="custom-select" list="type-suggestions" value="${slot.type}" onchange="updateTimeslotGroupType('${levelId}', '${slot.start}', '${slot.end}', '${slot.type}', this.value)" style="color: ${isLesson ? '#3b82f6' : '#b45309'}; width: 160px;"></td>
-                    <td><button class="danger" style="padding:6px 12px; font-size:13px;" onclick="deleteTimeslotGroup('${levelId}', '${slot.start}', '${slot.end}', '${slot.type}')">Elimina</button></td>
+                    <td><input type="time" value="${slot.start}" onchange="updateTimeslotGroup('${levelId}', '${jsq(slot.start)}', '${jsq(slot.end)}', '${jsq(slot.type)}', 'start', this.value)" style="margin:0; padding:8px; width:auto; border:2px solid #cbd5e1;"></td>
+                    <td><input type="time" value="${slot.end}" onchange="updateTimeslotGroup('${levelId}', '${jsq(slot.start)}', '${jsq(slot.end)}', '${jsq(slot.type)}', 'end', this.value)" style="margin:0; padding:8px; width:auto; border:2px solid #cbd5e1;"></td>
+                    <td><input type="text" class="custom-select" list="type-suggestions" value="${esc(slot.type)}" onchange="updateTimeslotGroupType('${levelId}', '${jsq(slot.start)}', '${jsq(slot.end)}', '${jsq(slot.type)}', this.value)" style="color: ${isLesson ? '#3b82f6' : '#b45309'}; width: 160px;"></td>
+                    <td><button class="danger" style="padding:6px 12px; font-size:13px;" onclick="deleteTimeslotGroup('${levelId}', '${jsq(slot.start)}', '${jsq(slot.end)}', '${jsq(slot.type)}')">Elimina</button></td>
                 </tr>`;
             });
             html += `</table>`; container.innerHTML = html;
@@ -653,6 +734,71 @@
             }
         }
 
+
+        // ==========================================
+        // GESTIONE ELENCHI (modifica / elimina)
+        // ==========================================
+        function removeLessons(pred) {
+            const ids = db.lessons.filter(pred).map(l => l.id);
+            db.lessons = db.lessons.filter(l => !ids.includes(l.id));
+            db.substitutions = db.substitutions.filter(s => !ids.includes(s.lessonId));
+            return ids.length;
+        }
+        function renderManageLists() {
+            const box = document.getElementById('manage-lists'); if (!box) return;
+            const subj = db.subjects.slice().sort((a, b) => a.name.localeCompare(b.name)).map(x => `<span class="pill">${esc(x.name)}<button title="Elimina" onclick="deleteSubject('${x.id}')">✕</button></span>`).join('') || '<i style="color:#94a3b8">nessuna</i>';
+            const cls = db.levels.map(l => {
+                const list = db.classes.filter(c => c.levelId === l.id).sort((a, b) => a.name.localeCompare(b.name));
+                return list.length ? `<div style="margin-top:6px;"><b>${esc(l.name)}:</b><br>${list.map(c => `<span class="pill">${esc(c.name)}<button title="Elimina" onclick="deleteClass('${c.id}')">✕</button></span>`).join('')}</div>` : '';
+            }).join('') || '<i style="color:#94a3b8">nessuna</i>';
+            box.innerHTML = `<b>Materie:</b><br>${subj}<hr style="margin:8px 0;"><b>Classi</b>${cls}`;
+        }
+        function deleteSubject(id) {
+            const s = db.subjects.find(x => x.id === id); if (!s) return;
+            const used = db.lessons.filter(l => l.subjectId === id).length;
+            if (!confirm(`Eliminare la materia "${s.name}"?${used ? `\n${used} ore in orario con questa materia verranno tolte.` : ''}`)) return;
+            db.subjects = db.subjects.filter(x => x.id !== id);
+            db.teachers.forEach(t => t.assignments = t.assignments.filter(a => a.subjectId !== id));
+            removeLessons(l => l.subjectId === id);
+            updateUI(); if (currentTeacherId) loadTeacherAssignments();
+        }
+        function deleteClass(id) {
+            const c = db.classes.find(x => x.id === id); if (!c) return;
+            const used = db.lessons.filter(l => l.classId === id).length;
+            if (!confirm(`Eliminare la classe ${c.name}?${used ? `\nVerranno tolte anche le sue ${used} ore in orario e le relative supplenze.` : ''}`)) return;
+            db.classes = db.classes.filter(x => x.id !== id);
+            db.teachers.forEach(t => t.assignments = t.assignments.filter(a => a.classId !== id));
+            removeLessons(l => l.classId === id);
+            updateUI(); if (currentTeacherId) loadTeacherAssignments();
+        }
+        function saveTeacherInfo() {
+            const t = db.teachers.find(x => x.id === currentTeacherId); if (!t) return;
+            const name = document.getElementById('edit-t-name').value.trim();
+            if (!name) return alert('Il nome non può essere vuoto.');
+            const dayOff = document.getElementById('edit-t-dayoff').value;
+            if (dayOff !== 'Nessuno') {
+                const clash = db.lessons.filter(l => l.teacherId === t.id && slotById(l.timeslotId)?.day === dayOff).length;
+                if (clash && !confirm(`${name} ha ${clash} ore in orario di ${dayOff}. Impostare comunque ${dayOff} come giorno libero? (Le ore restano: toglile da "Componi Orario")`)) return;
+            }
+            t.name = name; t.dayOff = dayOff; t.maxHours = parseInt(document.getElementById('edit-t-hours').value) || t.maxHours;
+            updateUI(); loadTeacherAssignments(); alert('Dati docente salvati.');
+        }
+        function deleteTeacher() {
+            const t = db.teachers.find(x => x.id === currentTeacherId); if (!t) return;
+            const hrs = db.lessons.filter(l => l.teacherId === t.id).length, subs = db.substitutions.filter(s => s.subTeacherId === t.id).length;
+            if (!confirm(`Eliminare ${t.name}?\nVerranno tolte le sue ${hrs} ore in orario${subs ? ` e le ${subs} supplenze che ha fatto` : ''}.`)) return;
+            removeLessons(l => l.teacherId === t.id);
+            db.substitutions = db.substitutions.filter(s => s.subTeacherId !== t.id);
+            db.teachers = db.teachers.filter(x => x.id !== t.id);
+            currentTeacherId = null; document.getElementById('teacher-selector').value = '';
+            document.getElementById('assignment-workspace').style.display = 'none';
+            updateUI();
+        }
+        function hoursInfoHtml(t) {
+            const mins = teacherMinutes(t.id), max = (t.maxHours || 0) * 60;
+            return `Ore in orario: <span class="${max && mins > max ? 'hours-over' : 'hours-ok'}">${fmtHours(mins)} h</span> su ${t.maxHours || '?'} h di monte ore${max && mins > max ? ' ⚠️ oltre il monte ore' : ''}`;
+        }
+
         function loadTeacherAssignments() {
             currentTeacherId = document.getElementById('teacher-selector').value; 
             const ws = document.getElementById('assignment-workspace'); 
@@ -660,7 +806,12 @@
             
             const teacher = db.teachers.find(t => t.id === currentTeacherId); 
             ws.style.display = 'block'; 
+            if (!teacher) { ws.style.display = 'none'; return; }
             document.getElementById('assign-teacher-name').textContent = teacher.name;
+            document.getElementById('edit-t-name').value = teacher.name;
+            document.getElementById('edit-t-dayoff').value = teacher.dayOff || 'Nessuno';
+            document.getElementById('edit-t-hours').value = teacher.maxHours || 18;
+            document.getElementById('teacher-hours-info').innerHTML = hoursInfoHtml(teacher);
             const container = document.getElementById('class-flags-container');
             if(db.classes.length===0 || db.subjects.length===0) { container.innerHTML="<p style='color:red;'>Crea materie e classi prima!</p>"; return; }
             
@@ -671,9 +822,9 @@
                 
                 html += `<div class="assign-row">
                     <input type="checkbox" id="chk_${c.id}" value="${c.id}" ${isAssigned?'checked':''}>
-                    <label for="chk_${c.id}">${c.name} (${levelName})</label>
+                    <label for="chk_${c.id}">${esc(c.name)} (${esc(levelName)})</label>
                     <select id="subj_${c.id}">
-                        ${db.subjects.map(s => `<option value="${s.id}" ${isAssigned&&isAssigned.subjectId===s.id?'selected':''}>${s.name}</option>`).join('')}
+                        ${db.subjects.map(s => `<option value="${s.id}" ${isAssigned&&isAssigned.subjectId===s.id?'selected':''}>${esc(s.name)}</option>`).join('')}
                     </select>
                 </div>`; 
             }); 
@@ -689,11 +840,9 @@
                     t.assignments.push({classId:c.id, subjectId:document.getElementById(`subj_${c.id}`).value}); 
                 }
             }); 
-            db.lessons = db.lessons.filter(l => { 
-                if(l.teacherId === currentTeacherId) return t.assignments.some(a => a.classId===l.classId && a.subjectId===l.subjectId); 
-                return true; 
-            }); 
-            updateUI(); alert("Assegnazioni salvate correttamente!"); 
+            const removed = removeLessons(l => l.teacherId === currentTeacherId && !t.assignments.some(a => a.classId===l.classId && a.subjectId===l.subjectId));
+            updateUI(); loadTeacherAssignments();
+            alert("Assegnazioni salvate correttamente!" + (removed ? `\n${removed} ore in orario non più compatibili sono state tolte.` : "")); 
         }
 
         function renderComposerGrid() {
@@ -706,6 +855,7 @@
             const eligibleTeachers = db.teachers.filter(t => t.assignments.some(a => a.classId === classId));
             
             eligibleTeachers.sort((a,b) => a.name.localeCompare(b.name));
+            const hoursById = {}; eligibleTeachers.forEach(t => hoursById[t.id] = fmtHours(teacherMinutes(t.id)));
             
             if(eligibleTeachers.length===0) return container.innerHTML = `<p style="color:red; font-weight:bold;">Nessun docente assegnato a ${cls.name}. Vai nella Tab 2 per abilitarli.</p>`;
 
@@ -714,15 +864,15 @@
             days.forEach(d => html += `<th>${d}</th>`); html += `</tr>`;
             
             const levelSlots = db.timeslots.filter(ts => ts.levelId === cls.levelId); 
-            const uniqueTimes = [...new Set(levelSlots.map(ts => `${ts.start}-${ts.end}-${ts.type}`))].sort();
+            const uniqueTimes = [...new Set(levelSlots.map(ts => `${ts.start}|${ts.end}|${ts.type}`))].sort();
 
             uniqueTimes.forEach(timeKey => {
-                const [start, end, type] = timeKey.split('-'); 
+                const [start, end, type] = timeKey.split('|'); 
                 let cssClass = type !== 'Lezione' ? 'slot-break' : ''; 
-                html += `<tr><td class="${cssClass}"><b>${start} - ${end}</b><br><small>${type.toUpperCase()}</small></td>`;
+                html += `<tr><td class="${cssClass}"><b>${start} - ${end}</b><br><small>${esc(type.toUpperCase())}</small></td>`;
                 
                 days.forEach(day => {
-                    const slot = levelSlots.find(ts => ts.day===day && ts.start===start && ts.end===end); 
+                    const slot = levelSlots.find(ts => ts.day===day && ts.start===start && ts.end===end && ts.type===type); 
                     if(!slot) { html += `<td class="${cssClass}"></td>`; return; }
                     
                     const slotLessons = db.lessons.filter(l => l.classId === classId && l.timeslotId === slot.id);
@@ -734,7 +884,7 @@
                         if(t && s) {
                             cellHtml += `<div class="co-teaching-box">
                                 <button class="del-btn" onclick="removeGridLesson('${l.id}')">✕</button>
-                                <b>${t.name}</b><br><span class="badge">${s.name}</span>
+                                <b>${esc(t.name)}</b><br><span class="badge">${esc(s.name)}</span>
                             </div>`;
                         }
                     });
@@ -748,7 +898,7 @@
                             classAssignments.forEach(a => {
                                 const s = db.subjects.find(subj => subj.id === a.subjectId); 
                                 if(s) {
-                                    cellHtml += `<option value="${t.id}|${s.id}">${t.name} (${s.name})</option>`;
+                                    cellHtml += `<option value="${t.id}|${s.id}">${esc(t.name)} (${esc(s.name)}) · ${hoursById[t.id]}/${t.maxHours || '?'} h</option>`;
                                 }
                             });
                         }
@@ -770,11 +920,14 @@
             const [teacherId, subjectId] = val.split('|'); 
             const teacher = db.teachers.find(t => t.id === teacherId); 
             
+            if(!slot || !teacher) return renderComposerGrid();
             if(teacher.dayOff === slot.day) { alert(`⛔ Errore: ${slot.day} è il GIORNO LIBERO di ${teacher.name}!`); return renderComposerGrid(); } 
-            const busyLesson = db.lessons.find(l => l.teacherId === teacherId && l.timeslotId === timeslotId); 
-            if(busyLesson) { const bc = db.classes.find(c=>c.id===busyLesson.classId); alert(`⛔ Errore: ${teacher.name} sta già lavorando nella classe ${bc?.name || ''} in questa fascia oraria!`); return renderComposerGrid(); } 
-            
-            db.lessons.push({ id: "l_" + Date.now() + Math.random().toString(36).substring(2,7), classId, teacherId, subjectId, timeslotId }); 
+            const busy = teacherBusyAt(teacherId, slot);
+            if(busy) { const bl = busy.lesson, bs = slotById(bl.timeslotId), bc = db.classes.find(c=>c.id===bl.classId), bLvl = db.levels.find(l => l.id === bc?.levelId)?.name || ''; alert(`⛔ Errore: ${teacher.name} è già nella classe ${bc?.name || ''} (${bLvl}) dalle ${bs?.start} alle ${bs?.end}: gli orari si sovrappongono!`); return renderComposerGrid(); }
+            const addMins = toMin(slot.end) - toMin(slot.start), maxMins = (teacher.maxHours || 0) * 60;
+            if(maxMins && teacherMinutes(teacherId) + addMins > maxMins && !confirm(`⚠️ Con questa ora ${teacher.name} supera il monte ore (${teacher.maxHours} h). Aggiungo lo stesso?`)) return renderComposerGrid();
+
+            db.lessons.push({ id: newId("l_"), classId, teacherId, subjectId, timeslotId }); 
             updateUI(); 
         }
 
@@ -784,131 +937,236 @@
             updateUI();
         }
 
+
         // ==========================================
-        // LOGICA SUPPLENZE CON CATEGORIE INTELLIGENTI
+        // CANDIDATI SUPPLENZA (usata sia nella scheda 4 sia nel Monitor)
         // ==========================================
-        function loadAbsentTeacherLessons() {
-            const tid = document.getElementById('sub-absent-teacher').value; 
-            const dateVal = document.getElementById('sub-date').value; 
-            const area = document.getElementById('sub-lessons-area'); 
-            
-            if(!tid || !dateVal) { area.innerHTML = ''; return; }
-            
+        // il docente rispetta le regole di supplenza per quella classe e quell'ora?
+        function canCover(t, cls, slot) {
+            const lvlName = db.levels.find(l => l.id === cls.levelId)?.name.toLowerCase() || '';
+            const enforceStrict = !(slot.start >= "13:30") || db.settings.strictDays.includes(slot.day);
+            const hasAnyLesson = db.lessons.some(l => l.teacherId === t.id);
+            const teachesInClass = db.lessons.some(l => l.teacherId === t.id && l.classId === cls.id);
+            const isAssignedToClass = teachesInClass || (!hasAnyLesson && t.assignments.some(a => a.classId === cls.id));
+            if (lvlName.includes('sec') && db.settings.strictSec && enforceStrict) return isAssignedToClass;
+            if (lvlName.includes('prim') && db.settings.strictPrim && enforceStrict) return isAssignedToClass;
+            let tLevels = [...new Set(db.lessons.filter(l => l.teacherId === t.id).map(l => db.classes.find(c => c.id === l.classId)?.levelId))].filter(Boolean);
+            if (tLevels.length === 0) tLevels = [...new Set(db.classes.filter(c => t.assignments.some(a => a.classId === c.id)).map(c => c.levelId))];
+            return !(tLevels.length > 0 && !tLevels.includes(cls.levelId));
+        }
+
+        function getSubCandidates(lesson, dateVal) {
+            const slot = slotById(lesson.timeslotId);
+            const cls = db.classes.find(c => c.id === lesson.classId);
+            if (!slot || !cls) return [];
+            const daySlotIds = db.timeslots.filter(ts => ts.day === slot.day).map(ts => ts.id);
+            const month = String(dateVal || '').slice(0, 7);
+            const out = [];
+
+            db.teachers.forEach(t => {
+                if (t.id === lesson.teacherId) return;
+                if (dateVal && isAbsentOn(t.id, dateVal)) return; // assente anche lui quel giorno
+                if (!canCover(t, cls, slot)) return;
+
+                const busy = teacherBusyAt(t.id, slot, dateVal);
+                let category, labelExtra;
+                if (busy && busy.type === 'sub') return; // sta già facendo un'altra supplenza in quell'ora
+                if (busy && busy.type === 'lesson') {
+                    // può lasciare la sua classe solo se lì è in compresenza con un collega presente
+                    const bl = busy.lesson;
+                    if (bl.classId === lesson.classId && bl.timeslotId === lesson.timeslotId) return; // è già in quella classe (compresenza): lo segnala l'avviso
+                    const partners = db.lessons.filter(l => l.id !== bl.id && l.classId === bl.classId && l.timeslotId === bl.timeslotId && l.teacherId !== t.id && l.teacherId !== lesson.teacherId && !(dateVal && isAbsentOn(l.teacherId, dateVal)));
+                    if (!partners.length) return;
+                    const bcName = db.classes.find(c => c.id === bl.classId)?.name || 'classe';
+                    category = 'SWAP';
+                    labelExtra = ` (in compresenza in ${bcName} con ${partners.map(p => teacherName(p.teacherId)).join(', ')})`;
+                } else {
+                    const isDayOff = t.dayOff === slot.day;
+                    const lessonsThatDay = db.lessons.filter(l => l.teacherId === t.id && daySlotIds.includes(l.timeslotId)).length
+                        + db.substitutions.filter(s => s.subTeacherId === t.id && s.date === dateVal && daySlotIds.includes(lessonById(s.lessonId)?.timeslotId)).length;
+                    if (isDayOff) { category = 'LAST_CHOICE'; labelExtra = ' (Giorno Libero)'; }
+                    else if (lessonsThatDay === 0) { category = 'LAST_CHOICE'; labelExtra = ' (Viene solo per 1 ora)'; }
+                    else { category = 'EXTRA_HOUR'; labelExtra = ' (+1 ora extra)'; }
+                }
+                // quante supplenze ha già fatto nel mese: aiuta a distribuirle in modo equo
+                const monthCount = month ? db.substitutions.filter(s => s.subTeacherId === t.id && String(s.date).startsWith(month)).length : 0;
+                out.push({ teacher: t, category, labelExtra, monthCount });
+            });
+            out.sort((a, b) => a.monthCount - b.monthCount || a.teacher.name.localeCompare(b.teacher.name));
+            return out;
+        }
+
+        function buildSubSelect(candidates, selectId, extraStyle) {
+            let extra = '', swap = '', last = '';
+            candidates.forEach(c => {
+                const lv = teacherLevelNames(c.teacher);
+                const opt = `<option value="${c.teacher.id}">${esc(c.teacher.name)}${lv ? ` [${esc(lv)}]` : ''}${esc(c.labelExtra)}${c.monthCount ? ` · ${c.monthCount} suppl. nel mese` : ''}</option>`;
+                if (c.category === 'EXTRA_HOUR') extra += opt; else if (c.category === 'SWAP') swap += opt; else last += opt;
+            });
+            let h = `<select id="${selectId}" style="${extraStyle || ''}"><option value="">-- Seleziona Sostituto --</option>`;
+            if (extra) h += `<optgroup label="🟢 AUMENTA ORE (Già a scuola, ora buca)">${extra}</optgroup>`;
+            if (swap) h += `<optgroup label="🟡 IN COMPRESENZA (può lasciare la sua classe)">${swap}</optgroup>`;
+            if (last) h += `<optgroup label="🔴 ULTIMA SCELTA (Giorno libero / Solo per 1 ora)">${last}</optgroup>`;
+            return h + `</select>`;
+        }
+        // compresenti presenti nella stessa classe e fascia (se c'è già un collega, forse la supplenza non serve)
+        function presentCoTeachers(lesson, dateVal) {
+            return db.lessons.filter(l => l.id !== lesson.id && l.classId === lesson.classId && l.timeslotId === lesson.timeslotId && !isAbsentOn(l.teacherId, dateVal) && !subOn(l.id, dateVal)).map(l => teacherName(l.teacherId));
+        }
+        function addSubstitution(lessonId, subTeacherId, dateVal) {
+            if (subOn(lessonId, dateVal)) return alert('Questa ora ha già un supplente.');
+            const lesson = lessonById(lessonId), slot = slotById(lesson?.timeslotId);
+            const busy = slot && teacherBusyAt(subTeacherId, slot, dateVal);
+            if (busy && busy.type === 'sub') return alert(`⛔ ${teacherName(subTeacherId)} sta già facendo un'altra supplenza in quell'ora.`);
+            db.substitutions.push({ id: newId('sub_'), lessonId, subTeacherId, date: dateVal });
+            return true;
+        }
+
+
+        // ==========================================
+        // RIORGANIZZAZIONE: spostamenti e scambi per coprire le ore scoperte
+        // ==========================================
+        const CAT_COST = { EXTRA_HOUR: 1, SWAP: 0.6, LAST_CHOICE: 6 };
+        const hhmm = ts => `${ts.start}`;
+        // Ogni proposta è un insieme di passi; ogni passo diventa una sostituzione per quella data
+        function proposeFor(lesson, dateVal) {
+            const slot = slotById(lesson.timeslotId), cls = db.classes.find(c => c.id === lesson.classId);
+            if (!slot || !cls || subOn(lesson.id, dateVal)) return [];
+            const absentId = lesson.teacherId, opts = [];
+
+            // A) SPOSTAMENTO: un docente della stessa classe anticipa o posticipa la sua ora
+            db.lessons.filter(l2 => l2.classId === lesson.classId && l2.id !== lesson.id && slotById(l2.timeslotId)?.day === slot.day).forEach(l2 => {
+                const x = l2.teacherId, s2 = slotById(l2.timeslotId);
+                if (x === absentId || isAbsentOn(x, dateVal) || subOn(l2.id, dateVal) || slotsOverlap(s2, slot)) return;
+                if (teacherBusyAt(x, slot, dateVal, l2.id)) return;              // deve essere libero nell'ora da coprire
+                const verb = toMin(s2.start) > toMin(slot.start) ? 'anticipa' : 'posticipa';
+                const first = { lessonId: lesson.id, subTeacherId: x, reason: 'assenza', moved: true, note: `${verb} la sua ora delle ${s2.start}` };
+                const stay = db.lessons.filter(l => l.classId === l2.classId && l.timeslotId === l2.timeslotId && l.id !== l2.id && l.teacherId !== absentId && !isAbsentOn(l.teacherId, dateVal) && !subOn(l.id, dateVal));
+                const head = `<b>${esc(teacherName(x))}</b> ${verb} la sua ora in ${esc(cls.name)}: dalle ${s2.start} alle ${slot.start}`;
+                if (stay.length) {
+                    opts.push({ cost: 0.2, html: `${head}. Alle ${s2.start} in classe resta ${esc(stay.map(l => teacherName(l.teacherId)).join(', '))} (compresenza). <i>Nessuna ora in più.</i>`,
+                        steps: [first, { lessonId: l2.id, subTeacherId: null, reason: 'spostamento', note: `${teacherName(x)} spostato alle ${slot.start}` }] });
+                    return;
+                }
+                getSubCandidates(l2, dateVal).filter(c => c.teacher.id !== absentId && c.teacher.id !== x).slice(0, 2).forEach(c => {
+                    opts.push({ cost: CAT_COST[c.category] + 0.1, html: `${head}. Alle ${s2.start} entra <b>${esc(c.teacher.name)}</b>${esc(c.labelExtra)}.`,
+                        steps: [first, { lessonId: l2.id, subTeacherId: c.teacher.id, reason: 'spostamento', note: `al posto di ${teacherName(x)} (spostato alle ${slot.start})` }] });
+                });
+            });
+
+            // B) CATENA: un docente della classe è impegnato altrove da solo; un collega libero copre la sua classe
+            db.teachers.forEach(y => {
+                if (y.id === absentId || isAbsentOn(y.id, dateVal) || !canCover(y, cls, slot)) return;
+                const busy = teacherBusyAt(y.id, slot, dateVal);
+                if (!busy || busy.type !== 'lesson') return;
+                const l3 = busy.lesson;
+                if (l3.classId === lesson.classId) return;
+                const d = db.classes.find(c => c.id === l3.classId);
+                getSubCandidates(l3, dateVal).filter(c => c.teacher.id !== absentId && c.teacher.id !== y.id && !canCover(c.teacher, cls, slot)).slice(0, 2).forEach(c => {
+                    opts.push({ cost: CAT_COST[c.category] + 0.3,
+                        html: `<b>${esc(y.name)}</b> lascia la ${esc(d?.name || '')} e va in ${esc(cls.name)}; in ${esc(d?.name || '')} entra <b>${esc(c.teacher.name)}</b>${esc(c.labelExtra)}.`,
+                        steps: [{ lessonId: lesson.id, subTeacherId: y.id, reason: 'assenza', moved: true, note: `lascia la ${d?.name || ''}` },
+                                { lessonId: l3.id, subTeacherId: c.teacher.id, reason: 'spostamento', note: `al posto di ${y.name} (in ${cls.name})` }] });
+                });
+            });
+            const seen = new Set();
+            return opts.sort((a, b) => a.cost - b.cost).filter(o => { const k = JSON.stringify(o.steps.map(s => [s.lessonId, s.subTeacherId])); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 5);
+        }
+        // la scelta migliore per un'ora: supplente diretto o riorganizzazione, quella che costa meno
+        function bestFor(lesson, dateVal) {
+            const direct = getSubCandidates(lesson, dateVal).map(c => ({ cost: CAT_COST[c.category] + c.monthCount * 0.01,
+                html: `<b>${esc(c.teacher.name)}</b>${esc(c.labelExtra)}`, steps: [{ lessonId: lesson.id, subTeacherId: c.teacher.id, reason: 'assenza' }] }));
+            return [...direct, ...proposeFor(lesson, dateVal)].sort((a, b) => a.cost - b.cost)[0] || null;
+        }
+        function applySteps(steps, dateVal) {
+            if (steps.some(st => subOn(st.lessonId, dateVal))) return false;
+            const group = steps.length > 1 ? newId('grp_') : undefined;
+            steps.forEach(st => db.substitutions.push({ id: newId('sub_'), lessonId: st.lessonId, subTeacherId: st.subTeacherId, date: dateVal,
+                reason: st.reason, note: st.note, moved: st.moved || undefined, group }));
+            return true;
+        }
+        let lastProposals = {};
+        function showProposals(lessonId) {
+            const dateVal = document.getElementById('sub-date').value, box = document.getElementById('prop-' + lessonId);
+            if (box.innerHTML) { box.innerHTML = ''; return; }
+            const opts = proposeFor(lessonById(lessonId), dateVal);
+            lastProposals[lessonId] = opts;
+            box.innerHTML = opts.length
+                ? `<div class="prop-box"><b>🔄 Riorganizzazioni possibili</b> (dalla più conveniente):` + opts.map((o, i) => `<div class="prop-row"><span>${o.html}</span><button class="primary" onclick="applyProposal('${lessonId}', ${i})">Applica</button></div>`).join('') + `</div>`
+                : `<div class="prop-box">Nessuno spostamento possibile per quest'ora.</div>`;
+        }
+        function applyProposal(lessonId, i) {
+            const o = (lastProposals[lessonId] || [])[i]; if (!o) return;
+            if (!applySteps(o.steps, document.getElementById('sub-date').value)) return alert("Nel frattempo una di queste ore è già stata coperta: ricarica le proposte.");
+            updateUI();
+        }
+        // Copre tutte le ore scoperte del docente assente: prima prova, poi chiede conferma
+        let autoSnapshot = null;
+        function autoCoverDay() {
+            const tid = document.getElementById('sub-absent-teacher').value, dateVal = document.getElementById('sub-date').value;
             const day = getItalianDay(dateVal);
-            if(day === 'Sabato' || day === 'Domenica' || !day) {
+            const todo = db.lessons.filter(l => l.teacherId === tid && slotById(l.timeslotId)?.day === day && !subOn(l.id, dateVal))
+                .sort((a, b) => toMin(slotById(a.timeslotId).start) - toMin(slotById(b.timeslotId).start));
+            if (!todo.length) return alert('Tutte le ore sono già coperte.');
+            autoSnapshot = JSON.stringify(db.substitutions);
+            const lines = [];
+            todo.forEach(l => {
+                const s = slotById(l.timeslotId), c = db.classes.find(x => x.id === l.classId);
+                const best = bestFor(l, dateVal);
+                if (best && applySteps(best.steps, dateVal)) lines.push(`<li><b>${s.start}-${s.end} ${esc(c?.name || '')}</b>: ${best.html}${best.cost >= 6 ? ' <span style="color:#dc2626">(ultima scelta)</span>' : ''}</li>`);
+                else lines.push(`<li style="color:#dc2626;"><b>${s.start}-${s.end} ${esc(c?.name || '')}</b>: nessuna soluzione trovata</li>`);
+            });
+            document.getElementById('auto-plan').innerHTML = `<div class="prop-box" style="border-color:#f59e0b; background:#fffbeb;">
+                <b>🧩 Piano proposto</b> – controlla e conferma:<ul style="margin:8px 0;">${lines.join('')}</ul>
+                <button class="primary" onclick="confirmAutoPlan()">✅ Conferma il piano</button> <button class="danger" onclick="cancelAutoPlan()">Annulla</button></div>`;
+            renderSubsList();
+        }
+        function confirmAutoPlan() { autoSnapshot = null; document.getElementById('auto-plan').innerHTML = ''; updateUI(); }
+        function cancelAutoPlan() { if (autoSnapshot) db.substitutions = JSON.parse(autoSnapshot); autoSnapshot = null; document.getElementById('auto-plan').innerHTML = ''; updateUI(); }
+
+        function loadAbsentTeacherLessons() {
+            if (autoSnapshot) { db.substitutions = JSON.parse(autoSnapshot); autoSnapshot = null; saveDB(); } // piano non confermato: annullato
+            const ap = document.getElementById('auto-plan'); if (ap) ap.innerHTML = '';
+            renderSubsList();
+        }
+        function renderSubsList() {
+            const tid = document.getElementById('sub-absent-teacher').value;
+            const dateVal = document.getElementById('sub-date').value;
+            const area = document.getElementById('sub-lessons-area');
+            if (!tid || !dateVal) { area.innerHTML = ''; return; }
+
+            const day = getItalianDay(dateVal);
+            if (day === 'Sabato' || day === 'Domenica' || !day) {
                 area.innerHTML = '<p style="color:red; font-weight:bold;">Seleziona un giorno feriale (dal Lunedì al Venerdì).</p>';
                 return;
             }
+            const daySlotIds = db.timeslots.filter(ts => ts.day === day).map(ts => ts.id);
+            const absentLessons = db.lessons.filter(l => l.teacherId === tid && daySlotIds.includes(l.timeslotId))
+                .sort((x, y) => toMin(slotById(x.timeslotId)?.start) - toMin(slotById(y.timeslotId)?.start));
+            if (absentLessons.length === 0) { area.innerHTML = `<p>Nessuna lezione da coprire in questa data.</p>`; return; }
 
-            const daySlotIds = db.timeslots.filter(ts => ts.day === day).map(ts => ts.id); 
-            const absentLessons = db.lessons.filter(l => l.teacherId === tid && daySlotIds.includes(l.timeslotId));
-            
-            if(absentLessons.length === 0) return area.innerHTML = `<p>Nessuna lezione da coprire in questa data.</p>`;
-            
-            let html = ``; 
+            const covered = absentLessons.filter(l => subOn(l.id, dateVal)).length;
+            let html = `<div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:10px;"><b style="color:${covered === absentLessons.length ? '#065f46' : '#b45309'};">Ore coperte: ${covered} su ${absentLessons.length}</b>
+                ${covered < absentLessons.length && !autoSnapshot ? `<button class="primary" onclick="autoCoverDay()">🧩 Copri tutto in automatico (anche con spostamenti)</button>` : ''}</div>`;
             absentLessons.forEach(lesson => {
-                const slot = db.timeslots.find(ts => ts.id === lesson.timeslotId); 
+                const slot = slotById(lesson.timeslotId);
                 const cls = db.classes.find(c => c.id === lesson.classId);
-                if(!slot || !cls) return;
-                
-                const lvlName = db.levels.find(l => l.id === cls.levelId)?.name.toLowerCase() || '';
-                const isSec = lvlName.includes('sec');
-                const isPrim = lvlName.includes('prim');
-                
-                const isAfternoon = slot.start >= "13:30";
-                const isStrictDay = db.settings.strictDays.includes(slot.day);
-                const enforceStrict = !isAfternoon || isStrictDay; 
-
-                const availableSubs = [];
-                
-                db.teachers.forEach(t => {
-                    if(t.id === tid) return;
-                    
-                    const hasAnyLesson = db.lessons.some(l => l.teacherId === t.id);
-                    const teachesInClass = db.lessons.some(l => l.teacherId === t.id && l.classId === cls.id);
-                    const isAssignedToClass = teachesInClass || (!hasAnyLesson && t.assignments.some(a => a.classId === cls.id));
-
-                    let satisfiesStrict = true;
-                    if (isSec && db.settings.strictSec && enforceStrict) {
-                        if (!isAssignedToClass) satisfiesStrict = false; 
-                    } else if (isPrim && db.settings.strictPrim && enforceStrict) {
-                        if (!isAssignedToClass) satisfiesStrict = false; 
-                    } else {
-                        let tLevels = [...new Set(db.lessons.filter(l => l.teacherId === t.id).map(l => db.classes.find(c => c.id === l.classId)?.levelId))].filter(Boolean);
-                        if(tLevels.length === 0) {
-                            tLevels = [...new Set(db.classes.filter(c => t.assignments.some(a => a.classId === c.id)).map(c => c.levelId))];
-                        }
-                        if (tLevels.length > 0 && !tLevels.includes(cls.levelId)) satisfiesStrict = false; 
-                    }
-                    
-                    if (!satisfiesStrict) return;
-
-                    const isDayOff = t.dayOff === slot.day;
-                    const dayLessonsCount = db.lessons.filter(l => l.teacherId === t.id && daySlotIds.includes(l.timeslotId)).length;
-                    const daySubsCount = db.substitutions.filter(s => s.subTeacherId === t.id && s.date === dateVal && daySlotIds.includes(db.lessons.find(lx=>lx.id===s.lessonId)?.timeslotId)).length;
-                    const lessonsThatDay = dayLessonsCount + daySubsCount;
-
-                    const isOnlyHour = !isDayOff && lessonsThatDay === 0;
-
-                    const busyLesson = db.lessons.find(l => l.teacherId === t.id && l.timeslotId === slot.id);
-                    const busySub = db.substitutions.find(s => s.subTeacherId === t.id && s.date === dateVal && db.lessons.find(lx=>lx.id===s.lessonId)?.timeslotId === slot.id);
-                    const isBusyInSlot = busyLesson || busySub;
-
-                    let category = '';
-                    let labelExtra = '';
-
-                    if (isDayOff) {
-                        category = 'LAST_CHOICE';
-                        labelExtra = ' (Giorno Libero)';
-                    } else if (isOnlyHour) {
-                        category = 'LAST_CHOICE';
-                        labelExtra = ' (Viene solo per 1 ora)';
-                    } else if (isBusyInSlot) {
-                        category = 'SWAP';
-                        const busyClass = busyLesson ? db.classes.find(c=>c.id===busyLesson.classId)?.name : db.classes.find(c=>c.id===db.lessons.find(lx=>lx.id===busySub.lessonId)?.classId)?.name;
-                        labelExtra = ` (Scambio: ha già ${busyClass || 'classe'})`;
-                    } else {
-                        category = 'EXTRA_HOUR';
-                        labelExtra = ` (+1 ora extra)`;
-                    }
-
-                    availableSubs.push({ teacher: t, labelExtra: labelExtra, category: category });
-                });
-                
-                availableSubs.sort((a,b) => a.teacher.name.localeCompare(b.teacher.name));
-
+                if (!slot || !cls) return;
                 const activeSub = db.substitutions.find(s => s.lessonId === lesson.id && s.date === dateVal);
-                
-                html += `<div style="background:#fff; padding:10px; border:1px solid #ccc; margin-bottom:10px; border-radius:4px; display:flex; justify-content:space-between; align-items:center;">
-                    <div><b>${slot.start}-${slot.end}</b> | Classe: <b>${cls.name}</b> ${activeSub ? `<br><span style="color:red">➡ Sostituto: ${db.teachers.find(t=>t.id===activeSub.subTeacherId)?.name || ''}</span>` : ''}</div>
-                    <div style="width: 50%; display: flex; gap: 10px;">`;
-                if(!activeSub) {
-                    if(availableSubs.length > 0) { 
-                        let extraHtml = ''; let swapHtml = ''; let lastHtml = '';
-                        availableSubs.forEach(subObj => {
-                            const t = subObj.teacher;
-                            const tLevels = [...new Set(t.assignments.map(a => db.classes.find(c => c.id === a.classId)?.levelId))];
-                            const levelNames = tLevels.map(lid => db.levels.find(l => l.id === lid)?.name.replace('Scuola ', '')).filter(Boolean).join(', ');
-                            const info = levelNames ? ` [${levelNames}]` : '';
-                            const opt = `<option value="${t.id}">${t.name}${info}${subObj.labelExtra}</option>`;
-                            if(subObj.category === 'EXTRA_HOUR') extraHtml += opt;
-                            else if(subObj.category === 'SWAP') swapHtml += opt;
-                            else if(subObj.category === 'LAST_CHOICE') lastHtml += opt;
-                        });
-                        
-                        let selectHtml = `<select id="sub-${lesson.id}">`;
-                        selectHtml += `<option value="">-- Seleziona Sostituto --</option>`;
-                        if(extraHtml) selectHtml += `<optgroup label="🟢 AUMENTA ORE (Già a scuola, ora buca)">${extraHtml}</optgroup>`;
-                        if(swapHtml) selectHtml += `<optgroup label="🟡 SCAMBIO CLASSE (Ore invariate)">${swapHtml}</optgroup>`;
-                        if(lastHtml) selectHtml += `<optgroup label="🔴 ULTIMA SCELTA (Giorno libero / Solo per 1 ora)">${lastHtml}</optgroup>`;
-                        selectHtml += `</select>`;
-
-                        html += `${selectHtml}<button class="warning" onclick="assignSub('${lesson.id}')">Assegna</button>`; 
-                    } else { 
-                        html += `<b style="color:red;">Nessuno libero!</b>`; 
-                    }
-                } else { html += `<button class="danger" style="margin-left:auto;" onclick="removeSub('${activeSub.id}')">Rimuovi Sostituto</button>`; }
-                html += `</div></div>`;
+                const co = presentCoTeachers(lesson, dateVal);
+                html += `<div style="background:#fff; padding:10px; border:1px solid #ccc; margin-bottom:10px; border-radius:4px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+                    <div><b>${esc(slot.start)}-${esc(slot.end)}</b> | Classe: <b>${esc(cls.name)}</b>
+                    ${co.length && !activeSub ? `<br><span style="color:#b45309; font-size:13px;">👥 In classe c'è già ${esc(co.join(', '))} (compresenza): la supplenza potrebbe non servire.</span>` : ''}
+                    ${activeSub ? `<br><span style="color:#166534; font-weight:bold;">➡ ${activeSub.moved ? 'Coperta con spostamento' : 'Sostituto'}: ${esc(subName(activeSub))}</span>${activeSub.note ? ` <span style="color:#64748b; font-size:13px;">(${esc(activeSub.note)})</span>` : ''}${activeSub.group ? groupDetails(activeSub) : ''}` : ''}</div>
+                    <div style="flex:1; min-width:260px; max-width:60%; display:flex; gap:10px;">`;
+                if (!activeSub) {
+                    const cands = getSubCandidates(lesson, dateVal);
+                    html += cands.length ? `${buildSubSelect(cands, 'sub-' + lesson.id)}<button class="warning" onclick="assignSub('${lesson.id}')">Assegna</button>` : `<b style="color:red; align-self:center;">Nessuno libero!</b>`;
+                    html += `<button onclick="showProposals('${lesson.id}')" style="background:#0ea5e9; white-space:nowrap;">🔄 Spostamenti</button>`;
+                } else {
+                    html += `<button class="danger" style="margin-left:auto;" onclick="removeSub('${activeSub.id}')">${activeSub.group ? 'Annulla spostamento' : 'Rimuovi Sostituto'}</button>`;
+                }
+                html += `</div><div id="prop-${lesson.id}" style="width:100%;"></div></div>`;
             });
             area.innerHTML = html;
         }
@@ -917,12 +1175,23 @@
             const subId = document.getElementById(`sub-${lId}`).value;
             if(!subId) return alert('Seleziona un sostituto.');
             const dateVal = document.getElementById('sub-date').value;
-            db.substitutions.push({ id: "sub_" + Date.now(), lessonId: lId, subTeacherId: subId, date: dateVal }); 
-            updateUI(); 
+            if (addSubstitution(lId, subId, dateVal)) updateUI();
         }
 
+        // gli spostamenti sono collegati: annullarne uno li annulla tutti
+        function removeSubAndGroup(sId) {
+            const s = db.substitutions.find(x => x.id === sId);
+            db.substitutions = db.substitutions.filter(x => x.id !== sId && !(s && s.group && x.group === s.group));
+        }
+        function groupDetails(sub) {
+            const others = db.substitutions.filter(x => x.group === sub.group && x.id !== sub.id).map(x => {
+                const l = lessonById(x.lessonId), ts = slotById(l?.timeslotId), c = db.classes.find(cc => cc.id === l?.classId);
+                return `${ts?.start || ''} ${c?.name || ''}: ${subName(x)}`;
+            });
+            return others.length ? `<br><span style="color:#0369a1; font-size:13px;">🔗 Collegato: ${esc(others.join('; '))}</span>` : '';
+        }
         function removeSub(sId) { 
-            db.substitutions = db.substitutions.filter(s => s.id !== sId); 
+            removeSubAndGroup(sId); 
             updateUI(); 
         }
 
@@ -988,8 +1257,7 @@
                                 if(!teacher || !subject) return;
                                 const sub = db.substitutions.find(s => s.lessonId === lesson.id && s.date === currentDate);
                                 if(sub) {
-                                    const subT = db.teachers.find(t => t.id === sub.subTeacherId);
-                                    cellContent += `<div class="co-teaching-box cell-interactive sub-active" onclick="openCellModal('${lesson.id}', '${currentDate}')"><span class="badge">[SOST]</span><br><del>${teacher.name}</del><br><b>${subT?.name || ''}</b><br><span class="badge">${subject.name}</span></div>`;
+                                    cellContent += `<div class="co-teaching-box cell-interactive sub-active" onclick="openCellModal('${lesson.id}', '${currentDate}')" title="${esc(sub.note || '')}"><span class="badge">${subBadge(sub)}</span><br><del>${esc(teacher.name)}</del><br><b>${esc(subName(sub))}</b><br><span class="badge">${esc(subject.name)}</span></div>`;
                                 } else {
                                     cellContent += `<div class="co-teaching-box cell-interactive" onclick="openCellModal('${lesson.id}', '${currentDate}')" title="Clicca per gestire"><b>${teacher.name}</b><br><span class="badge">${subject.name}</span></div>`;
                                 }
@@ -1003,7 +1271,7 @@
 
         function renderInteractiveClass() {
             const classId = document.getElementById('interactive-class-select').value; const container = document.getElementById('interactive-grid-container'); if(!classId) { container.innerHTML = ''; return; }
-            const cls = db.classes.find(c => c.id === classId); const levelSlots = db.timeslots.filter(ts => ts.levelId === cls?.levelId); const uniqueTimes = [...new Set(levelSlots.map(ts => `${ts.start}-${ts.end}-${ts.type}`))].sort();
+            const cls = db.classes.find(c => c.id === classId); const levelSlots = db.timeslots.filter(ts => ts.levelId === cls?.levelId); const uniqueTimes = [...new Set(levelSlots.map(ts => `${ts.start}|${ts.end}|${ts.type}`))].sort();
 
             const refDate = document.getElementById('interactive-date').value;
             const weekDates = getWeekDates(refDate);
@@ -1015,12 +1283,12 @@
             days.forEach(d => html += `<th style="background:#8b5cf6;">${d}<br><small>${weekDates[d]}</small></th>`); html += `</tr>`;
 
             uniqueTimes.forEach(timeKey => {
-                const [start, end, type] = timeKey.split('-'); let cssClass = type !== 'Lezione' ? 'slot-break' : '';
-                html += `<tr><td class="${cssClass}"><b>${start} - ${end}</b><br><small>${type.toUpperCase()}</small></td>`;
+                const [start, end, type] = timeKey.split('|'); let cssClass = type !== 'Lezione' ? 'slot-break' : '';
+                html += `<tr><td class="${cssClass}"><b>${start} - ${end}</b><br><small>${esc(type.toUpperCase())}</small></td>`;
                 
                 days.forEach(day => {
                     const currentDate = weekDates[day];
-                    const slot = levelSlots.find(ts => ts.day === day && ts.start === start && ts.end === end);
+                    const slot = levelSlots.find(ts => ts.day === day && ts.start === start && ts.end === end && ts.type === type);
                     if(!slot) { html += `<td class="${cssClass}"></td>`; } 
                     else {
                         const cellLessons = db.lessons.filter(l => l.classId === classId && l.timeslotId === slot.id);
@@ -1032,8 +1300,7 @@
                                 if(!teacher || !subject) return;
                                 const sub = db.substitutions.find(s => s.lessonId === lesson.id && s.date === currentDate);
                                 if(sub) {
-                                    const subT = db.teachers.find(t => t.id === sub.subTeacherId);
-                                    cellContent += `<div class="co-teaching-box cell-interactive sub-active" onclick="openCellModal('${lesson.id}', '${currentDate}')"><span class="badge">[SOST]</span><br><del>${teacher.name}</del><br><b>${subT?.name || ''}</b><br><span class="badge">${subject.name}</span></div>`;
+                                    cellContent += `<div class="co-teaching-box cell-interactive sub-active" onclick="openCellModal('${lesson.id}', '${currentDate}')" title="${esc(sub.note || '')}"><span class="badge">${subBadge(sub)}</span><br><del>${esc(teacher.name)}</del><br><b>${esc(subName(sub))}</b><br><span class="badge">${esc(subject.name)}</span></div>`;
                                 } else {
                                     cellContent += `<div class="co-teaching-box cell-interactive" onclick="openCellModal('${lesson.id}', '${currentDate}')"><b>${teacher.name}</b><br><span class="badge">${subject.name}</span></div>`;
                                 }
@@ -1093,8 +1360,7 @@
                         
                         let timeStr = `<div style="font-size:10px; color:#666;">${ts.start}-${ts.end}</div>`;
                         if(sub) {
-                            const subT = db.teachers.find(t => t.id === sub.subTeacherId);
-                            cellHtml += `<div class="co-teaching-box cell-interactive sub-active" onclick="openCellModal('${l.id}', '${currentDate}')">${timeStr}<span class="badge">[SOST]</span><br><del>${cls.name}</del><br><b>${subT?.name || ''}</b><br><span class="badge">${subj.name}</span></div>`;
+                            cellHtml += `<div class="co-teaching-box cell-interactive sub-active" onclick="openCellModal('${l.id}', '${currentDate}')">${timeStr}<span class="badge">${sub.reason === 'spostamento' ? '[SPOSTATO]' : '[ASSENTE]'}</span><br><del>${esc(cls.name)}</del><br><b>${esc(subName(sub))}</b><br><span class="badge">${esc(subj.name)}</span></div>`;
                         } else {
                             cellHtml += `<div class="co-teaching-box cell-interactive" onclick="openCellModal('${l.id}', '${currentDate}')">${timeStr}<b>${cls.name}</b><br><span class="badge">${subj.name}</span></div>`;
                         }
@@ -1109,7 +1375,7 @@
                         
                         hasContentInRow = true; hasLessons = true;
                         let timeStr = `<div style="font-size:10px; color:#166534;">${ts.start}-${ts.end}</div>`;
-                        cellHtml += `<div class="co-teaching-box cell-interactive" onclick="openCellModal('${l.id}', '${currentDate}')" style="background:#dcfce7; border: 1px solid #166534;">${timeStr}<b style="color:#166534;">${cls.name}</b><br><span class="badge" style="background:#bbf7d0;">${subj.name}</span><br><small style="color:#166534; font-weight:bold;">SUPPLENZA</small></div>`;
+                        cellHtml += `<div class="co-teaching-box cell-interactive" onclick="openCellModal('${l.id}', '${currentDate}')" style="background:#dcfce7; border: 1px solid #166534;">${timeStr}<b style="color:#166534;">${cls.name}</b><br><span class="badge" style="background:#bbf7d0;">${subj.name}</span><br><small style="color:#166534; font-weight:bold;">${s.moved ? 'ORA SPOSTATA' : (s.reason === 'spostamento' ? 'COPERTURA' : 'SUPPLENZA')}</small></div>`;
                     });
 
                     if(!cellHtml) cellHtml = `<span style="color:#ccc;">---</span>`;
@@ -1134,107 +1400,21 @@
             const lesson = db.lessons.find(l => l.id === lessonId); const slot = db.timeslots.find(ts => ts.id === lesson?.timeslotId); const cls = db.classes.find(c => c.id === lesson?.classId); const subj = db.subjects.find(s => s.id === lesson?.subjectId); const titolare = db.teachers.find(t => t.id === lesson?.teacherId);
             if(!lesson || !slot || !cls || !subj || !titolare) return;
             
-            document.getElementById('modal-cell-info').innerHTML = `<b>Classe:</b> ${cls.name}<br><b>Data:</b> ${dateVal} (${slot.day})<br><b>Orario:</b> ${slot.start} - ${slot.end}<br><b>Attività:</b> ${subj.name}<br><b>Prof. Titolare:</b> ${titolare.name}`;
+            document.getElementById('modal-cell-info').innerHTML = `<b>Classe:</b> ${esc(cls.name)}<br><b>Data:</b> ${new Date(dateVal + 'T12:00').toLocaleDateString('it-IT')} (${slot.day})<br><b>Orario:</b> ${slot.start} - ${slot.end}<br><b>Attività:</b> ${esc(subj.name)}<br><b>Prof. Titolare:</b> ${esc(titolare.name)}`;
             
             const activeSub = db.substitutions.find(s => s.lessonId === lessonId && s.date === dateVal); 
             const subArea = document.getElementById('modal-sub-area');
             
             if (activeSub) {
-                const subTeacher = db.teachers.find(t => t.id === activeSub.subTeacherId);
-                subArea.innerHTML = `<div style="background:#fee2e2; padding:10px; border-radius:4px; border: 1px solid #ef4444;"><b style="color:#dc2626;">⚠ Supplenza Attiva</b><br>Sostituto attuale: <b>${subTeacher?.name || ''}</b><button class="danger" style="margin-top:15px; width:100%;" onclick="removeInteractiveSub('${activeSub.id}')">Annulla Supplenza</button></div>`;
+                subArea.innerHTML = `<div style="background:#fee2e2; padding:10px; border-radius:4px; border: 1px solid #ef4444;"><b style="color:#dc2626;">⚠ ${activeSub.reason === 'spostamento' ? 'Ora spostata' : 'Supplenza Attiva'}</b><br>Al posto del titolare: <b>${esc(subName(activeSub))}</b>${activeSub.note ? `<br><small>${esc(activeSub.note)}</small>` : ''}${activeSub.group ? groupDetails(activeSub) : ''}<button class="danger" style="margin-top:15px; width:100%;" onclick="removeInteractiveSub('${activeSub.id}')">${activeSub.group ? 'Annulla spostamento (tutte le ore collegate)' : 'Annulla Supplenza'}</button></div>`;
             } else {
-                const lvlName = db.levels.find(l => l.id === cls.levelId)?.name.toLowerCase() || '';
-                const isSec = lvlName.includes('sec');
-                const isPrim = lvlName.includes('prim');
-                
-                const isAfternoon = slot.start >= "13:30";
-                const isStrictDay = db.settings.strictDays.includes(slot.day);
-                const enforceStrict = !isAfternoon || isStrictDay; 
-
-                const availableSubs = [];
-                
-                db.teachers.forEach(t => { 
-                    if(t.id === titolare.id) return; 
-                    
-                    const hasAnyLesson = db.lessons.some(l => l.teacherId === t.id);
-                    const teachesInClass = db.lessons.some(l => l.teacherId === t.id && l.classId === cls.id);
-                    const isAssignedToClass = teachesInClass || (!hasAnyLesson && t.assignments.some(a => a.classId === cls.id));
-
-                    let satisfiesStrict = true;
-                    if (isSec && db.settings.strictSec && enforceStrict) {
-                        if (!isAssignedToClass) satisfiesStrict = false; 
-                    } else if (isPrim && db.settings.strictPrim && enforceStrict) {
-                        if (!isAssignedToClass) satisfiesStrict = false; 
-                    } else {
-                        let tLevels = [...new Set(db.lessons.filter(l => l.teacherId === t.id).map(l => db.classes.find(c => c.id === l.classId)?.levelId))].filter(Boolean);
-                        if(tLevels.length === 0) {
-                            tLevels = [...new Set(db.classes.filter(c => t.assignments.some(a => a.classId === c.id)).map(c => c.levelId))];
-                        }
-                        if (tLevels.length > 0 && !tLevels.includes(cls.levelId)) satisfiesStrict = false; 
-                    }
-
-                    if (!satisfiesStrict) return;
-
-                    const isDayOff = t.dayOff === slot.day;
-                    const daySlotIds = db.timeslots.filter(ts => ts.day === slot.day).map(ts => ts.id);
-                    const dayLessonsCount = db.lessons.filter(l => l.teacherId === t.id && daySlotIds.includes(l.timeslotId)).length;
-                    const daySubsCount = db.substitutions.filter(s => s.subTeacherId === t.id && s.date === dateVal && daySlotIds.includes(db.lessons.find(lx=>lx.id===s.lessonId)?.timeslotId)).length;
-                    const lessonsThatDay = dayLessonsCount + daySubsCount;
-
-                    const isOnlyHour = !isDayOff && lessonsThatDay === 0;
-
-                    const busyLesson = db.lessons.find(l => l.teacherId === t.id && l.timeslotId === slot.id);
-                    const busySub = db.substitutions.find(s => s.subTeacherId === t.id && s.date === dateVal && db.lessons.find(lx=>lx.id===s.lessonId)?.timeslotId === slot.id);
-                    const isBusyInSlot = busyLesson || busySub;
-
-                    let category = '';
-                    let labelExtra = '';
-
-                    if (isDayOff) {
-                        category = 'LAST_CHOICE';
-                        labelExtra = ' (Giorno Libero)';
-                    } else if (isOnlyHour) {
-                        category = 'LAST_CHOICE';
-                        labelExtra = ' (Viene solo per 1 ora)';
-                    } else if (isBusyInSlot) {
-                        category = 'SWAP';
-                        const busyClass = busyLesson ? db.classes.find(c=>c.id===busyLesson.classId)?.name : db.classes.find(c=>c.id===db.lessons.find(lx=>lx.id===busySub.lessonId)?.classId)?.name;
-                        labelExtra = ` (Scambio: ha già ${busyClass || 'classe'})`;
-                    } else {
-                        category = 'EXTRA_HOUR';
-                        labelExtra = ` (+1 ora extra)`;
-                    }
-
-                    availableSubs.push({ teacher: t, labelExtra: labelExtra, category: category });
-                });
-                
-                availableSubs.sort((a,b) => a.teacher.name.localeCompare(b.teacher.name));
-
-                if (availableSubs.length > 0) { 
-                    let extraHtml = ''; let swapHtml = ''; let lastHtml = '';
-                    availableSubs.forEach(subObj => {
-                        const t = subObj.teacher;
-                        const tLevels = [...new Set(t.assignments.map(a => db.classes.find(c => c.id === a.classId)?.levelId))];
-                        const levelNames = tLevels.map(lid => db.levels.find(l => l.id === lid)?.name.replace('Scuola ', '')).filter(Boolean).join(', ');
-                        const info = levelNames ? ` [${levelNames}]` : '';
-                        const opt = `<option value="${t.id}">${t.name}${info}${subObj.labelExtra}</option>`;
-                        if(subObj.category === 'EXTRA_HOUR') extraHtml += opt;
-                        else if(subObj.category === 'SWAP') swapHtml += opt;
-                        else if(subObj.category === 'LAST_CHOICE') lastHtml += opt;
-                    });
-                    
-                    let selectHtml = `<select id="modal-sub-select" style="width:100%; margin-top:5px; padding:8px;">`;
-                    selectHtml += `<option value="">-- Seleziona Sostituto --</option>`;
-                    if(extraHtml) selectHtml += `<optgroup label="🟢 AUMENTA ORE (Già a scuola, ora buca)">${extraHtml}</optgroup>`;
-                    if(swapHtml) selectHtml += `<optgroup label="🟡 SCAMBIO CLASSE (Ore invariate)">${swapHtml}</optgroup>`;
-                    if(lastHtml) selectHtml += `<optgroup label="🔴 ULTIMA SCELTA (Giorno libero / Solo per 1 ora)">${lastHtml}</optgroup>`;
-                    selectHtml += `</select>`;
-
-                    subArea.innerHTML = `<label><b>Seleziona Sostituto Libero:</b></label>
-                    ${selectHtml}
-                    <button class="warning" style="margin-top:15px; width:100%; font-size:15px;" onclick="saveInteractiveSub()">Conferma Sostituzione</button>`; 
-                } 
-                else { subArea.innerHTML = `<p style="color:#dc2626; font-weight:bold; margin:0;">Nessun docente libero in questa fascia oraria!</p>`; }
+                const cands = getSubCandidates(lesson, dateVal);
+                const co = presentCoTeachers(lesson, dateVal);
+                subArea.innerHTML = (co.length ? `<p style="color:#b45309; margin-top:0;">👥 In classe c'è anche ${esc(co.join(', '))} (compresenza).</p>` : '') +
+                    (cands.length
+                        ? `<label><b>Seleziona Sostituto Libero:</b></label>${buildSubSelect(cands, 'modal-sub-select', 'width:100%; margin-top:5px; padding:8px;')}
+                           <button class="warning" style="margin-top:15px; width:100%; font-size:15px;" onclick="saveInteractiveSub()">Conferma Sostituzione</button>`
+                        : `<p style="color:#dc2626; font-weight:bold; margin:0;">Nessun docente libero in questa fascia oraria!</p>`);
             } document.getElementById('cell-modal').style.display = 'flex';
         }
 
@@ -1244,13 +1424,13 @@
             const subId = document.getElementById('modal-sub-select').value;
             if(!subId) return alert('Seleziona un sostituto.');
             const dateVal = document.getElementById('cell-modal').dataset.date;
-            db.substitutions.push({ id: "sub_" + Date.now(), lessonId: currentInteractiveLessonId, subTeacherId: subId, date: dateVal }); 
-            updateUI(); 
-            closeCellModal(); 
+            if (!addSubstitution(currentInteractiveLessonId, subId, dateVal)) return;
+            updateUI();
+            closeCellModal();
         }
         
         function removeInteractiveSub(subId) { 
-            db.substitutions = db.substitutions.filter(s => s.id !== subId); 
+            removeSubAndGroup(subId); 
             updateUI(); 
             closeCellModal(); 
         }
@@ -1258,9 +1438,9 @@
         // ==========================================
         // TAB 6: IMPORT/EXPORT JSON ED EXCEL
         // ==========================================
-        function addSubject() { const n = document.getElementById('s-name').value.trim(); if(n) { db.subjects.push({id:"s_"+Date.now(), name:n}); document.getElementById('s-name').value=''; updateUI(); } }
-        function addClass() { const n = document.getElementById('c-name').value.trim(); if(n) { db.classes.push({id:"c_"+Date.now(), levelId:document.getElementById('c-level').value, name:n}); document.getElementById('c-name').value=''; updateUI(); } }
-        function addTeacher() { const n=document.getElementById('t-name').value.trim(); if(n){ const nid="t_"+Date.now(); db.teachers.push({id:nid, name:n, dayOff:document.getElementById('t-dayoff').value, maxHours:parseInt(document.getElementById('t-hours').value)||18, assignments:[]}); document.getElementById('t-name').value=''; currentTeacherId=nid; updateUI(); loadTeacherAssignments(); } }
+        function addSubject() { const n = document.getElementById('s-name').value.trim(); if(n) { db.subjects.push({id:newId("s_"), name:n}); document.getElementById('s-name').value=''; updateUI(); } }
+        function addClass() { const n = document.getElementById('c-name').value.trim(); if(n) { db.classes.push({id:newId("c_"), levelId:document.getElementById('c-level').value, name:n}); document.getElementById('c-name').value=''; updateUI(); } }
+        function addTeacher() { const n=document.getElementById('t-name').value.trim(); if(n){ const nid=newId("t_"); db.teachers.push({id:nid, name:n, dayOff:document.getElementById('t-dayoff').value, maxHours:parseInt(document.getElementById('t-hours').value)||18, assignments:[]}); document.getElementById('t-name').value=''; currentTeacherId=nid; updateUI(); loadTeacherAssignments(); } }
         
         function importJSON() { 
             const file = document.getElementById('json-file').files[0]; 
@@ -1270,14 +1450,8 @@
                 try { 
                     const importedDB = JSON.parse(e.target.result); 
                     if (importedDB.levels && importedDB.classes && importedDB.teachers) { 
-                        if (!importedDB.settings) importedDB.settings = { strictPrim: false, strictSec: true, strictDays: ['Martedì', 'Giovedì'] };
-                        if (!importedDB.settings.strictDays) importedDB.settings.strictDays = ['Martedì', 'Giovedì'];
-                        
-                        if (!importedDB.levels.some(l => l.id === "lvl_inf" || l.name.toLowerCase() === "infanzia")) {
-                            importedDB.levels.unshift({ id: "lvl_inf", name: "Infanzia" });
-                        }
-
-                        db = importedDB; 
+                        if (!confirm("Il backup SOSTITUISCE tutti i dati attuali. Continuo?")) return;
+                        db = normalizeDB(importedDB); currentTeacherId = null; 
                         updateUI(); 
                         alert("✅ Database ripristinato!"); 
                         document.getElementById('json-file').value = ''; 
@@ -1288,7 +1462,7 @@
         }
         
         function exportJSON() { const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:"application/json"})); const dateStr = new Date().toISOString().slice(0,10); a.download=`Backup_Scuola_${dateStr}.json`; document.body.appendChild(a); a.click(); document.body.removeChild(a); }
-        function downloadExcelTemplate() { const wb = XLSX.utils.book_new(); const wsMat = XLSX.utils.aoa_to_sheet([["Materia"], ["Matematica"], ["Italiano"]]); const wsCls = XLSX.utils.aoa_to_sheet([["Ordine", "Classe"], ["Primaria", "1A"], ["Secondaria", "1B"]]); const wsDoc = XLSX.utils.aoa_to_sheet([["Docente", "GiornoLibero", "Ore"], ["Mario Rossi", "Lunedì", 18], ["Giulia Bianchi", "Nessuno", 24]]); XLSX.utils.book_append_sheet(wb, wsMat, "Materie"); XLSX.utils.book_append_sheet(wb, wsCls, "Classi"); XLSX.utils.book_append_sheet(wb, wsDoc, "Docenti"); XLSX.writeFile(wb, "Template_Da_Compilare_Orario.xlsx"); }
+        function downloadExcelTemplate() { if (typeof XLSX === 'undefined') return alert('La libreria Excel non è stata caricata: serve la connessione a internet la prima volta.'); const wb = XLSX.utils.book_new(); const wsMat = XLSX.utils.aoa_to_sheet([["Materia"], ["Matematica"], ["Italiano"]]); const wsCls = XLSX.utils.aoa_to_sheet([["Ordine", "Classe"], ["Primaria", "1A"], ["Secondaria", "1B"]]); const wsDoc = XLSX.utils.aoa_to_sheet([["Docente", "GiornoLibero", "Ore"], ["Mario Rossi", "Lunedì", 18], ["Giulia Bianchi", "Nessuno", 24]]); XLSX.utils.book_append_sheet(wb, wsMat, "Materie"); XLSX.utils.book_append_sheet(wb, wsCls, "Classi"); XLSX.utils.book_append_sheet(wb, wsDoc, "Docenti"); XLSX.writeFile(wb, "Template_Da_Compilare_Orario.xlsx"); }
         function importExcel() { 
             const fileInput = document.getElementById('excel-file'); const file = fileInput.files[0]; if (!file) return alert("Seleziona file Excel."); 
             const reader = new FileReader(); reader.onload = function(e) { 
@@ -1304,6 +1478,18 @@
             }; reader.readAsArrayBuffer(file); 
         }
 
+        // supplenza da mostrare negli Excel: solo quella della data esatta della settimana scelta
+        function exportSubFor(lessonId, day) {
+            if (!document.getElementById('export-include-subs')?.checked) return null;
+            const dates = getWeekDates(document.getElementById('export-date').value || getLocalYYYYMMDD());
+            return db.substitutions.find(s => s.lessonId === lessonId && s.date === dates[day]) || null;
+        }
+        function exportSuffix() {
+            if (!document.getElementById('export-include-subs')?.checked) return '';
+            const d = getWeekDates(document.getElementById('export-date').value || getLocalYYYYMMDD());
+            return '_settimana_' + d['Lunedì'];
+        }
+
         function exportExcelByLevel() { 
             const levelId = document.getElementById('export-level-select').value; if(!levelId) return alert("Seleziona Ordine"); 
             const level = db.levels.find(l => l.id === levelId); const levelClasses = db.classes.filter(c => c.levelId === levelId); if(levelClasses.length === 0) return alert("Nessuna classe."); 
@@ -1317,13 +1503,13 @@
                         if (cellLessons.length === 0) { row.push(slot.type !== 'Lezione' ? slot.type.toUpperCase() : ""); } 
                         else { 
                             let cellText = cellLessons.map(lesson => {
-                                const teacher = db.teachers.find(t => t.id === lesson.teacherId); const subject = db.subjects.find(s => s.id === lesson.subjectId); const sub = db.substitutions.find(s => s.lessonId === lesson.id); 
-                                return sub ? `[SOST] ${db.teachers.find(t=>t.id===sub.subTeacherId).name} (${subject.name})` : `${teacher.name} (${subject.name})`; 
+                                const subject = db.subjects.find(s => s.id === lesson.subjectId)?.name || ''; const sub = exportSubFor(lesson.id, day); 
+                                return sub ? `${subBadge(sub)} ${subName(sub)} al posto di ${teacherName(lesson.teacherId)} (${subject})` : `${teacherName(lesson.teacherId)} (${subject})`; 
                             }).join(" \n+ "); row.push(cellText); 
                         } 
                     }); excelData.push(row); 
                 }); 
-            }); generateExcelFile(excelData, `Tabellone_${level.name.replace(/ /g,"_")}`); 
+            }); generateExcelFile(excelData, `Tabellone_${level.name.replace(/ /g,"_")}${exportSuffix()}`); 
         }
 
         function exportExcelByClass() { 
@@ -1336,12 +1522,12 @@
                     if (cellLessons.length === 0) { row.push(slot.type !== 'Lezione' ? slot.type.toUpperCase() : "---"); } 
                     else { 
                         let cellText = cellLessons.map(lesson => {
-                            const teacher = db.teachers.find(t => t.id === lesson.teacherId); const subject = db.subjects.find(s => s.id === lesson.subjectId); const sub = db.substitutions.find(s => s.lessonId === lesson.id); 
-                            return sub ? `[SOST] ${db.teachers.find(t=>t.id===sub.subTeacherId).name} - ${subject.name}` : `${teacher.name} - ${subject.name}`; 
+                            const subject = db.subjects.find(s => s.id === lesson.subjectId)?.name || ''; const sub = exportSubFor(lesson.id, day); 
+                            return sub ? `${subBadge(sub)} ${subName(sub)} al posto di ${teacherName(lesson.teacherId)} - ${subject}` : `${teacherName(lesson.teacherId)} - ${subject}`; 
                         }).join(" \n+ "); row.push(cellText); 
                     } excelData.push(row); 
                 }); 
-            }); generateExcelFile(excelData, `Orario_Classe_${cls.name}`); 
+            }); generateExcelFile(excelData, `Orario_Classe_${cls.name.replace(/[^\w-]+/g,"_")}${exportSuffix()}`); 
         }
 
         function exportExcelByTeacher() { 
@@ -1350,9 +1536,10 @@
             let excelData = [["Fascia Oraria", "Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì"]]; 
             const days = ['Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì']; 
             const myLessons = db.lessons.filter(l => l.teacherId === teacherId); const mySubs = db.substitutions.filter(s => s.subTeacherId === teacherId); 
+            const weekD = getWeekDates(document.getElementById('export-date').value || getLocalYYYYMMDD()), withSubs = document.getElementById('export-include-subs')?.checked;
             const teacherLevels = [...new Set(db.classes.filter(c => teacher.assignments.some(a => a.classId === c.id)).map(c => c.levelId))];
             const validSlots = teacherLevels.length > 0 ? db.timeslots.filter(ts => teacherLevels.includes(ts.levelId)) : db.timeslots;
-            const uniqueTimesMap = new Map(); validSlots.forEach(ts => uniqueTimesMap.set(`${ts.start}-${ts.end}`, {start: ts.start, end: ts.end}));
+            const uniqueTimesMap = new Map(); validSlots.forEach(ts => uniqueTimesMap.set(`${ts.start}|${ts.end}`, {start: ts.start, end: ts.end}));
             const uniqueTimes = Array.from(uniqueTimesMap.values()).sort((a,b)=>a.start.localeCompare(b.start));
 
             uniqueTimes.forEach(time => {
@@ -1360,21 +1547,22 @@
                 days.forEach(day => {
                     const matchingSlots = db.timeslots.filter(ts => ts.day === day && ts.start === time.start && ts.end === time.end); const slotIds = matchingSlots.map(ts => ts.id);
                     if(matchingSlots.length > 0) hasContentInRow = true;
-                    const myL = myLessons.filter(x => slotIds.includes(x.timeslotId)); const myS = mySubs.filter(sub => { const sl = db.lessons.find(lex=>lex.id===sub.lessonId); return sl && slotIds.includes(sl.timeslotId); });
+                    const myL = myLessons.filter(x => slotIds.includes(x.timeslotId)); const myS = withSubs ? mySubs.filter(sub => { const sl = db.lessons.find(lex=>lex.id===sub.lessonId); return sl && sub.date === weekD[day] && slotIds.includes(sl.timeslotId); }) : [];
                     let cellText = "";
-                    myL.forEach(l => { const cls = db.classes.find(c => c.id === l.classId); const subj = db.subjects.find(sbj => sbj.id === l.subjectId); const isSubbed = db.substitutions.find(sub => sub.lessonId === l.id); if(isSubbed) cellText += (cellText?" \n+ ":"") + `[SOSTITUITO DA ${db.teachers.find(t=>t.id===isSubbed.subTeacherId).name}] ${cls.name} (${subj.name})`; else cellText += (cellText?" \n+ ":"") + `${cls.name} (${subj.name})`; });
-                    myS.forEach(s => { const sl = db.lessons.find(lex=>lex.id===s.lessonId); const cls = db.classes.find(c => c.id === sl.classId); const subj = db.subjects.find(sbj => sbj.id === sl.subjectId); cellText += (cellText?" \n+ ":"") + `[SUPPLENZA] ${cls.name} (${subj.name})`; });
+                    myL.forEach(l => { const cls = db.classes.find(c => c.id === l.classId)?.name || '?'; const subj = db.subjects.find(sbj => sbj.id === l.subjectId)?.name || ''; const isSubbed = exportSubFor(l.id, day); if(isSubbed) cellText += (cellText?" \n+ ":"") + `[${isSubbed.reason === 'spostamento' ? 'SPOSTATO' : 'ASSENTE'} - al suo posto ${subName(isSubbed)}] ${cls} (${subj})`; else cellText += (cellText?" \n+ ":"") + `${cls} (${subj})`; });
+                    myS.forEach(s => { const sl = db.lessons.find(lex=>lex.id===s.lessonId); const cls = db.classes.find(c => c.id === sl.classId)?.name || '?'; const subj = db.subjects.find(sbj => sbj.id === sl.subjectId)?.name || ''; cellText += (cellText?" \n+ ":"") + `[${s.moved ? 'ORA SPOSTATA' : 'SUPPLENZA'}] ${cls} (${subj})`; });
                     row.push(cellText || "---");
                 });
                 if(hasContentInRow) excelData.push(row);
             });
-            if(excelData.length === 1) return alert("Il docente non ha lezioni assegnate."); generateExcelFile(excelData, `Orario_Prof_${teacher.name.replace(/ /g,"_")}`); 
+            if(excelData.length === 1) return alert("Il docente non ha lezioni assegnate."); generateExcelFile(excelData, `Orario_Prof_${teacher.name.replace(/[^\w-]+/g,"_")}${exportSuffix()}`); 
         }
 
-        function generateExcelFile(aoaData, filename) { const wb = XLSX.utils.book_new(); const ws = XLSX.utils.aoa_to_sheet(aoaData); ws['!cols'] = [{wch: 15}, {wch: 22}, {wch: 22}, {wch: 22}, {wch: 22}, {wch: 22}]; XLSX.utils.book_append_sheet(wb, ws, "Orario"); XLSX.writeFile(wb, `${filename}.xlsx`); }
+        function generateExcelFile(aoaData, filename) { if (typeof XLSX === 'undefined') return alert('La libreria Excel non è stata caricata: serve la connessione a internet la prima volta.'); const wb = XLSX.utils.book_new(); const ws = XLSX.utils.aoa_to_sheet(aoaData); ws['!cols'] = [{wch: 15}, {wch: 22}, {wch: 22}, {wch: 22}, {wch: 22}, {wch: 22}]; XLSX.utils.book_append_sheet(wb, ws, "Orario"); XLSX.writeFile(wb, `${filename}.xlsx`); }
         function clearDB() { if(confirm("⚠ ATTENZIONE! Cancellerai tutti i dati del database, sei sicuro?")) { localStorage.removeItem('school_db_v28'); db = JSON.parse(JSON.stringify(defaultDB)); currentTeacherId = null; updateUI(); document.getElementById('assignment-workspace').style.display='none'; document.getElementById('composer-grid-container').innerHTML=''; } }
 
         updateUI();
+        if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
     </script>
 </body>
 </html>

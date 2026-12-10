@@ -3,10 +3,8 @@
 Un'applicazione web *stand-alone* (funziona interamente nel browser senza bisogno di server o database esterni) progettata per gestire in modo avanzato l'orario scolastico, le cattedre, le compresenze e le supplenze di un intero Istituto Comprensivo (Infanzia, Primaria e Secondaria).
 
 ## 🚀 Come iniziare
-L'applicazione non richiede installazione. 
-1. Scarica il file `app-orario.html`.
-2. Fai doppio clic sul file per aprirlo nel tuo browser preferito (Chrome, Edge, Safari, Firefox).
-3. I dati inseriti vengono **salvati in automatico** all'interno della memoria del browser (*localStorage*).
+Apri la pagina dal sito (cartella `orario-scuola`). Funziona anche senza connessione dopo la prima apertura e si può **installare** come app: in Chrome/Edge icona "Installa" nella barra degli indirizzi; su iPad/iPhone Safari → Condividi → *Aggiungi alla schermata Home*.
+I dati inseriti vengono **salvati in automatico** nella memoria del browser (*localStorage*) del dispositivo che usi.
 
 > ⚠️ **IMPORTANTE:** Poiché i dati risiedono nel browser, ricordati di utilizzare spesso la funzione **"Esporta Backup (.json)"** (nella scheda "Dati & Excel") per creare copie di sicurezza sul tuo PC!
 
@@ -62,7 +60,20 @@ Strumenti essenziali per la sicurezza e l'esportazione dei dati.
 
 ---
 
+## 🆕 Novità (dicembre 2026)
+* **Accavallamenti reali:** il controllo confronta gli orari veri, quindi blocca anche un docente in Primaria 8:00–9:00 e in Secondaria 8:00–8:55.
+* **Supplenti più affidabili:** non vengono proposti i docenti già impegnati in un'altra supplenza, quelli soli nella loro classe o quelli assenti lo stesso giorno. Chi è in **compresenza** in un'altra classe compare nel gruppo giallo. Se nella classe c'è già un compresente, l'app lo segnala.
+* **Spostamenti e scambi (scheda 4):** se per un'ora non c'è nessuno libero, o si vuole evitare un'ora in più, il pulsante **🔄 Spostamenti** propone di riorganizzare l'orario del giorno:
+  * *anticipare o posticipare* l'ora di un collega della stessa classe (se in quell'altra ora c'è un compresente non serve nessuno, altrimenti entra un supplente);
+  * *a catena*: un docente della classe lascia un'altra classe dove insegna da solo, e lì entra un collega libero.
+  Ogni proposta mostra quante ore in più costa. Il pulsante **🧩 Copri tutto in automatico** sceglie per ogni ora scoperta la soluzione più conveniente (supplente diretto o spostamento), mostra il piano e lo applica solo dopo la tua conferma. Gli spostamenti valgono solo per quella data; con "Annulla spostamento" si annullano tutte le ore collegate.
+* **Supplenze distribuite:** accanto a ogni nome c'è quante supplenze ha già fatto nel mese, e i nomi sono ordinati da chi ne ha fatte meno.
+* **Excel per settimana:** gli export mostrano solo le supplenze della settimana scelta (oppure nessuna, togliendo la spunta).
+* **Elenchi modificabili:** si possono eliminare materie e classi (scheda 1) e modificare o eliminare i docenti (scheda 2).
+* **Monte ore:** la scheda 2 mostra le ore in orario rispetto al monte ore, e la composizione avvisa se lo si supera.
+* **Riepilogo supplenze** con colonna per la firma.
+
 ## 💡 Tips & Tricks
-* **Ordini di Scuola Sincronizzati:** Se un docente insegna sia alla Primaria che alla Secondaria, ti basta assegnargli classi di entrambi i livelli nella Tab 2. L'app controllerà automaticamente le concomitanze impedendo accavallamenti tra i due plessi!
+* **Ordini di Scuola Sincronizzati:** Se un docente insegna sia alla Primaria che alla Secondaria, ti basta assegnargli classi di entrambi i livelli nella Tab 2. L'app confronta gli orari reali e impedisce accavallamenti tra i due plessi, anche con fasce di durata diversa.
 * **Stampa Riepilogo Supplenze:** Nella Tab 4 (Assenze) c'è un comodo tasto per stampare o salvare in PDF un foglio giornaliero firmabile con l'elenco esatto delle supplenze del giorno (ora, classe, assente e sostituto).
 * **Nomi automatici:** Quando esporti un PDF o un Excel, l'app assegna automaticamente un nome file intelligente (es. `Orario_Classe_1A_Sec.pdf` o `Supplenze_2026-05-11`).
