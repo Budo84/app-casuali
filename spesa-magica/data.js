@@ -55,4 +55,18 @@ const EMOJI = {
   'quadern': '📒', 'matit': '✏️', 'penn': '🖊️', 'pennarell': '🖍️', 'colla': '🧴', 'gomma': '🧽'
 };
 
-const CHEERS = ['Bravo!', 'Super!', 'Evviva!', 'Grande!', 'Fantastico!', 'Perfetto!', 'Wow!', 'Che campione!'];
+
+// Reparti del supermercato, nell'ordine in cui compaiono nella lista.
+// Ogni prodotto va nel reparto della sua immagine.
+const REPARTI = [
+  { name: 'Frutta e verdura', icon: '🍎', color: '#40A86B', emoji: '🍎🍌🍊🍐🍇🍓🍋🍉🍈🍑🥝🍍🍒🫐🥥🥭🌰🥕🍅🥔🥒🥦🥬🧅🧄🫑🌶️🌽🍆🍄🥑🎃🌿🫛' },
+  { name: 'Pane e forno', icon: '🍞', color: '#F4A261', emoji: '🍞🥖🥐🍕🥨🍘🫓🥪' },
+  { name: 'Pasta e dispensa', icon: '🍝', color: '#B5838D', emoji: '🍝🥟🍚🥣🌾🥫🫘🫒🧂🍯🫙☕🍵🍲🥜' },
+  { name: 'Carne e pesce', icon: '🍗', color: '#E76F51', emoji: '🍗🥩🌭🍔🧆🐟🍤🦪🦑🐙🥓🍖' },
+  { name: 'Frigo', icon: '🥛', color: '#4EA8DE', emoji: '🥛🧀🧈🥚' },
+  { name: 'Dolci e snack', icon: '🍪', color: '#B76EF0', emoji: '🍪🍫🍬🍦🍧🍩🧁🍿🎂🍭🍟🍮🥧🍰🥞🧇' },
+  { name: 'Bevande', icon: '🧃', color: '#2BB3D6', emoji: '💧🧃🥤🧋🍷🍺🍾🧊' },
+  { name: 'Casa e igiene', icon: '🧼', color: '#7FA046', emoji: '🧻🤧🧼🧴🪥🧽🫧🍽️🛍️🗑️👶💡🔋🩹🔥🕯️💐🪴🎁🎈' },
+  { name: 'Animali', icon: '🐾', color: '#E9A400', emoji: '🐶🐱🐠' },
+  { name: 'Altro', icon: '🛒', color: '#7D8597', emoji: '🛒📒✏️🖊️🖍️' }
+];

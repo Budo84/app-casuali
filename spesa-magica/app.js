@@ -46,39 +46,6 @@ function parse(text) {
     });
 }
 
-/* ---------- suoni ---------- */
-let AC;
-function tone(f, t0, dur, type = 'sine', vol = 0.2, f2) {
-  try {
-    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
-    if (AC.state === 'suspended') AC.resume();
-    const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + t0;
-    o.type = type; o.frequency.setValueAtTime(f, t);
-    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + dur + 0.05);
-  } catch (e) {}
-}
-const pop = () => { tone(420, 0, .15, 'sine', .3, 900); tone(1320, .09, .12, 'triangle', .12); };
-const unpop = () => tone(700, 0, .2, 'sine', .2, 300);
-const fanfare = () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .12, .25, 'triangle', .22)); [523, 659, 784, 1047].forEach(f => tone(f, .55, .9, 'sine', .1)); };
-
-/* ---------- voce ---------- */
-function say(text) {
-  if (!('speechSynthesis' in window)) return;
-  try {
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'it-IT';
-    const v = speechSynthesis.getVoices().find(v => /^it/i.test(v.lang));
-    if (v) u.voice = v;
-    u.rate = 0.95; u.pitch = 1.1;
-    speechSynthesis.speak(u);
-  } catch (e) {}
-}
-
 /* ---------- coriandoli ---------- */
 const cv = $('#confetti'), cx = cv.getContext('2d');
 const COLORS = ['#FF6B6B', '#FFD93D', '#6BCB77', '#4D96FF', '#C77DFF', '#FF9F1C'];
@@ -118,6 +85,98 @@ function renderPreview() {
   p.innerHTML = items.map(i => `<span>${i.emoji}</span>`).join('');
 }
 
+function repartoOf(emoji) {
+  return REPARTI.find(r => r.emoji.includes(emoji)) || REPARTI[REPARTI.length - 1];
+}
+function cardHtml(it, i) {
+  const r = repartoOf(it.emoji);
+  return `<div class="card${it.done ? ' done' : ''}" role="button" tabindex="0" data-i="${i}" style="--c:${r.color}">
+    ${it.qty > 1 ? `<span class="badge">${it.qty}</span>` : ''}
+    <span class="emo">${it.emoji}</span>
+    <span class="nm">${esc(it.name)}</span>
+    <span class="stamp">✅</span>
+    ${it.price != null
+      ? `<button class="price" data-price="${i}">${fmt(it.price * it.qty)}</button>`
+      : it.done ? `<button class="price empty" data-price="${i}">€ ?</button>` : ''}
+  </div>`;
+}
+
+/* ---------- prezzi ---------- */
+const fmt = n => n.toLocaleString('it-IT', { style: 'currency', currency: 'EUR' });
+const toNum = s => { const n = parseFloat(String(s).replace(/\s|€/g, '').replace(',', '.')); return isNaN(n) || n < 0 ? null : Math.round(n * 100) / 100; };
+let sheetFor = null, pendingWin = false, showTot = false;
+
+function openPrice(i) {
+  const it = S.items[i]; if (!it) return;
+  sheetFor = i;
+  const el = document.createElement('div');
+  el.className = 'sheet-bg'; el.id = 'sheet';
+  el.innerHTML = `<div class="sheet">
+    <div class="s-emo">${it.emoji}</div>
+    <h3>${it.qty > 1 ? 'Quanto costa 1?' : 'Quanto costa?'}</h3>
+    <p class="s-name">${esc(it.name)}${it.qty > 1 ? ` · ne prendi ${it.qty}` : ''}</p>
+    <label class="s-input"><input id="priceIn" inputmode="decimal" autocomplete="off" placeholder="0,00"
+      value="${it.price != null ? String(it.price.toFixed(2)).replace('.', ',') : ''}"><span>€</span></label>
+    <p class="s-calc" id="calc"></p>
+    <div class="row">
+      <button class="btn light" id="skipPrice">Dopo</button>
+      <button class="go" id="savePrice">Fatto</button>
+    </div>
+  </div>`;
+  document.body.appendChild(el);
+  updateCalc();
+  const inp = $('#priceIn'); inp.focus(); inp.select();
+}
+function updateCalc() {
+  const c = $('#calc'); if (!c || sheetFor == null) return;
+  const it = S.items[sheetFor], v = toNum($('#priceIn').value);
+  c.textContent = it.qty > 1 && v != null ? `${it.qty} × ${fmt(v)} = ${fmt(v * it.qty)}` : '';
+}
+function closePrice(saveIt) {
+  if (saveIt && sheetFor != null) {
+    const v = $('#priceIn').value.trim();
+    S.items[sheetFor].price = v === '' ? null : toNum(v);
+    save();
+  }
+  const s = $('#sheet'); if (s) s.remove();
+  sheetFor = null;
+  const m = $('#cards'); if (m) m.innerHTML = cardsHtml();
+  renderTotal();
+  if (pendingWin) { pendingWin = false; setTimeout(win, 300); }
+}
+function total() {
+  const priced = S.items.filter(i => i.price != null);
+  return { sum: priced.reduce((s, i) => s + i.price * i.qty, 0), count: priced.length };
+}
+function renderTotal() {
+  const b = $('#totbar'); if (!b) return;
+  const { sum, count } = total();
+  document.body.classList.toggle('has-tot', count > 0);
+  if (!count) { b.hidden = true; return; }
+  b.hidden = false;
+  const missing = S.items.filter(i => i.done && i.price == null).length;
+  b.innerHTML = showTot
+    ? `<span>🧮 Totale</span><b>${fmt(sum)}</b>${missing ? `<small>${missing} senza prezzo</small>` : ''}`
+    : `<span>🧮 Hai fatto il conto?</span><b class="reveal">Scopri il totale</b>`;
+}
+function cardsHtml() {
+  const all = S.items.map((it, i) => [it, i]);
+  let html = '';
+  // da prendere, raggruppate per reparto
+  for (const r of REPARTI) {
+    const group = all.filter(([it]) => !it.done && repartoOf(it.emoji) === r);
+    if (!group.length) continue;
+    html += `<section><h2 class="rep" style="--c:${r.color}">${r.icon} ${r.name}</h2>
+      <div class="cards">${group.map(([it, i]) => cardHtml(it, i)).join('')}</div></section>`;
+  }
+  // già nel carrello, in fondo
+  const done = all.filter(([it]) => it.done);
+  if (done.length) {
+    html += `<section class="taken"><h2 class="rep" style="--c:#2DC653">✅ Nel carrello</h2>
+      <div class="cards">${done.map(([it, i]) => cardHtml(it, i)).join('')}</div></section>`;
+  }
+  return html;
+}
 function listView() {
   return `<div class="page">
     <header class="top">
@@ -125,16 +184,15 @@ function listView() {
       <div class="track"><div class="fill" id="fill"></div><span class="flag">🏁</span><span class="cart" id="cart">🛒</span></div>
       <div class="count" id="count"></div>
     </header>
-    <main class="cards">${S.items.map((it, i) => `
-      <div class="card${it.done ? ' done' : ''}" role="button" tabindex="0" data-i="${i}">
-        ${it.qty > 1 ? `<span class="badge">${it.qty}</span>` : ''}
-        <button class="say" data-say="${i}" aria-label="Ascolta">🔊</button>
-        <span class="emo">${it.emoji}</span>
-        <span class="nm">${esc(it.name.toLocaleUpperCase('it-IT'))}</span>
-        <span class="stamp">✅</span>
-      </div>`).join('')}
-    </main>
+    <main id="cards">${cardsHtml()}</main>
+    <button class="totbar" id="totbar" hidden></button>
   </div>`;
+}
+// dopo una spunta, aspetta un attimo e poi sposta le carte al loro posto
+let moveT;
+function scheduleMove() {
+  clearTimeout(moveT);
+  moveT = setTimeout(() => { const m = $('#cards'); if (m) m.innerHTML = cardsHtml(); }, 900);
 }
 function progress() {
   const tot = S.items.length, done = S.items.filter(i => i.done).length, pct = tot ? done / tot : 0;
@@ -144,7 +202,8 @@ function progress() {
 }
 function render() {
   app.innerHTML = view === 'edit' ? editView() : listView();
-  if (view === 'list') progress(); else renderPreview();
+  if (view === 'list') { progress(); renderTotal(); }
+  else { renderPreview(); document.body.classList.remove('has-tot'); }
   scrollTo(0, 0);
 }
 
@@ -153,26 +212,29 @@ function toggle(i, el) {
   it.done = !it.done;
   el.classList.toggle('done', it.done);
   if (it.done) {
-    pop();
     try { navigator.vibrate && navigator.vibrate(30); } catch (e) {}
     const r = el.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2);
-    const left = S.items.filter(x => !x.done).length;
-    if (left === 1) say('Ne manca solo uno!');
-    else if (left > 1) say(CHEERS[Math.random() * CHEERS.length | 0]);
-  } else unpop();
-  save(); progress();
-  if (S.items.every(x => x.done) && !S.won) { S.won = true; save(); setTimeout(win, 600); }
+  }
+  save(); progress(); scheduleMove();
+  const askPrice = it.done && it.price == null;
+  if (askPrice) openPrice(i);
+  if (S.items.every(x => x.done) && !S.won) {
+    S.won = true; save();
+    if (askPrice) pendingWin = true; else setTimeout(win, 600);
+  }
   if (!it.done) { S.won = false; save(); }
 }
 
 function win() {
-  fanfare(); rain(); say('Evviva! Hai finito la spesa!');
+  rain();
+  const { sum, count } = total();
   const ov = document.createElement('div');
   ov.className = 'overlay'; ov.id = 'ov';
   ov.innerHTML = `<div class="win">
     <div class="trophy">🏆</div>
     <h2>BRAVISSIMO!</h2>
     <p>HAI FINITO LA SPESA!</p>
+    ${count ? `<div class="spent">Hai speso<b>${fmt(sum)}</b><small>Ora controlla lo scontrino 🧾</small></div>` : ''}
     <button class="go" id="closeOv">👍 Chiudi</button>
     <button class="link" id="newList">Nuova spesa</button>
   </div>`;
@@ -180,17 +242,27 @@ function win() {
 }
 
 /* ---------- eventi ---------- */
-document.addEventListener('input', e => { if (e.target.id === 'txt') renderPreview(); });
+document.addEventListener('input', e => {
+  if (e.target.id === 'txt') renderPreview();
+  if (e.target.id === 'priceIn') updateCalc();
+});
+document.addEventListener('keydown', e => { if (e.target.id === 'priceIn' && e.key === 'Enter') closePrice(true); });
 
 document.addEventListener('click', e => {
   const t = e.target;
+  if (t.closest('#savePrice')) { closePrice(true); return; }
+  if (t.closest('#skipPrice')) { closePrice(false); return; }
+  if (t.id === 'sheet') { closePrice(false); return; }
+  const pb = t.closest('[data-price]');
+  if (pb) { openPrice(+pb.dataset.price); return; }
+  if (t.closest('#totbar')) { showTot = !showTot; renderTotal(); return; }
   if (t.closest('#create')) {
     const text = $('#txt').value;
     const items = parse(text);
     if (!items.length) { $('#txt').focus(); return; }
     // mantiene le spunte delle cose già presenti
-    const old = new Map(S.items.map(i => [norm(i.name), i.done]));
-    items.forEach(i => { i.done = old.get(norm(i.name)) || false; });
+    const old = new Map(S.items.map(i => [norm(i.name), i]));
+    items.forEach(i => { const o = old.get(norm(i.name)); i.done = o ? o.done : false; i.price = o && o.price != null ? o.price : null; });
     S = { text, items, won: items.every(i => i.done) };
     save(); view = 'list'; render();
     return;
@@ -200,13 +272,7 @@ document.addEventListener('click', e => {
   if (t.closest('#closeOv')) { $('#ov').remove(); return; }
   if (t.closest('#newList')) {
     $('#ov').remove();
-    S.items.forEach(i => i.done = false); S.won = false; save(); view = 'edit'; render();
-    return;
-  }
-  const sayBtn = t.closest('[data-say]');
-  if (sayBtn) {
-    const it = S.items[+sayBtn.dataset.say];
-    say(it.qty > 1 ? `${it.qty} ${it.name}` : it.name);
+    S.items.forEach(i => { i.done = false; i.price = null; }); S.won = false; showTot = false; save(); view = 'edit'; render();
     return;
   }
   const card = t.closest('.card');
@@ -217,7 +283,6 @@ document.addEventListener('keydown', e => {
 });
 
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
-if ('speechSynthesis' in window) speechSynthesis.getVoices();
 
 render();
 })();
