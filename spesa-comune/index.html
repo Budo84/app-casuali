@@ -1,341 +1,357 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gestione Spesa Condivisa</title>
-    <style>
-        :root {
-            --primary: #4CAF50;
-            --bg: #f9f9f9;
-            --text: #333;
-        }
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            color: var(--text);
-            background: #e9ecef;
-            padding: 20px;
-            margin: 0;
-        }
-        .container {
-            max-width: 600px;
-            background: white;
-            margin: 0 auto;
-            padding: 20px;
-            border-radius: 12px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-        }
-        h1 {
-            text-align: center;
-            color: var(--primary);
-        }
-        .section {
-            margin-bottom: 25px;
-            padding: 15px;
-            background: var(--bg);
-            border-radius: 8px;
-            border: 1px solid #ddd;
-        }
-        h2 {
-            font-size: 1.2em;
-            border-bottom: 2px solid var(--primary);
-            padding-bottom: 5px;
-            margin-top: 0;
-        }
-        .row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 10px;
-            padding: 5px 0;
-            border-bottom: 1px solid #eee;
-        }
-        .row:last-child { border-bottom: none; }
-        .crossed {
-            text-decoration: line-through;
-            color: #888;
-        }
-        input[type="text"], input[type="number"], textarea {
-            padding: 8px;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            flex: 1;
-            margin-right: 10px;
-            font-family: inherit;
-        }
-        textarea {
-            resize: vertical;
-            min-height: 40px;
-        }
-        input[type="number"] { max-width: 100px; }
-        button {
-            padding: 8px 12px;
-            background: var(--primary);
-            color: white;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            font-weight: bold;
-            height: 100%;
-        }
-        button:hover { background: #45a049; }
-        .btn-danger {
-            background: #f44336;
-            padding: 5px 10px;
-        }
-        .btn-danger:hover { background: #e53935; }
-        .input-group { display: flex; align-items: flex-start; margin-top: 15px; }
-        .credit { color: #2e7d32; }
-        .debt { color: #d32f2f; }
-        .transfer-box {
-            background: #fff3e0;
-            padding: 15px;
-            border-radius: 8px;
-            margin-top: 15px;
-            border-left: 4px solid #ff9800;
-        }
-        .summary-box {
-            background: #e8f5e9;
-            padding: 15px;
-            border-radius: 8px;
-            margin-top: 15px;
-        }
-        .btn-whatsapp {
-            background: #25D366;
-            width: 100%;
-            font-size: 1.1em;
-            padding: 12px;
-            margin-top: 15px;
-        }
-        .btn-whatsapp:hover {
-            background: #128C7E;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Spesa Condivisa</title>
+<meta name="theme-color" content="#2E9E5B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Spesa Condivisa">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛒</text></svg>">
+<style>
+  :root {
+    --green: #2E9E5B; --green-d: #227A45; --green-l: #E7F6EC;
+    --red: #D64545; --red-l: #FDECEC; --orange: #E8890C; --orange-l: #FFF4E2;
+    --ink: #1F2933; --muted: #6B7785; --line: #E4E7EB; --bg: #F2F4F6; --card: #fff;
+    --r: 16px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--ink); font-size: 16px; line-height: 1.4;
+    padding: env(safe-area-inset-top) 0 calc(24px + env(safe-area-inset-bottom));
+  }
+  button, input, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 0; background: none; padding: 0; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 14px; }
+
+  header.app { display: flex; align-items: center; gap: 10px; padding: 6px 4px 14px; }
+  header.app h1 { flex: 1; margin: 0; font-size: 24px; }
+  .ghost { padding: 9px 12px; border-radius: 12px; background: var(--card); font-weight: 700; font-size: 14px; color: var(--muted); box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+
+  .card { background: var(--card); border-radius: var(--r); padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+  .card-head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .card-head h2 { flex: 1; margin: 0; font-size: 18px; }
+  .num { width: 28px; height: 28px; border-radius: 50%; background: var(--green); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 14px; flex: none; }
+  .pill { font-size: 13px; font-weight: 700; color: var(--muted); background: var(--bg); padding: 4px 10px; border-radius: 999px; }
+
+  /* lista */
+  .item { display: flex; align-items: center; gap: 12px; padding: 10px 2px; border-bottom: 1px solid var(--line); }
+  .item:last-child { border-bottom: 0; }
+  .check {
+    flex: none; width: 30px; height: 30px; border-radius: 9px; border: 2px solid #C5CCD3;
+    display: grid; place-items: center; color: #fff; font-weight: 900; transition: .15s;
+  }
+  .item.done .check { background: var(--green); border-color: var(--green); }
+  .item .name { flex: 1; font-size: 17px; word-break: break-word; cursor: pointer; }
+  .item.done .name { text-decoration: line-through; color: var(--muted); }
+  .del { flex: none; width: 34px; height: 34px; border-radius: 10px; color: #A0A9B3; font-size: 18px; }
+  .del:active { background: var(--red-l); color: var(--red); }
+  .empty { color: var(--muted); text-align: center; padding: 8px 0 4px; margin: 0; }
+
+  .add { display: flex; gap: 8px; margin-top: 12px; align-items: flex-end; }
+  .add textarea, .add input, .field {
+    flex: 1; min-width: 0; padding: 12px; border-radius: 12px; border: 1.5px solid var(--line); background: #FAFBFC; font-size: 16px; outline: none;
+  }
+  .add textarea { resize: vertical; min-height: 48px; }
+  .add textarea:focus, .add input:focus, .field:focus { border-color: var(--green); background: #fff; }
+  .btn { flex: none; padding: 12px 16px; border-radius: 12px; background: var(--green); color: #fff; font-weight: 800; }
+  .btn:active { background: var(--green-d); }
+  .hint { margin: 6px 2px 0; font-size: 13px; color: var(--muted); }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .small { padding: 9px 12px; border-radius: 10px; background: var(--bg); font-weight: 700; font-size: 14px; }
+  .small.wa { background: #E3F8EA; color: #128C4A; }
+
+  /* famiglie */
+  .fam { padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .fam:last-child { border-bottom: 0; }
+  .fam-top { display: flex; align-items: center; gap: 8px; }
+  .fam-name { flex: 1; font-weight: 800; font-size: 17px; word-break: break-word; }
+  .money { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+  .money .euro { font-weight: 800; color: var(--muted); }
+  .money .field { max-width: 150px; text-align: right; font-weight: 700; }
+  .money .sum { font-size: 13px; color: var(--muted); }
+  .stepper { display: flex; align-items: center; gap: 4px; margin-left: auto; font-size: 13px; color: var(--muted); font-weight: 700; }
+  .stepper button { width: 32px; height: 32px; border-radius: 9px; background: var(--bg); font-weight: 900; font-size: 18px; color: var(--ink); }
+  .stepper b { min-width: 18px; text-align: center; color: var(--ink); font-size: 16px; }
+
+  /* conti */
+  .totals { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .tot { background: var(--green-l); border-radius: 12px; padding: 12px; }
+  .tot small { display: block; color: var(--green-d); font-weight: 700; font-size: 13px; }
+  .tot b { font-size: 22px; }
+  .bal { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .bal:last-child { border-bottom: 0; }
+  .bal .who { flex: 1; }
+  .bal .who small { display: block; color: var(--muted); font-size: 13px; }
+  .tag { font-weight: 800; font-size: 14px; padding: 6px 10px; border-radius: 10px; white-space: nowrap; }
+  .tag.plus { background: var(--green-l); color: var(--green-d); }
+  .tag.minus { background: var(--red-l); color: var(--red); }
+  .tag.zero { background: var(--bg); color: var(--muted); }
+  .transfers { background: var(--orange-l); border-radius: 12px; padding: 12px 14px; margin-top: 12px; }
+  .transfers h3 { margin: 0 0 8px; font-size: 16px; color: #A85F00; }
+  .tr { display: flex; align-items: center; gap: 8px; padding: 6px 0; font-size: 16px; flex-wrap: wrap; }
+  .tr .amt { margin-left: auto; font-weight: 900; }
+  .share { width: 100%; margin-top: 14px; padding: 14px; border-radius: 14px; background: #25D366; color: #fff; font-weight: 800; font-size: 17px; }
+  .share:active { background: #128C7E; }
+  .ok { text-align: center; color: var(--green-d); font-weight: 700; margin: 12px 0 0; }
+
+  #toast {
+    position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px);
+    background: var(--ink); color: #fff; padding: 11px 16px; border-radius: 12px; font-weight: 600; font-size: 15px;
+    opacity: 0; pointer-events: none; transition: .25s; max-width: 90vw; text-align: center; z-index: 10;
+  }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+</style>
 </head>
 <body>
+<div class="wrap">
+  <header class="app">
+    <h1>🛒 Spesa Condivisa</h1>
+    <button class="ghost" id="newTrip">↺ Nuova spesa</button>
+  </header>
 
-<div class="container">
-    <h1>Spesa Condivisa 🛒</h1>
-
-    <div class="section">
-        <h2>1. Lista della Spesa</h2>
-        <div id="shopping-list"></div>
-        <div class="input-group">
-            <textarea id="new-item" rows="2" placeholder="Scrivi o incolla qui la tua lista..."></textarea>
-            <button onclick="addItem()" style="padding: 12px;">Aggiungi</button>
-        </div>
-        <small style="color: #666; margin-top: 5px; display: block;">Puoi separare i prodotti con una virgola oppure <strong>incollare una lista con gli elementi uno sotto l'altro</strong>.</small>
+  <section class="card">
+    <div class="card-head"><span class="num">1</span><h2>Lista della spesa</h2><span class="pill" id="listCount"></span></div>
+    <div id="list"></div>
+    <div class="add">
+      <textarea id="newItem" rows="2" placeholder="Scrivi o incolla la lista: un prodotto per riga, o separati da virgola"></textarea>
+      <button class="btn" id="addItem">Aggiungi</button>
     </div>
+    <div class="actions" id="listActions"></div>
+  </section>
 
-    <div class="section">
-        <h2>2. Chi ha speso e quanto?</h2>
-        <div id="families-list"></div>
-        <div class="input-group">
-            <input type="text" id="new-family" placeholder="Nome della famiglia/persona">
-            <button onclick="addFamily()">Aggiungi</button>
-        </div>
+  <section class="card">
+    <div class="card-head"><span class="num">2</span><h2>Chi ha pagato e quanto</h2></div>
+    <div id="fams"></div>
+    <div class="add">
+      <input id="newFam" type="text" placeholder="Nome famiglia o persona" autocomplete="off" enterkeyhint="done">
+      <button class="btn" id="addFam">Aggiungi</button>
     </div>
+    <p class="hint">Più scontrini? Scrivi ad esempio <b>32,50+12</b>. Con "quote" dividi in base alle persone: una famiglia di 4 conta 4 quote.</p>
+  </section>
 
-    <div class="section">
-        <h2>3. Divisione Spese</h2>
-        <button style="width: 100%; font-size: 1.1em; padding: 12px;" onclick="calculateTotals()">Calcola i Conti 🧮</button>
-        <div id="summary-results"></div>
-    </div>
+  <section class="card">
+    <div class="card-head"><span class="num">3</span><h2>Divisione spese</h2></div>
+    <div id="result"></div>
+  </section>
 </div>
+<div id="toast"></div>
 
 <script>
-    let items = [];
-    let families = [];
-    let whatsappText = ""; // Salveremo qui il testo per WhatsApp
+(() => {
+  'use strict';
+  const KEY = 'spesaComune.v1';
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const eur = n => n.toLocaleString('it-IT', { style: 'currency', currency: 'EUR' });
+  const eurTxt = n => '€' + n.toFixed(2).replace('.', ',');
 
-    // --- LOGICA LISTA DELLA SPESA ---
-    function renderList() {
-        const list = document.getElementById('shopping-list');
-        list.innerHTML = '';
-        items.forEach((item, index) => {
-            list.innerHTML += `
-                <div class="row">
-                    <label style="cursor: pointer; display: flex; align-items: center; width: 100%; word-break: break-word;">
-                        <input type="checkbox" ${item.checked ? 'checked' : ''} onchange="toggleItem(${index})" style="margin-right: 10px; transform: scale(1.2); flex-shrink: 0;">
-                        <span class="${item.checked ? 'crossed' : ''}">${item.name}</span>
-                    </label>
-                    <button class="btn-danger" style="margin-left: 10px;" onclick="removeItem(${index})">X</button>
-                </div>
-            `;
-        });
+  // ---- dati, salvati sul telefono ----
+  let S = load();
+  function load() {
+    try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.items && d.fams) return d; } catch (e) {}
+    return { items: [], fams: [] };
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+  // "32,50 + 12" → 44.5
+  function parseAmount(s) {
+    const parts = String(s || '').replace(/€|\s/g, '').split('+').filter(Boolean);
+    let sum = 0;
+    for (const p of parts) {
+      const n = parseFloat(p.replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.'));
+      if (isNaN(n) || n < 0) return null;
+      sum += n;
     }
+    return Math.round(sum * 100) / 100;
+  }
+  const spentOf = f => parseAmount(f.spent) || 0;
 
-    function addItem() {
-        const input = document.getElementById('new-item');
-        const value = input.value;
-        
-        if (value.trim() !== '') {
-            const newItemsArray = value.split(/[,\n]+/);
-            newItemsArray.forEach(itemName => {
-                const cleanName = itemName.trim();
-                if (cleanName !== '') {
-                    items.push({ name: cleanName, checked: false });
-                }
-            });
-            input.value = '';
-            renderList();
-        }
+  function toast(m) {
+    const t = $('toast'); t.textContent = m; t.classList.add('show');
+    clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+  async function share(text) {
+    if (navigator.share) {
+      try { await navigator.share({ text }); return; } catch (e) { if (e.name === 'AbortError') return; }
     }
+    window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(text), '_blank');
+  }
 
-    function toggleItem(index) {
-        items[index].checked = !items[index].checked;
-        renderList();
+  // ---- 1. lista ----
+  function renderList() {
+    const done = S.items.filter(i => i.checked).length;
+    $('listCount').textContent = S.items.length ? `${done}/${S.items.length} presi` : '';
+    $('list').innerHTML = S.items.length
+      ? S.items.map((it, i) => `
+        <div class="item${it.checked ? ' done' : ''}">
+          <button class="check" data-toggle="${i}" aria-label="Spunta">${it.checked ? '✓' : ''}</button>
+          <span class="name" data-toggle="${i}">${esc(it.name)}</span>
+          <button class="del" data-delitem="${i}" aria-label="Elimina">✕</button>
+        </div>`).join('')
+      : '<p class="empty">La lista è vuota.</p>';
+    $('listActions').innerHTML = S.items.length ? `
+      <button class="small wa" id="shareList">💬 Invia la lista</button>
+      ${done ? '<button class="small" id="clearDone">Togli i presi</button>' : ''}
+      <button class="small" id="clearList">Svuota</button>` : '';
+  }
+  function addItems() {
+    const el = $('newItem');
+    const names = el.value.split(/[,\n;]+/).map(s => s.replace(/^\s*[-*•]\s*/, '').trim()).filter(Boolean);
+    if (!names.length) return;
+    names.forEach(name => S.items.push({ name, checked: false }));
+    el.value = ''; save(); renderList();
+  }
+
+  // ---- 2. famiglie ----
+  function renderFams() {
+    $('fams').innerHTML = S.fams.length
+      ? S.fams.map((f, i) => {
+          const val = parseAmount(f.spent);
+          const showSum = String(f.spent || '').includes('+') && val != null;
+          return `<div class="fam">
+            <div class="fam-top">
+              <span class="fam-name">${esc(f.name)}</span>
+              <button class="del" data-delfam="${i}" aria-label="Elimina">✕</button>
+            </div>
+            <div class="money">
+              <span class="euro">€</span>
+              <input class="field" data-spent="${i}" inputmode="decimal" placeholder="0,00" value="${esc(f.spent || '')}" autocomplete="off">
+              <span class="sum" id="sum${i}">${showSum ? '= ' + eur(val) : ''}</span>
+              <span class="stepper">quote
+                <button data-share="${i}" data-d="-1" aria-label="Meno">−</button><b>${f.shares || 1}</b><button data-share="${i}" data-d="1" aria-label="Più">+</button>
+              </span>
+            </div>
+          </div>`;
+        }).join('')
+      : '<p class="empty">Aggiungi le famiglie o le persone che dividono la spesa.</p>';
+  }
+  function addFam() {
+    const el = $('newFam'), name = el.value.trim();
+    if (!name) return;
+    S.fams.push({ name, spent: '', shares: 1 });
+    el.value = ''; save(); renderFams(); renderResult();
+  }
+
+  // ---- 3. conti (si aggiornano da soli) ----
+  function compute() {
+    // tutti i conti in centesimi, così le somme tornano sempre al centesimo
+    const spentC = S.fams.map(f => Math.round(spentOf(f) * 100));
+    const totalC = spentC.reduce((s, x) => s + x, 0);
+    const sh = S.fams.map(f => f.shares || 1);
+    const shares = sh.reduce((s, x) => s + x, 0);
+    const exact = sh.map(x => shares ? totalC * x / shares : 0);
+    const dueC = exact.map(Math.floor);
+    let left = totalC - dueC.reduce((s, x) => s + x, 0);
+    exact.map((x, k) => [x - Math.floor(x), k]).sort((a, b) => b[0] - a[0]).forEach(([, k]) => { if (left > 0) { dueC[k]++; left--; } });
+    const total = totalC / 100, perShare = shares ? total / shares : 0;
+    const rows = S.fams.map((f, k) => ({ name: f.name, spent: spentC[k] / 100, due: dueC[k] / 100, bal: (spentC[k] - dueC[k]) / 100, shares: sh[k] }));
+    // chi deve dare a chi, con meno passaggi possibili
+    const deb = rows.map((r, k) => ({ name: r.name, a: dueC[k] - spentC[k] })).filter(x => x.a > 0).sort((a, b) => b.a - a.a);
+    const cred = rows.map((r, k) => ({ name: r.name, a: spentC[k] - dueC[k] })).filter(x => x.a > 0).sort((a, b) => b.a - a.a);
+    const transfers = [];
+    let i = 0, j = 0;
+    while (i < deb.length && j < cred.length) {
+      const a = Math.min(deb[i].a, cred[j].a);
+      transfers.push({ from: deb[i].name, to: cred[j].name, a: a / 100 });
+      deb[i].a -= a; cred[j].a -= a;
+      if (!deb[i].a) i++;
+      if (!cred[j].a) j++;
     }
-
-    function removeItem(index) {
-        items.splice(index, 1);
-        renderList();
-    }
-
-    // --- LOGICA FAMIGLIE E SPESE ---
-    function renderFamilies() {
-        const list = document.getElementById('families-list');
-        list.innerHTML = '';
-        families.forEach((fam, index) => {
-            list.innerHTML += `
-                <div class="row">
-                    <strong>${fam.name}</strong>
-                    <div style="display: flex; align-items: center;">
-                        € <input type="number" step="0.01" min="0" value="${fam.spent}" onchange="updateSpent(${index}, this.value)" placeholder="0.00">
-                        <button class="btn-danger" onclick="removeFamily(${index})">X</button>
-                    </div>
-                </div>
-            `;
-        });
-    }
-
-    function addFamily() {
-        const input = document.getElementById('new-family');
-        if (input.value.trim() !== '') {
-            families.push({ name: input.value.trim(), spent: 0 });
-            input.value = '';
-            renderFamilies();
-        }
-    }
-
-    function updateSpent(index, amount) {
-        families[index].spent = parseFloat(amount) || 0;
-    }
-
-    function removeFamily(index) {
-        families.splice(index, 1);
-        renderFamilies();
-    }
-
-    // --- LOGICA CALCOLI ---
-    function calculateTotals() {
-        const resultsDiv = document.getElementById('summary-results');
-        
-        if (families.length === 0) {
-            resultsDiv.innerHTML = '<p class="debt">Aggiungi almeno una famiglia per fare i conti!</p>';
-            return;
-        }
-
-        let totalSpent = families.reduce((sum, fam) => sum + fam.spent, 0);
-        let quota = totalSpent / families.length;
-
-        // Inizio a preparare sia l'HTML (per lo schermo) sia il Testo (per WhatsApp)
-        whatsappText = "🛒 *RESOCONTO SPESA CONDIVISA* 🛒\n\n";
-        whatsappText += `💰 *Spesa Totale:* €${totalSpent.toFixed(2)}\n`;
-        whatsappText += `🎯 *Quota a famiglia:* €${quota.toFixed(2)}\n\n`;
-        whatsappText += `📊 *BILANCIO:*\n`;
-
-        let html = `
-            <div class="summary-box">
-                <p><strong>Spesa Totale:</strong> €${totalSpent.toFixed(2)}</p>
-                <p><strong>Quota divisa per famiglia:</strong> €${quota.toFixed(2)}</p>
-                <hr style="border: 0; border-top: 1px solid #ccc; margin: 15px 0;">
-                <h3>Bilancio di ognuno:</h3>
-        `;
-
-        let debtors = [];
-        let creditors = [];
-
-        families.forEach(fam => {
-            let balance = fam.spent - quota;
-            
-            html += `<p style="margin-bottom: 10px;"><strong>${fam.name}</strong> ha pagato €${fam.spent.toFixed(2)}.<br>`;
-            whatsappText += `- *${fam.name}* ha pagato €${fam.spent.toFixed(2)} `;
-            
-            if (balance > 0.01) {
-                html += `<span class="credit">→ Deve riprendere €${balance.toFixed(2)}</span></p>`;
-                whatsappText += `(Deve riprendere €${balance.toFixed(2)})\n`;
-                creditors.push({ name: fam.name, amount: balance });
-            } else if (balance < -0.01) {
-                html += `<span class="debt">→ Deve versare €${Math.abs(balance).toFixed(2)}</span></p>`;
-                whatsappText += `(Deve versare €${Math.abs(balance).toFixed(2)})\n`;
-                debtors.push({ name: fam.name, amount: Math.abs(balance) });
-            } else {
-                html += `<span style="color: #666;">→ È perfettamente in pari!</span></p>`;
-                whatsappText += `(È in pari!)\n`;
-            }
-        });
-
-        html += `</div>`;
-
-        // CALCOLO DI CHI DEVE PAGARE CHI
-        if (debtors.length > 0 && creditors.length > 0) {
-            html += `
-                <div class="transfer-box">
-                    <h3 style="margin-top: 0; color: #e65100;">💸 Come saldare i conti:</h3>
-                    <ul style="padding-left: 20px; margin-bottom: 0;">
-            `;
-            
-            whatsappText += `\n💸 *COME SALDARE I CONTI:*\n`;
-
-            let i = 0; 
-            let j = 0; 
-
-            while (i < debtors.length && j < creditors.length) {
-                let debtor = debtors[i];
-                let creditor = creditors[j];
-
-                let amount = Math.min(debtor.amount, creditor.amount);
-
-                if (amount > 0.01) {
-                    html += `<li><strong>${debtor.name}</strong> deve dare <strong>€${amount.toFixed(2)}</strong> a <strong>${creditor.name}</strong></li>`;
-                    whatsappText += `👉 *${debtor.name}* deve dare *€${amount.toFixed(2)}* a *${creditor.name}*\n`;
-                }
-
-                debtor.amount -= amount;
-                creditor.amount -= amount;
-
-                if (debtor.amount < 0.01) i++;
-                if (creditor.amount < 0.01) j++;
-            }
-
-            html += `</ul></div>`;
-        }
-
-        // Aggiungo il pulsante WhatsApp all'HTML
-        html += `<button class="btn-whatsapp" onclick="shareOnWhatsApp()">Invia su WhatsApp 💬</button>`;
-
-        resultsDiv.innerHTML = html;
-    }
-
-    // Funzione per inviare il messaggio
-    function shareOnWhatsApp() {
-        // encodeURIComponent trasforma gli spazi e i "a capo" in modo che WhatsApp li legga correttamente
-        const url = `https://api.whatsapp.com/send?text=${encodeURIComponent(whatsappText)}`;
-        window.open(url, '_blank');
-    }
-
-    document.getElementById("new-item").addEventListener("keypress", function(event) {
-        if (event.key === "Enter" && !event.shiftKey) {
-            event.preventDefault();
-            addItem();
-        }
+    const weighted = S.fams.some(f => (f.shares || 1) !== 1);
+    return { total, perShare, rows, transfers, weighted };
+  }
+  function renderResult() {
+    const el = $('result');
+    if (S.fams.length < 2) { el.innerHTML = '<p class="empty">Servono almeno due famiglie per dividere la spesa.</p>'; return; }
+    const c = compute();
+    if (c.total <= 0) { el.innerHTML = '<p class="empty">Scrivi quanto ha pagato ognuno: i conti si fanno da soli.</p>'; return; }
+    el.innerHTML = `
+      <div class="totals">
+        <div class="tot"><small>Spesa totale</small><b>${eur(c.total)}</b></div>
+        <div class="tot"><small>${c.weighted ? 'Per quota' : 'A testa'}</small><b>${eur(c.perShare)}</b></div>
+      </div>
+      <div style="margin-top:8px">${c.rows.map(r => `
+        <div class="bal">
+          <div class="who"><b>${esc(r.name)}</b><small>ha pagato ${eur(r.spent)}${c.weighted ? ` · deve ${eur(r.due)} (${r.shares} ${r.shares === 1 ? 'quota' : 'quote'})` : ''}</small></div>
+          ${r.bal > 0.004 ? `<span class="tag plus">riceve ${eur(r.bal)}</span>`
+            : r.bal < -0.004 ? `<span class="tag minus">dà ${eur(-r.bal)}</span>`
+            : '<span class="tag zero">in pari</span>'}
+        </div>`).join('')}
+      </div>
+      ${c.transfers.length ? `<div class="transfers"><h3>💸 Come saldare</h3>${c.transfers.map(t =>
+        `<div class="tr"><b>${esc(t.from)}</b> → <b>${esc(t.to)}</b><span class="amt">${eur(t.a)}</span></div>`).join('')}</div>`
+        : '<p class="ok">✅ Siete tutti in pari!</p>'}
+      <button class="share" id="shareResult">💬 Invia il resoconto</button>`;
+  }
+  function resultText() {
+    const c = compute();
+    let t = '🛒 *SPESA CONDIVISA*\n\n';
+    t += `💰 Totale: *${eurTxt(c.total)}*\n`;
+    t += `🎯 ${c.weighted ? 'Per quota' : 'A testa'}: *${eurTxt(c.perShare)}*\n\n`;
+    c.rows.forEach(r => {
+      t += `• ${r.name}: ha pagato ${eurTxt(r.spent)}${c.weighted ? ` (${r.shares} quote)` : ''}`;
+      t += r.bal > 0.004 ? ` → riceve ${eurTxt(r.bal)}\n` : r.bal < -0.004 ? ` → dà ${eurTxt(-r.bal)}\n` : ' → in pari\n';
     });
-    
-    document.getElementById("new-family").addEventListener("keypress", function(event) {
-        if (event.key === "Enter") addFamily();
-    });
+    if (c.transfers.length) {
+      t += '\n💸 *Come saldare:*\n';
+      c.transfers.forEach(x => { t += `👉 ${x.from} dà *${eurTxt(x.a)}* a ${x.to}\n`; });
+    }
+    return t;
+  }
+
+  // ---- eventi ----
+  document.addEventListener('click', e => {
+    const t = e.target.closest('button, [data-toggle]');
+    if (!t) return;
+    if (t.id === 'addItem') return addItems();
+    if (t.id === 'addFam') return addFam();
+    if (t.dataset.toggle != null) { const it = S.items[+t.dataset.toggle]; it.checked = !it.checked; save(); return renderList(); }
+    if (t.dataset.delitem != null) { S.items.splice(+t.dataset.delitem, 1); save(); return renderList(); }
+    if (t.dataset.delfam != null) {
+      const f = S.fams[+t.dataset.delfam];
+      if (confirm(`Togliere ${f.name}?`)) { S.fams.splice(+t.dataset.delfam, 1); save(); renderFams(); renderResult(); }
+      return;
+    }
+    if (t.dataset.share != null) {
+      const f = S.fams[+t.dataset.share];
+      f.shares = Math.max(1, Math.min(20, (f.shares || 1) + +t.dataset.d));
+      save(); renderFams(); return renderResult();
+    }
+    if (t.id === 'shareList') {
+      const todo = S.items.filter(i => !i.checked);
+      return share('🛒 *Lista della spesa*\n\n' + (todo.length ? todo : S.items).map(i => '▫️ ' + i.name).join('\n'));
+    }
+    if (t.id === 'clearDone') { S.items = S.items.filter(i => !i.checked); save(); return renderList(); }
+    if (t.id === 'clearList') { if (confirm('Svuotare tutta la lista?')) { S.items = []; save(); renderList(); } return; }
+    if (t.id === 'shareResult') return share(resultText());
+    if (t.id === 'newTrip') {
+      if (confirm('Nuova spesa: svuoto la lista e azzero gli importi. Le famiglie restano. Continuo?')) {
+        S.items = []; S.fams.forEach(f => f.spent = ''); save(); renderAll(); toast('Pronti per una nuova spesa');
+      }
+    }
+  });
+
+  document.addEventListener('input', e => {
+    const i = e.target.dataset.spent;
+    if (i == null) return;
+    S.fams[+i].spent = e.target.value;
+    save();
+    const v = parseAmount(e.target.value), sum = $('sum' + i);
+    if (sum) sum.textContent = e.target.value.includes('+') && v != null ? '= ' + eur(v) : '';
+    e.target.style.borderColor = v == null && e.target.value.trim() ? 'var(--red)' : '';
+    renderResult();
+  });
+
+  $('newItem').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); addItems(); } });
+  $('newFam').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addFam(); } });
+
+  function renderAll() { renderList(); renderFams(); renderResult(); }
+  renderAll();
+})();
 </script>
-
 </body>
 </html>
