@@ -1,15 +1,17 @@
-name: Aggiorna Menu Spesa
+name: Aggiorna Spesa Smart
 
 on:
   schedule:
-    - cron: '0 6 * * 1'
+    - cron: '23 */3 * * *'   # ogni 3 ore: guarda se su Drive ci sono volantini nuovi
+    - cron: '7 5 * * 1'      # ogni lunedì mattina: nuove ricette per il menu
   workflow_dispatch:
+    inputs:
+      ricette:
+        description: 'Genera anche nuove ricette'
+        type: boolean
+        default: false
   repository_dispatch:
     types: [start_analysis, webhook]
-  push:
-    paths:
-      - 'spesa/ricette_utenti/**'
-      - 'spesa/allergeni.json'
 
 concurrency:
   group: menu_update
@@ -18,63 +20,58 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     permissions:
       contents: write
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
       - name: Setup Python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v5
         with:
-          python-version: '3.10'
+          python-version: '3.11'
 
-      - name: Installa Librerie (NO GOOGLE SDK)
-        run: |
-          pip install --upgrade pip
-          pip install requests pymupdf
+      - name: Installa librerie
+        run: pip install requests pymupdf google-auth
 
-      - name: 🛒 Analisi Offerte
-        if: github.event_name == 'repository_dispatch' && github.event.action == 'start_analysis'
+      # Legge i volantini (PDF o foto) dalla cartella Google Drive.
+      # Analizza solo quelli nuovi o cambiati; toglie le offerte dei volantini cancellati.
+      - name: 🛒 Offerte dai volantini
+        id: offerte
+        continue-on-error: true
         env:
           GEMINI_KEY: ${{ secrets.GEMINI_KEY }}
+          GOOGLE_SA_JSON: ${{ secrets.GOOGLE_SA_JSON }}
+          DRIVE_FOLDER_ID: ${{ secrets.DRIVE_FOLDER_ID }}
         run: python spesa/gestione_offerte.py
 
-      # if: always() -> gira anche se lo step sopra e' fallito o e' stato saltato,
-      # cosi' il menu si aggiorna comunque con le offerte disponibili (vecchie o nuove).
-      - name: 🍳 Aggiorna Menu
-        if: always()
+      - name: 🍳 Nuove ricette
+        id: menu
+        if: github.event.schedule == '7 5 * * 1' || inputs.ricette || github.event_name == 'repository_dispatch'
+        continue-on-error: true
         env:
           GEMINI_KEY: ${{ secrets.GEMINI_KEY }}
         run: python spesa/gestione_menu.py
 
-      # if: always() -> salva e pubblica SEMPRE quello che c'e', anche se qualcosa
-      # sopra e' fallito. Cosi' l'app mostra sempre lo stato piu' recente possibile
-      # invece di restare "silenziosamente" con i dati vecchi.
-      - name: Salva su GitHub
-        if: always()
+      - name: 💾 Salva su GitHub
         run: |
           git config --global user.name 'Robot Spesa'
           git config --global user.email 'robot@spesa.app'
-
-          git add spesa/dati_settimanali.json
-          git add spesa/offerte.json || true
-          git add spesa/allergeni.json || true
-
-          git rm spesa/ricette_utenti/*.json --ignore-unmatch
-
-          git commit -m "🤖 Update Menu & Offerte (REST API)" || echo "Nessuna modifica"
-          git pull --rebase origin main || git pull --rebase origin master
+          git add spesa/dati_settimanali.json spesa/offerte.json
+          if git diff --cached --quiet; then
+            echo "Nessuna modifica da salvare."
+            exit 0
+          fi
+          git commit -m "🤖 Aggiorna offerte e ricette"
+          git pull --rebase origin main
           git push
 
-      # Se l'analisi offerte e' effettivamente fallita, fai apparire il job come rosso
-      # (cosi' te ne accorgi nella tab Actions), ma SOLO DOPO aver gia' salvato/pushato.
-      - name: Segnala fallimento analisi (se avvenuto)
-        if: failure()
+      # Se qualcosa e' andato storto il job diventa rosso (lo vedi nella tab Actions),
+      # ma solo dopo aver salvato quello che era riuscito.
+      - name: Segnala errori
+        if: steps.offerte.outcome == 'failure' || steps.menu.outcome == 'failure'
         run: |
-          echo "⚠️ Uno o piu' step hanno fallito. Controlla i log sopra ('Analisi Offerte' / 'Aggiorna Menu') per il motivo esatto (es. secret GEMINI_KEY mancante o non valida, modello Gemini non disponibile, ecc)."
+          echo "⚠️ Controlla i log sopra: chiave GEMINI_KEY, secret di Drive o cartella non condivisa con il service account."
           exit 1
