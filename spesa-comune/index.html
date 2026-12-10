@@ -249,21 +249,57 @@
     exact.map((x, k) => [x - Math.floor(x), k]).sort((a, b) => b[0] - a[0]).forEach(([, k]) => { if (left > 0) { dueC[k]++; left--; } });
     const total = totalC / 100, perShare = shares ? total / shares : 0;
     const rows = S.fams.map((f, k) => ({ name: f.name, spent: spentC[k] / 100, due: dueC[k] / 100, bal: (spentC[k] - dueC[k]) / 100, shares: sh[k] }));
-    // chi deve dare a chi, con meno passaggi possibili
-    const deb = rows.map((r, k) => ({ name: r.name, a: dueC[k] - spentC[k] })).filter(x => x.a > 0).sort((a, b) => b.a - a.a);
-    const cred = rows.map((r, k) => ({ name: r.name, a: spentC[k] - dueC[k] })).filter(x => x.a > 0).sort((a, b) => b.a - a.a);
-    const transfers = [];
+    const transfers = minTransfers(rows.map((r, k) => ({ name: r.name, b: spentC[k] - dueC[k] })));
+    const weighted = S.fams.some(f => (f.shares || 1) !== 1);
+    return { total, perShare, rows, transfers, weighted };
+  }
+  // ---- chi deve dare a chi, con il minor numero di passaggi possibile ----
+  // Se le persone con un saldo si possono dividere in K gruppi che si pareggiano da soli,
+  // bastano (persone − K) passaggi, ed è il minimo possibile. Cerchiamo quindi il massimo
+  // numero di gruppi (programmazione dinamica sui sottoinsiemi, in centesimi).
+  function settleGroup(people) {
+    const deb = people.filter(p => p.b < 0).map(p => ({ name: p.name, a: -p.b })).sort((a, b) => b.a - a.a);
+    const cred = people.filter(p => p.b > 0).map(p => ({ name: p.name, a: p.b })).sort((a, b) => b.a - a.a);
+    const out = [];
     let i = 0, j = 0;
     while (i < deb.length && j < cred.length) {
       const a = Math.min(deb[i].a, cred[j].a);
-      transfers.push({ from: deb[i].name, to: cred[j].name, a: a / 100 });
+      out.push({ from: deb[i].name, to: cred[j].name, a: a / 100 });
       deb[i].a -= a; cred[j].a -= a;
       if (!deb[i].a) i++;
       if (!cred[j].a) j++;
     }
-    const weighted = S.fams.some(f => (f.shares || 1) !== 1);
-    return { total, perShare, rows, transfers, weighted };
+    return out;
   }
+  function minTransfers(all) {
+    const p = all.filter(x => x.b !== 0);
+    const n = p.length;
+    if (n <= 2 || n > 12) return settleGroup(p); // oltre 12 famiglie con saldo: metodo semplice
+    const N = 1 << n, sum = new Int32Array(N), dp = new Int8Array(N);
+    for (let m = 1; m < N; m++) {
+      const low = m & -m, k = 31 - Math.clz32(low);
+      sum[m] = sum[m ^ low] + p[k].b;
+    }
+    for (let m = 1; m < N; m++) {
+      let best = 0;
+      for (let k = 0; k < n; k++) if (m & (1 << k)) { const v = dp[m ^ (1 << k)]; if (v > best) best = v; }
+      dp[m] = best + (sum[m] === 0 ? 1 : 0);
+    }
+    // ricostruisce i gruppi: ogni volta stacca il gruppo più piccolo che mantiene l'ottimo
+    const groups = [];
+    let rest = N - 1;
+    while (rest) {
+      let pick = rest;
+      for (let g = (rest - 1) & rest; g; g = (g - 1) & rest) {
+        if (sum[g] === 0 && dp[rest ^ g] === dp[rest] - 1 && popcount(g) < popcount(pick)) pick = g;
+      }
+      groups.push(p.filter((_, k) => pick & (1 << k)));
+      rest ^= pick;
+    }
+    return groups.flatMap(settleGroup);
+  }
+  const popcount = x => { let c = 0; while (x) { x &= x - 1; c++; } return c; };
+
   function renderResult() {
     const el = $('result');
     if (S.fams.length < 2) { el.innerHTML = '<p class="empty">Servono almeno due famiglie per dividere la spesa.</p>'; return; }
