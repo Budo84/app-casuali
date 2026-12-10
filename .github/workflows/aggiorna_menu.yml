@@ -4,10 +4,17 @@ on:
   schedule:
     - cron: '23 */3 * * *'   # ogni 3 ore: guarda se su Drive ci sono volantini nuovi
     - cron: '7 5 * * 1'      # ogni lunedì mattina: nuove ricette per il menu
+  push:
+    paths:
+      - 'spesa/volantini/**'  # parte da solo quando carichi o cancelli un volantino PDF nella repo
   workflow_dispatch:
     inputs:
       ricette:
         description: 'Genera anche nuove ricette'
+        type: boolean
+        default: false
+      svuota_offerte:
+        description: 'Svuota TUTTE le offerte (prima di caricare i volantini nuovi)'
         type: boolean
         default: false
   repository_dispatch:
@@ -36,8 +43,8 @@ jobs:
       - name: Installa librerie
         run: pip install requests pymupdf google-auth
 
-      # Legge i volantini (PDF o foto) dalla cartella Google Drive.
-      # Analizza solo quelli nuovi o cambiati; toglie le offerte dei volantini cancellati.
+      # Legge i volantini nuovi (da Google Drive se configurato, altrimenti dalla cartella spesa/volantini).
+      # Toglie le offerte dei volantini cancellati e quelle più vecchie di 14 giorni.
       - name: 🛒 Offerte dai volantini
         id: offerte
         continue-on-error: true
@@ -45,6 +52,7 @@ jobs:
           GEMINI_KEY: ${{ secrets.GEMINI_KEY }}
           GOOGLE_SA_JSON: ${{ secrets.GOOGLE_SA_JSON }}
           DRIVE_FOLDER_ID: ${{ secrets.DRIVE_FOLDER_ID }}
+          SVUOTA_OFFERTE: ${{ inputs.svuota_offerte }}
         run: python spesa/gestione_offerte.py
 
       - name: 🍳 Nuove ricette
