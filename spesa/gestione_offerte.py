@@ -14,9 +14,16 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 print("--- 🛒 AVVIO ANALISI OFFERTE ---")
 
 API_KEY = os.environ.get("GEMINI_KEY")
-if not API_KEY:
-    print("❌ Chiave mancante. Controlla che la secret 'GEMINI_KEY' sia impostata su GitHub (Settings > Secrets and variables > Actions).")
-    sys.exit(1)
+
+# Dopo quanti giorni le offerte di un volantino vengono tolte da sole (i volantini durano 1-2 settimane).
+# Si può cambiare con la variabile OFFERTE_SCADENZA_GIORNI su GitHub.
+SCADENZA_GIORNI = int(os.environ.get("OFFERTE_SCADENZA_GIORNI") or 14)
+
+
+def richiedi_chiave():
+    if not API_KEY:
+        print("❌ Chiave mancante. Controlla che la secret 'GEMINI_KEY' sia impostata su GitHub (Settings > Secrets and variables > Actions).")
+        sys.exit(1)
 
 # Lista di modelli da provare in ordine. gemini-1.5-flash è stato ritirato da Google:
 # usiamo l'alias "-latest" (si aggiorna da solo nel tempo) e alcuni nomi concreti come riserva.
@@ -218,6 +225,53 @@ def salva_offerte(path, offerte, vecchio_testo):
     return True
 
 
+def oggi():
+    return datetime.now(timezone.utc).strftime("%Y-%m-%d")
+
+
+def togli_scadute(offerte, fonti, scaduti=None):
+    """Toglie i supermercati con offerte più vecchie di SCADENZA_GIORNI (o senza data: dati vecchi).
+    In `scaduti` ricorda quali file erano, così lo stesso volantino non viene riletto."""
+    limite = datetime.now(timezone.utc).date().toordinal() - SCADENZA_GIORNI
+    for negozio in list(offerte.keys()):
+        data = (fonti.get(negozio) or {}).get("aggiornato")
+        try:
+            vecchio = datetime.strptime(data, "%Y-%m-%d").date().toordinal() < limite
+        except (TypeError, ValueError):
+            vecchio = True
+        if vecchio:
+            print(f"🗓️ '{negozio}': offerte scadute ({data or 'data sconosciuta'}), le tolgo.")
+            if scaduti is not None and fonti.get(negozio, {}).get("firma") is not None:
+                scaduti[negozio] = fonti[negozio]["firma"]
+            offerte.pop(negozio, None)
+            fonti.pop(negozio, None)
+
+
+def salva_con_fonti(path, offerte, fonti, vecchio_testo, scaduti=None):
+    risultato = dict(sorted(offerte.items()))
+    risultato["_fonti"] = {k: v for k, v in fonti.items() if k in offerte}
+    if scaduti:
+        risultato["_scaduti"] = scaduti
+    return salva_offerte(path, risultato, vecchio_testo)
+
+
+def solo_pulizia(path, svuota=False):
+    """Non legge volantini: toglie le offerte scadute (o tutte, se svuota=True)."""
+    vecchio = open(path, encoding="utf-8").read() if os.path.exists(path) else ""
+    offerte = carica_offerte(path)
+    fonti = offerte.pop("_fonti", {})
+    scaduti = offerte.pop("_scaduti", {})
+    if svuota:
+        print(f"🧹 Svuoto tutte le offerte ({len(offerte)} supermercati).")
+        for n, f in fonti.items():
+            if f.get("firma") is not None:
+                scaduti[n] = f["firma"]   # i volantini già letti non vengono riletti
+        offerte, fonti = {}, {}
+    else:
+        togli_scadute(offerte, fonti, scaduti)
+    segnala_output(salva_con_fonti(path, offerte, fonti, vecchio, scaduti))
+
+
 def segnala_output(cambiato):
     out = os.environ.get("GITHUB_OUTPUT")
     if out:
@@ -279,10 +333,12 @@ def drive_scarica(token, file_id):
 
 
 def analizza_da_drive(file_out_path):
+    richiedi_chiave()
     folder_id = os.environ["DRIVE_FOLDER_ID"].strip()
     vecchio = open(file_out_path, encoding="utf-8").read() if os.path.exists(file_out_path) else ""
     offerte = carica_offerte(file_out_path)
     fonti = offerte.pop("_fonti", {})
+    scaduti = offerte.pop("_scaduti", {})
 
     token = drive_token()
     files = [f for f in drive_lista(token, folder_id) if f["mimeType"] in TIPI]
@@ -298,6 +354,9 @@ def analizza_da_drive(file_out_path):
             print(f"🗑️ '{negozio}': volantino non più su Drive, tolgo le sue offerte.")
             offerte.pop(negozio, None)
             fonti.pop(negozio, None)
+    for negozio in list(scaduti):
+        if negozio not in gruppi:
+            scaduti.pop(negozio)
 
     # 2) analizza solo i negozi con file nuovi o modificati
     da_fare = {}
@@ -305,6 +364,9 @@ def analizza_da_drive(file_out_path):
         firma = {f["id"]: f["modifiedTime"] for f in lista}
         if fonti.get(negozio, {}).get("files") == firma and negozio in offerte:
             print(f"⏭️ '{negozio}': già analizzato.")
+            continue
+        if scaduti.get(negozio) == firma:
+            print(f"⏭️ '{negozio}': volantino scaduto o svuotato, non lo rileggo (caricane uno nuovo).")
             continue
         da_fare[negozio] = (lista, firma)
 
@@ -324,13 +386,12 @@ def analizza_da_drive(file_out_path):
         oggi = datetime.now(timezone.utc).strftime("%Y-%m-%d")
         for negozio, prodotti in risultati.items():
             offerte[negozio] = prodotti
-            fonti[negozio] = {"files": da_fare[negozio][1], "aggiornato": oggi,
+            fonti[negozio] = {"files": da_fare[negozio][1], "firma": da_fare[negozio][1], "aggiornato": oggi,
                               "file": [f["name"] for f in da_fare[negozio][0]]}
+            scaduti.pop(negozio, None)
 
-    risultato = dict(sorted(offerte.items()))
-    risultato["_fonti"] = fonti
-    cambiato = salva_offerte(file_out_path, risultato, vecchio)
-    segnala_output(cambiato)
+    togli_scadute(offerte, fonti, scaduti)   # anche un volantino rimasto su Drive scade dopo SCADENZA_GIORNI
+    segnala_output(salva_con_fonti(file_out_path, offerte, fonti, vecchio, scaduti))
     if errori:
         print(f"⚠️ {len(errori)} volantini non letti: verranno ritentati al prossimo giro.")
         sys.exit(1)
@@ -363,130 +424,76 @@ def ultimo_commit_timestamp(filepath, repo_root):
         return 0
 
 
-def analizza_locale():
-    """Vecchia modalità: PDF nella cartella spesa/volantini della repo."""
-    t0 = time.time()
-    base = os.path.dirname(os.path.abspath(__file__))
-    paths = [os.path.join(base, "volantini"), os.path.join(os.getcwd(), "spesa", "volantini")]
-    target = next((p for p in paths if os.path.exists(p)), None)
+def analizza_locale(file_out_path):
+    """Volantini PDF nella cartella spesa/volantini della repo.
+    Legge solo i PDF dell'ultimo caricamento; toglie le offerte dei PDF cancellati e quelle scadute."""
+    richiedi_chiave()
+    base = os.path.dirname(file_out_path)
+    target = next((p for p in [os.path.join(base, "volantini"), os.path.join(os.getcwd(), "spesa", "volantini")] if os.path.exists(p)), None)
+    vecchio = open(file_out_path, encoding="utf-8").read() if os.path.exists(file_out_path) else ""
+    offerte = carica_offerte(file_out_path)
+    fonti = offerte.pop("_fonti", {})
+    scaduti = offerte.pop("_scaduti", {})
 
-    # Carica le offerte gia' salvate in precedenza: le manteniamo per i supermercati
-    # che NON stiamo rianalizzando in questa esecuzione.
-    file_out_path = os.path.join(base, "offerte.json")
-    offerte = {}
-    try:
-        with open(file_out_path, "r", encoding="utf-8") as f:
-            offerte = json.load(f)
-        offerte.pop("Info", None)  # rimuovi l'eventuale placeholder di errore
-    except Exception:
-        offerte = {}
+    tutti = glob.glob(os.path.join(target, "*.[pP][dD][fF]")) if target else []
+    presenti = {}
+    for fp in tutti:
+        presenti.setdefault(nome_negozio(os.path.basename(fp)), []).append(fp)
+    print(f"🔎 Nella cartella volantini ci sono {len(tutti)} PDF.")
 
+    # 1) i supermercati il cui PDF non c'è più perdono le offerte
+    for negozio in list(offerte.keys()):
+        if negozio not in presenti:
+            print(f"🗑️ '{negozio}': nessun PDF nella cartella, tolgo le sue offerte.")
+            offerte.pop(negozio, None)
+            fonti.pop(negozio, None)
+    for negozio in list(scaduti):
+        if negozio not in presenti:
+            scaduti.pop(negozio)
+
+    # 2) legge i PDF nuovi o cambiati (firma = data dell'ultimo caricamento del file)
+    repo_root = trova_radice_repo()
+    tempi = {fp: ultimo_commit_timestamp(fp, repo_root) for fp in tutti}
+    da_fare = {}
+    for negozio, lista in presenti.items():
+        firma = max(tempi[fp] for fp in lista)
+        if negozio in offerte and fonti.get(negozio, {}).get("firma") == firma:
+            continue
+        if scaduti.get(negozio) == firma:
+            print(f"⏭️ '{negozio}': volantino scaduto o svuotato, non lo rileggo (caricane uno nuovo).")
+            continue
+        da_fare[negozio] = lista
     errori = []
-
-    if target:
-        tutti_i_pdf = glob.glob(os.path.join(target, "*.[pP][dD][fF]"))
-        print(f"🔎 Trovati {len(tutti_i_pdf)} PDF in totale nella cartella.")
-
-        # Analizza SOLO il/i PDF caricati con l'ultimo commit (di norma un upload = un commit = un PDF),
-        # cosi' non si rianalizzano ogni volta anche i volantini gia' letti in precedenza.
-        repo_root = trova_radice_repo()
-        file_times = [(fp, ultimo_commit_timestamp(fp, repo_root)) for fp in tutti_i_pdf]
-        file_times = [(fp, t) for fp, t in file_times if t > 0]
-
-        if file_times:
-            newest_ts = max(t for _, t in file_times)
-            files = [fp for fp, t in file_times if t == newest_ts]
-            print(f"🆕 Volantino/i più recente/i (ultimo commit): {[os.path.basename(f) for f in files]}")
-            saltati = [os.path.basename(fp) for fp in tutti_i_pdf if fp not in files]
-            if saltati:
-                print(f"⏭️ Non rianalizzo (già fatto in precedenza): {saltati}")
-        else:
-            files = tutti_i_pdf
-            print("⚠️ Impossibile leggere la cronologia git (repo non trovato?): analizzo tutti i PDF per sicurezza.")
-
-        # 1. Prepara TUTTI i lotti dei PDF selezionati prima di chiamare l'AI
-        job_per_store = {}   # nome -> lista di (etichetta, image_parts)
-        for fp in files:
-            nome = os.path.splitext(os.path.basename(fp))[0].replace("_", " ").title()
-            print(f"📄 Preparazione immagini: {nome}")
-            job_per_store[nome] = prepara_lotti(fp, nome)
-
-        # 2. Metti in coda TUTTI i lotti di TUTTI i PDF insieme e falli girare in parallelo
-        tutti_i_lotti = []  # (nome, etichetta, image_parts)
-        for nome, lotti in job_per_store.items():
-            for etichetta, image_parts in lotti:
-                tutti_i_lotti.append((nome, etichetta, image_parts))
-
-        print(f"🤖 Analisi di {len(tutti_i_lotti)} lotti in parallelo (max {MAX_WORKERS} alla volta)...")
-        risultati_per_store = {nome: [] for nome in job_per_store}
-        falliti_per_store = {nome: 0 for nome in job_per_store}
-        nomi_visti_per_store = {nome: set() for nome in job_per_store}
-
-        with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
-            future_map = {
-                executor.submit(analizza_lotto, nome, image_parts, etichetta): nome
-                for nome, etichetta, image_parts in tutti_i_lotti
-            }
-            for future in as_completed(future_map):
-                nome = future_map[future]
-                try:
-                    risultato = future.result()
-                except Exception as e:
-                    print(f"   ⚠️ Errore imprevisto per '{nome}': {e}")
-                    risultato = None
-
-                if risultato is None:
-                    falliti_per_store[nome] += 1
-                    continue
-
-                for prodotto in risultato:
-                    try:
-                        key = (str(prodotto.get("name", "")).strip().lower(), round(float(prodotto.get("price", 0)), 2))
-                    except (TypeError, ValueError):
-                        continue
-                    if key[0] and key not in nomi_visti_per_store[nome]:
-                        nomi_visti_per_store[nome].add(key)
-                        prodotto["price"] = key[1]
-                        risultati_per_store[nome].append(prodotto)
-
-        # 3. Assembla i risultati finali
-        for nome, lotti in job_per_store.items():
-            totale_lotti = len(lotti)
-            falliti = falliti_per_store[nome]
-            if totale_lotti > 0 and falliti == totale_lotti:
-                msg = f"Tutti i {totale_lotti} lotti sono falliti per '{nome}'."
-                print(f"❌ {msg}")
-                errori.append(msg)
-                continue
-            offerte[nome] = risultati_per_store[nome]
-            print(f"✅ Totale per '{nome}': {len(risultati_per_store[nome])} prodotti ({falliti}/{totale_lotti} lotti falliti).")
+    if da_fare:
+        print(f"🆕 Da leggere: {list(da_fare)}")
+        job = {n: [l for fp in sorted(ls) for l in prepara_lotti(fp, n)] for n, ls in da_fare.items()}
+        risultati, errori = analizza_negozi(job)
+        for negozio, prodotti in risultati.items():
+            offerte[negozio] = prodotti
+            fonti[negozio] = {"aggiornato": oggi(), "firma": max(tempi[fp] for fp in da_fare[negozio]),
+                              "file": [os.path.basename(f) for f in da_fare[negozio]]}
+            scaduti.pop(negozio, None)
     else:
-        print("❌ Cartella 'volantini' non trovata.")
-        errori.append("Cartella 'volantini' non trovata.")
+        print("💤 Nessun volantino nuovo da leggere.")
 
-    # SALVATAGGIO
-    if not offerte:
-        offerte = {"Info": [{"name": "Nessuna offerta trovata. Controlla il PDF.", "price": 0.00}]}
-
-    with open(file_out_path, "w", encoding="utf-8") as f:
-        json.dump(offerte, f, indent=4, ensure_ascii=False)
-
-    print(f"💾 Offerte salvate. Tempo totale: {time.time() - t0:.1f}s")
-
-    if errori and "Info" in offerte:
-        print(f"❌ Analisi fallita per tutti i volantini ({len(errori)} errori). Vedi log sopra.")
+    togli_scadute(offerte, fonti, scaduti)
+    segnala_output(salva_con_fonti(file_out_path, offerte, fonti, vecchio, scaduti))
+    if errori:
         sys.exit(1)
-
 
 
 if __name__ == "__main__":
     base = os.path.dirname(os.path.abspath(__file__))
-    if os.environ.get("GOOGLE_SA_JSON") and os.environ.get("DRIVE_FOLDER_ID"):
+    out = os.path.join(base, "offerte.json")
+    evento = os.environ.get("GITHUB_EVENT_NAME", "")
+    if (os.environ.get("SVUOTA_OFFERTE") or "").lower() == "true":
+        solo_pulizia(out, svuota=True)
+    elif os.environ.get("GOOGLE_SA_JSON") and os.environ.get("DRIVE_FOLDER_ID"):
         print("☁️ Modalità Google Drive")
-        analizza_da_drive(os.path.join(base, "offerte.json"))
-    elif os.environ.get("GITHUB_EVENT_NAME") == "schedule":
-        print("⏭️ Drive non configurato: il controllo automatico ogni 3 ore serve solo con Drive. Salto.")
-        segnala_output(False)
+        analizza_da_drive(out)
+    elif evento == "schedule":
+        print(f"🗓️ Controllo periodico senza Drive: tolgo solo le offerte più vecchie di {SCADENZA_GIORNI} giorni.")
+        solo_pulizia(out)
     else:
-        print("📁 Modalità cartella locale (spesa/volantini). Per usare Drive imposta i secret GOOGLE_SA_JSON e DRIVE_FOLDER_ID.")
-        analizza_locale()
+        print("📁 Modalità cartella spesa/volantini")
+        analizza_locale(out)

@@ -86,7 +86,9 @@ function save() { purge(S); saveLocal(); if (linked()) schedulePush(); }
 const touch = s => { S[s + 'T'] = Date.now(); };
 
 /* ======================= dati dal sito (ricette, offerte, allergeni) ======================= */
-let DB = {}, OFF = {}, FONTI = {}, BASE_RISK = {}, dataDate = '';
+let DB = {}, OFF = {}, FONTI = {}, BASE_RISK = {}, dataDate = '', EXPIRED = [];
+const OFFER_DAYS = 14; // dopo 14 giorni le offerte di un volantino non si usano più (anche se il robot non è ancora passato)
+const ageDays = d => { const t = Date.parse(d); return isNaN(t) ? Infinity : (Date.now() - t) / 864e5; };
 const DEFAULT_RISK = {
   'Glutine': ['pane', 'pasta', 'farina', 'biscotti', 'cereali', 'orzo', 'farro', 'pizza', 'focaccia', 'pangrattato', 'piadina', 'cracker', 'couscous', 'gnocchi'],
   'Lattosio': ['latte', 'yogurt', 'formaggio', 'mozzarella', 'burro', 'panna', 'parmigiano', 'ricotta', 'mascarpone', 'besciamella'],
@@ -111,11 +113,12 @@ async function loadData() {
   BASE_RISK = all && typeof all === 'object' ? all : DEFAULT_RISK;
   DB = (dati && dati.database_ricette) || {};
   dataDate = (dati && dati.data_aggiornamento) || '';
-  OFF = {}; FONTI = {};
+  OFF = {}; FONTI = {}; EXPIRED = [];
   if (off && typeof off === 'object') {
     FONTI = off._fonti || {};
     Object.entries(off).forEach(([store, list]) => {
       if (store.startsWith('_') || store === 'Info' || !Array.isArray(list)) return;
+      if (list.length && ageDays((FONTI[store] || {}).aggiornato) > OFFER_DAYS) { EXPIRED.push(store); return; }
       const items = list.map(o => ({ name: String(o.name || '').trim(), price: parseNum(o.price) })).filter(o => o.name && o.price > 0);
       if (items.length) OFF[store] = items;
     });
@@ -225,7 +228,8 @@ function renderOffers() {
     ? [['*', 'Tutti']].concat(stores.map(s => [s, s])).map(([v, l]) => `<button class="chip${curStore === v ? ' on' : ''}" data-store="${esc(v)}">${esc(l)}${v !== '*' ? ` <small>${OFF[v].length}</small>` : ''}</button>`).join('')
     : '<p class="muted small" style="margin:0 4px">Nessun volantino letto per ora.</p>';
   const f = FONTI[curStore];
-  $('storeSrc').textContent = f ? `📄 ${(f.file || []).join(', ')} · letto il ${new Date(f.aggiornato).toLocaleDateString('it-IT')}` : '';
+  const exp = EXPIRED.length ? ` ⏰ Nascoste perché scadute: ${EXPIRED.map(s => s + (FONTI[s] && FONTI[s].aggiornato ? ` (${new Date(FONTI[s].aggiornato).toLocaleDateString('it-IT')})` : '')).join(', ')}.` : '';
+  $('storeSrc').textContent = (f ? `📄 ${(f.file || []).join(', ')} · letto il ${new Date(f.aggiornato).toLocaleDateString('it-IT')} · valido fino al ${new Date(Date.parse(f.aggiornato) + OFFER_DAYS * 864e5).toLocaleDateString('it-IT')}.` : '') + exp;
   let list = [];
   (curStore === '*' || q ? stores : [curStore]).forEach(s => (OFF[s] || []).forEach(o => list.push({ ...o, store: s })));
   if (q) list = list.filter(o => keyOf(o.name).includes(q));
@@ -622,8 +626,16 @@ setInterval(() => { if (document.visibilityState === 'visible' && linked() && Dr
   renderAll();
   await loadData();
   if (!S.menu.length && Object.keys(DB).length) generateMenu();
-  else { // aggiorna i prezzi dalle offerte nuove per i prodotti senza prezzo
-    shopItems().forEach(([k, it]) => { if (!it.price) { const o = bestOffer(it.name); if (o) S.shop[k] = { ...it, price: o.price, offer: o, t: Date.now() }; } });
+  { // prezzi della lista: presi dalle offerte valide; quelli di offerte scadute vengono tolti
+    shopItems().forEach(([k, it]) => {
+      const auto = it.offer && it.price === it.offer.price;      // prezzo preso da un'offerta
+      if (!it.price || auto) {
+        const o = bestOffer(it.name);
+        const same = o && it.offer && o.store === it.offer.store && o.name === it.offer.name && o.price === it.price;
+        if (o && !same) S.shop[k] = { ...it, price: o.price, offer: o, t: Date.now() };
+        else if (!o && auto) S.shop[k] = { ...it, price: 0, offer: null, t: Date.now() }; // offerta scaduta: prezzo tolto
+      }
+    });
     saveLocal();
   }
   renderAll();

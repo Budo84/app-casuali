@@ -1,5 +1,5 @@
 // Cambia il numero quando modifichi i file dell'app
-const CACHE = 'spesa-smart-v2';
+const CACHE = 'spesa-smart-v3';
 const APP = ['./', './index.html', './app.js', './drive.js', './config.js', './manifest.json',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
 

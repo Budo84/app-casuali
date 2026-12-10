@@ -79,7 +79,18 @@ Ognuno apre l'app → **⚙️ Opzioni** → **Mi unisco a uno spazio già condi
 - Dall'app: **🏷️ Offerte → Nuovo volantino**, scrivi il supermercato e scegli il PDF o le foto. Il volantino vecchio dello stesso supermercato viene tolto.
 - Oppure dall'app Google Drive: metti il file nella cartella *Volantini* chiamandolo col nome del supermercato (`Lidl.pdf`, `Conad.pdf`; più foto: `Conad 1.jpg`, `Conad 2.jpg`) e cancella il vecchio.
 - Il robot guarda la cartella ogni 3 ore e legge solo i file nuovi. **Se cancelli un volantino da Drive, le sue offerte spariscono**: così non restano prezzi scaduti.
+- Le offerte **scadono da sole dopo 14 giorni** dalla lettura, anche se il file resta su Drive.
 - Per farlo subito: GitHub → **Actions** → **Aggiorna Spesa Smart** → **Run workflow**.
+
+## Volantini senza Drive
+
+1. Chiama il PDF col nome del supermercato (`Conad.pdf`, `Lidl.pdf`).
+2. Su GitHub: cartella `spesa/volantini` → *Add file → Upload files* → **Commit changes**. (Se la cartella non c'è più: sul computer crea una cartella chiamata `volantini` con dentro il PDF, poi nella pagina `spesa` di GitHub scegli *Add file → Upload files* e trascina l'intera cartella.)
+3. Il robot parte da solo e in pochi minuti le offerte sono nell'app.
+
+Le offerte si tolgono da sole: dopo **14 giorni**, quando **cancelli il PDF** o quando carichi un PDF nuovo con lo stesso nome.
+Per svuotarle tutte subito: **Actions → Aggiorna Spesa Smart → Run workflow → spunta "Svuota TUTTE le offerte" → Run**.
+L'app comunque non usa mai offerte più vecchie di 14 giorni, e toglie dalla lista della spesa i prezzi presi da offerte scadute.
 
 ## Pulizia consigliata
 
