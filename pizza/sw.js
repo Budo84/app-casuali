@@ -1,5 +1,5 @@
 // Cambia il numero quando modifichi i file, così i telefoni scaricano la nuova versione
-const CACHE_NAME = 'pizza-app-v4';
+const CACHE_NAME = 'pizza-app-v6';
 const ASSETS = ['./', './index.html', './manifest.json',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
 

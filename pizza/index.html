@@ -19,6 +19,8 @@
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  img { max-width: 100%; }
   body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--cream); color: var(--ink); font-size: 16px; line-height: 1.4; }
   button, input, select, textarea { font: inherit; color: inherit; }
   button { cursor: pointer; border: 0; background: none; padding: 0; }
@@ -29,9 +31,9 @@
     padding: calc(10px + env(safe-area-inset-top)) 14px 12px; box-shadow: 0 2px 8px rgba(0,0,0,.15);
   }
   .bar { display: flex; align-items: center; gap: 10px; max-width: 900px; margin: 0 auto; }
-  .bar h1 { flex: 1; margin: 0; font-size: 21px; }
+  .bar h1 { flex: 1; min-width: 0; margin: 0; font-size: 21px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .bar h1 small { font-weight: 600; opacity: .8; font-size: 14px; margin-left: 4px; }
-  .hbtn { width: 42px; height: 42px; border-radius: 12px; background: rgba(255,255,255,.18); font-size: 20px; color: #fff; }
+  .hbtn { flex: none; width: 42px; height: 42px; border-radius: 12px; background: rgba(255,255,255,.18); font-size: 20px; color: #fff; }
   .search { max-width: 900px; margin: 10px auto 0; position: relative; }
   .search input { width: 100%; padding: 12px 40px 12px 14px; border-radius: 12px; border: 0; font-size: 16px; outline: none; }
   .search .clear { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; border-radius: 50%; color: var(--muted); font-size: 18px; }
@@ -42,8 +44,8 @@
   .chip { flex: none; padding: 8px 14px; border-radius: 999px; background: #fff; border: 1.5px solid var(--line); font-size: 14px; font-weight: 700; white-space: nowrap; }
   .chip.on { background: var(--red); border-color: var(--red); color: #fff; }
   .row2 { display: flex; gap: 8px; align-items: center; }
-  .row2 select { flex: 1; padding: 9px 10px; border-radius: 10px; border: 1.5px solid var(--line); background: #fff; font-size: 14px; font-weight: 600; }
-  .ingbtn { padding: 9px 12px; border-radius: 10px; border: 1.5px solid var(--line); background: #fff; font-size: 14px; font-weight: 700; white-space: nowrap; }
+  .row2 select { flex: 1; min-width: 0; width: 100%; padding: 9px 10px; border-radius: 10px; border: 1.5px solid var(--line); background: #fff; font-size: 14px; font-weight: 600; }
+  .ingbtn { flex: none; padding: 9px 12px; border-radius: 10px; border: 1.5px solid var(--line); background: #fff; font-size: 14px; font-weight: 700; white-space: nowrap; }
   .ingbtn.on { border-color: var(--red); color: var(--red); background: var(--red-l); }
   .ingpanel { margin-top: 10px; background: #fff; border-radius: 14px; padding: 12px; border: 1.5px solid var(--line); }
   .ingpanel p { margin: 0 0 8px; font-size: 13px; color: var(--muted); }
@@ -52,12 +54,14 @@
   .ingpanel .chip small { opacity: .6; margin-left: 3px; }
 
   .count { max-width: 900px; margin: 6px auto 0; padding: 0 16px; font-size: 13px; color: var(--muted); font-weight: 600; }
-  .list { max-width: 900px; margin: 0 auto; padding: 8px 14px calc(100px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 10px; }
+  .list { max-width: 900px; margin: 0 auto; padding: 8px 14px calc(100px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 10px; }
   .card { display: flex; gap: 12px; align-items: center; background: #fff; border-radius: var(--r); padding: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.06); text-align: left; width: 100%; border-left: 5px solid var(--white-cat); }
   .card.Rossa { border-left-color: var(--red); }
   .thumb { flex: none; width: 72px; height: 72px; border-radius: 12px; background: #F4EDE6; display: grid; place-items: center; font-size: 34px; overflow: hidden; }
   .thumb img { width: 100%; height: 100%; object-fit: cover; }
-  .card .body { flex: 1; min-width: 0; }
+  .card .body { flex: 1; min-width: 0; display: block; }
+  .card .name, .card .ings, .card .meta { display: block; }
+  .card .meta { display: flex; }
   .card .name { font-weight: 800; font-size: 16px; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .card .ings { font-size: 13.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
   .card .meta { display: flex; gap: 8px; align-items: center; font-size: 12.5px; color: var(--muted); margin-top: 4px; flex-wrap: wrap; }
@@ -75,12 +79,12 @@
   /* finestre */
   .modal { position: fixed; inset: 0; z-index: 50; background: rgba(30,20,15,.5); display: flex; align-items: flex-end; justify-content: center; animation: fade .2s; }
   .sheet {
-    background: #fff; width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto; border-radius: 22px 22px 0 0;
+    background: #fff; width: 100%; max-width: 560px; overflow-x: hidden; overscroll-behavior: contain; max-height: 92vh; overflow-y: auto; border-radius: 22px 22px 0 0;
     padding: 18px 18px calc(18px + env(safe-area-inset-bottom)); animation: up .25s ease-out;
   }
   @media (min-width: 700px) { .modal { align-items: center; } .sheet { border-radius: 22px; } }
   .sheet h2 { margin: 0 0 12px; font-size: 20px; }
-  .x { float: right; width: 36px; height: 36px; border-radius: 50%; background: #F4EDE6; font-size: 18px; margin: -4px -4px 0 8px; }
+  .x { position: relative; z-index: 2; float: right; width: 36px; height: 36px; border-radius: 50%; background: #F4EDE6; font-size: 18px; margin: -4px -4px 0 8px; }
   .lbl { display: block; font-size: 13px; font-weight: 800; color: var(--muted); margin: 14px 0 6px; text-transform: uppercase; letter-spacing: .3px; }
   .inp { width: 100%; padding: 12px; border-radius: 12px; border: 1.5px solid var(--line); background: #FDFBF8; font-size: 16px; outline: none; }
   .inp:focus { border-color: var(--red); background: #fff; }
@@ -102,7 +106,7 @@
   .help { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
 
   /* dettaglio */
-  .d-photo { margin: -18px -18px 14px; aspect-ratio: 16/10; background: #F4EDE6; display: grid; place-items: center; font-size: 72px; overflow: hidden; border-radius: 22px 22px 0 0; }
+  .d-photo { position: relative; z-index: 0; margin: -18px -18px 14px; aspect-ratio: 16/10; background: #F4EDE6; display: grid; place-items: center; font-size: 72px; overflow: hidden; border-radius: 22px 22px 0 0; }
   .d-photo img { width: 100%; height: 100%; object-fit: cover; }
   .d-name { font-size: 22px; font-weight: 800; margin: 0; line-height: 1.25; }
   .badges { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
@@ -124,6 +128,61 @@
   .history { font-size: 13px; color: var(--muted); margin: 8px 2px 0; }
   .history button { color: var(--red); font-weight: 700; font-size: 13px; }
   .two { display: flex; gap: 8px; }
+  .two .btn { flex: 1; min-width: 0; }
+  .sheet { position: relative; }
+  .x.on-photo { position: absolute; top: 12px; right: 12px; float: none; margin: 0; background: rgba(255,255,255,.92); box-shadow: 0 1px 4px rgba(0,0,0,.2); }
+  .stat b { text-align: right; margin-left: 12px; word-break: break-word; }
+  .hbtn.wide { width: auto; padding: 0 12px; font-size: 14px; font-weight: 800; white-space: nowrap; }
+  .views { display: flex; gap: 6px; max-width: 900px; margin: 10px auto 0; }
+  .view { flex: 1; padding: 9px 8px; border-radius: 11px; background: rgba(255,255,255,.16); color: #fff; font-weight: 800; font-size: 15px; }
+  .view.on { background: #fff; color: var(--red); }
+  .view small { font-weight: 600; opacity: .75; }
+  .search.plain input { border: 1.5px solid var(--line); }
+  .dcard { display: block; width: 100%; text-align: left; background: #fff; border-radius: var(--r); padding: 12px 14px; box-shadow: 0 1px 3px rgba(0,0,0,.06); border-left: 5px solid var(--gold); }
+  .dcard .dt { font-weight: 800; font-size: 16px; }
+  .dcard .dt small { font-weight: 600; color: var(--muted); margin-left: 6px; }
+  .dcard .dl { font-size: 14px; color: var(--muted); margin-top: 4px; }
+  .dcard .dl b { color: var(--ink); font-weight: 700; }
+  .guestchips .chip { padding: 7px 12px; }
+  .addrow { display: flex; gap: 8px; margin-top: 8px; }
+  .addrow .inp { flex: 1; min-width: 0; }
+  .addrow .btn { width: auto; margin: 0; padding: 10px 14px; font-size: 15px; }
+  .selpz { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .selpz span { display: inline-flex; align-items: center; gap: 4px; background: #EEF7F1; color: #1F5E3A; border-radius: 999px; padding: 5px 5px 5px 11px; font-size: 14px; font-weight: 700; }
+  .selpz span.warn { background: #FFF1D6; color: #8A5A00; }
+  .selpz button { width: 24px; height: 24px; border-radius: 50%; background: rgba(255,255,255,.8); font-size: 12px; }
+  .picker { max-height: 46vh; overflow-y: auto; border: 1.5px solid var(--line); border-radius: 12px; margin-top: 8px; }
+  .prow { display: flex; gap: 10px; align-items: center; width: 100%; text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); background: #fff; }
+  .prow:last-child { border-bottom: 0; }
+  .prow.sel { background: #EEF7F1; }
+  .prow .thumb { width: 44px; height: 44px; font-size: 22px; border-radius: 10px; }
+  .prow .pn { flex: 1; min-width: 0; }
+  .prow .pn b { display: block; font-size: 14.5px; line-height: 1.25; }
+  .prow .pn small { display: block; font-size: 12.5px; margin-top: 2px; }
+  .prow .pn small.w { color: #A86400; font-weight: 700; }
+  .prow .pn small.n { color: var(--green); font-weight: 700; }
+  .prow .add { flex: none; font-size: 20px; color: var(--green); font-weight: 900; }
+  .chk { display: flex; gap: 8px; align-items: center; font-size: 14px; margin-top: 10px; color: var(--muted); font-weight: 600; }
+  .chk input { width: 18px; height: 18px; flex: none; }
+  .served { font-size: 14px; }
+  .served div { padding: 6px 0; border-bottom: 1px dashed var(--line); }
+  .served div:last-child { border-bottom: 0; }
+  /* telefoni piccoli */
+  @media (max-width: 380px) {
+    .bar h1 { font-size: 18px; }
+    .bar h1 small { display: none; }
+    .tools, .list { padding-left: 10px; padding-right: 10px; }
+    .thumb { width: 60px; height: 60px; font-size: 28px; }
+    .card { gap: 10px; padding: 8px; }
+    .ingbtn { padding: 9px 10px; }
+    .sheet { padding-left: 14px; padding-right: 14px; }
+    .d-photo { margin-left: -14px; margin-right: -14px; }
+    .rate button { font-size: 27px; }
+    .made { flex-wrap: wrap; }
+    .made button { width: 100%; }
+  }
+  /* computer e tablet larghi: scheda centrata, foto non enorme */
+  @media (min-width: 700px) { .sheet { max-height: 88vh; } .d-photo { aspect-ratio: 16/8; } }
   .two .btn { margin-top: 16px; }
 
   .stat { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
@@ -137,24 +196,29 @@
 <body>
 <header>
   <div class="bar">
-    <h1>🍕 Le mie pizze <small id="total"></small></h1>
-    <button class="hbtn" id="openMenu" aria-label="Backup e impostazioni">⋯</button>
+    <h1>🍕 Le mie pizze</h1>
+    <button class="hbtn wide" id="openMenu">💾 Backup</button>
   </div>
-  <div class="search">
-    <input id="q" type="search" placeholder="Cerca nome, ingrediente o nota…" autocomplete="off">
+  <nav class="views">
+    <button class="view on" data-view="pizze">🍕 Pizze <small id="total"></small></button>
+    <button class="view" data-view="cene">🍽️ Cene <small id="totalCene"></small></button>
+  </nav>
+  <div class="search" id="searchPizze">
+    <input id="q" type="search" placeholder="Cerca pizza, ingrediente, nota…" autocomplete="off">
     <button class="clear hidden" id="clearQ" aria-label="Cancella">✕</button>
   </div>
 </header>
 
+<div id="v-pizze">
 <div class="tools">
   <div class="chips" id="filters"></div>
   <div class="row2">
-    <select id="sort" aria-label="Ordina">
-      <option value="name">Ordina: A → Z</option>
-      <option value="recent">Ordina: aggiunte di recente</option>
-      <option value="made">Ordina: le più fatte</option>
-      <option value="last">Ordina: fatte di recente</option>
-      <option value="rating">Ordina: voto</option>
+    <select id="sort" aria-label="Ordina per">
+      <option value="name">Nome A → Z</option>
+      <option value="recent">Aggiunte di recente</option>
+      <option value="made">Le più fatte</option>
+      <option value="last">Fatte di recente</option>
+      <option value="rating">Voto più alto</option>
     </select>
     <button class="ingbtn" id="ingToggle">🧀 Ingredienti</button>
   </div>
@@ -165,7 +229,15 @@
 </div>
 <div class="count" id="count"></div>
 <main class="list" id="list"></main>
-<button class="fab" id="add" aria-label="Nuova pizza">+</button>
+</div>
+<div id="v-cene" class="hidden">
+  <div class="tools">
+    <div class="search plain"><input id="qc" type="search" placeholder="Cerca per persona, pizza o titolo…" autocomplete="off"></div>
+    <p class="help" style="margin:8px 2px 0">Salva le cene che fai: quando ne prepari una nuova, l'app ti avvisa se a chi viene hai già fatto quella pizza.</p>
+  </div>
+  <main class="list" id="listCene"></main>
+</div>
+<button class="fab" id="add" aria-label="Aggiungi">+</button>
 <div id="toast"></div>
 <input type="file" id="importFile" accept=".json,application/json" class="hidden">
 
@@ -265,15 +337,19 @@ const DB = {
   db: null,
   open() {
     return new Promise((res, rej) => {
-      const r = indexedDB.open('pizzeDB', 1);
-      r.onupgradeneeded = () => r.result.createObjectStore('pizze', { keyPath: 'id' });
+      const r = indexedDB.open('pizzeDB', 2);
+      r.onupgradeneeded = () => {
+        const db = r.result;
+        if (!db.objectStoreNames.contains('pizze')) db.createObjectStore('pizze', { keyPath: 'id' });
+        if (!db.objectStoreNames.contains('cene')) db.createObjectStore('cene', { keyPath: 'id' });
+      };
       r.onsuccess = () => { this.db = r.result; res(); };
       r.onerror = () => rej(r.error);
     });
   },
-  run(mode, fn) {
+  run(mode, fn, store = 'pizze') {
     return new Promise((res, rej) => {
-      const tx = this.db.transaction('pizze', mode), st = tx.objectStore('pizze');
+      const tx = this.db.transaction(store, mode), st = tx.objectStore(store);
       const out = fn(st);
       tx.oncomplete = () => res(out && out.result);
       tx.onerror = () => rej(tx.error);
@@ -284,7 +360,11 @@ const DB = {
   put(p) { return this.run('readwrite', s => s.put(p)); },
   putMany(list) { return this.run('readwrite', s => { list.forEach(p => s.put(p)); }); },
   del(id) { return this.run('readwrite', s => s.delete(id)); },
-  clear() { return this.run('readwrite', s => s.clear()); }
+  clear() { return this.run('readwrite', s => s.clear()); },
+  allCene() { return this.run('readonly', s => s.getAll(), 'cene'); },
+  putCena(c) { return this.run('readwrite', s => s.put(c), 'cene'); },
+  putCene(list) { return this.run('readwrite', s => { list.forEach(c => s.put(c)); }, 'cene'); },
+  delCena(id) { return this.run('readwrite', s => s.delete(id), 'cene'); }
 };
 
 // Normalizza una pizza (anche quelle del vecchio formato)
@@ -309,9 +389,10 @@ function clean(p) {
   };
 }
 
-let pizzas = [];
+let pizzas = [], cene = [];
 async function loadAll() {
   await DB.open();
+  cene = (await DB.allCene()).map(cleanCena);
   pizzas = (await DB.all()).map(clean);
   if (!pizzas.length) {
     // 1) prova a recuperare i dati della versione precedente
@@ -420,6 +501,165 @@ function render() {
   }).join('') : `<div class="empty"><div>🔍</div>Nessuna pizza trovata.<br>${filtered ? 'Prova a togliere qualche filtro.' : ''}</div>`;
 }
 
+/* ================= Cene ================= */
+let view = 'pizze';
+function cleanCena(c) {
+  return {
+    id: String(c.id || uid()), date: /^\d{4}-\d{2}-\d{2}$/.test(c.date) ? c.date : today(),
+    title: String(c.title || '').trim(),
+    guests: [...new Set((c.guests || []).map(g => String(g).trim()).filter(Boolean))],
+    pizzas: [...new Set((c.pizzas || []).map(String))],
+    pizzaNames: c.pizzaNames && typeof c.pizzaNames === 'object' ? c.pizzaNames : {},
+    other: String(c.other || ''), notes: String(c.notes || ''),
+    created: c.created || Date.now(), updated: c.updated || Date.now()
+  };
+}
+const fmtDate = d => new Date(d + 'T12:00').toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+const pizzaNameOf = (c, id) => (pizzas.find(p => p.id === id) || {}).name || c.pizzaNames[id] || '(pizza eliminata)';
+const sameName = (a, b) => a.toLowerCase().trim() === b.toLowerCase().trim();
+// persone già incontrate nelle cene, dalle più frequenti
+function knownPeople() {
+  const n = {};
+  cene.forEach(c => c.guests.forEach(g => { const k = Object.keys(n).find(x => sameName(x, g)) || g; n[k] = (n[k] || 0) + 1; }));
+  return Object.keys(n).sort((a, b) => n[b] - n[a] || a.localeCompare(b, 'it'));
+}
+// chi tra gli ospiti ha già mangiato questa pizza, e quando l'ultima volta
+function overlap(pizzaId, guests, excludeId) {
+  const out = {};
+  cene.forEach(c => {
+    if (c.id === excludeId || !c.pizzas.includes(pizzaId)) return;
+    c.guests.forEach(g => {
+      const who = guests.find(x => sameName(x, g));
+      if (who && (!out[who] || out[who] < c.date)) out[who] = c.date;
+    });
+  });
+  return Object.entries(out).map(([name, date]) => ({ name, date })).sort((a, b) => b.date.localeCompare(a.date));
+}
+const overlapText = list => list.map(o => `${o.name} (${ago(o.date)})`).join(', ');
+// le date delle cene finiscono anche nel contatore "volte fatta" delle pizze
+async function syncMade(before, after) {
+  const changed = new Set();
+  const otherHas = (pid, date) => cene.some(c => c.date === date && c.pizzas.includes(pid));
+  if (before) before.pizzas.forEach(pid => {
+    if (after && after.date === before.date && after.pizzas.includes(pid)) return;
+    const p = pizzas.find(x => x.id === pid);
+    if (p && !otherHas(pid, before.date)) { const i = p.made.lastIndexOf(before.date); if (i >= 0) { p.made.splice(i, 1); changed.add(p); } }
+  });
+  if (after) after.pizzas.forEach(pid => {
+    const p = pizzas.find(x => x.id === pid);
+    if (p && !p.made.includes(after.date)) { p.made.push(after.date); p.made.sort(); changed.add(p); }
+  });
+  if (changed.size) await DB.putMany([...changed]);
+}
+function renderCene() {
+  $('totalCene').textContent = cene.length ? `(${cene.length})` : '';
+  const q = $('qc').value.trim().toLowerCase();
+  const list = cene.filter(c => !q || (c.title + ' ' + c.guests.join(' ') + ' ' + c.pizzas.map(id => pizzaNameOf(c, id)).join(' ') + ' ' + c.other).toLowerCase().includes(q))
+    .sort((a, b) => b.date.localeCompare(a.date) || b.created - a.created);
+  $('listCene').innerHTML = list.length ? list.map(c => `<button class="dcard" data-cena="${c.id}">
+      <div class="dt">${esc(fmtDate(c.date))}${c.title ? `<small>${esc(c.title)}</small>` : ''}</div>
+      ${c.guests.length ? `<div class="dl">👥 <b>${esc(c.guests.join(', '))}</b></div>` : ''}
+      ${c.pizzas.length ? `<div class="dl">🍕 ${esc(c.pizzas.map(id => pizzaNameOf(c, id)).join(' · '))}</div>` : ''}
+      ${c.other ? `<div class="dl">🍽️ ${esc(c.other)}</div>` : ''}
+    </button>`).join('')
+    : `<div class="empty"><div>🍽️</div>${cene.length ? 'Nessuna cena trovata.' : 'Nessuna cena salvata.<br>Tocca <b>+</b> per aggiungere la prima.'}</div>`;
+}
+
+let cd = null; // cena in modifica
+function openCena(c) {
+  cd = c ? JSON.parse(JSON.stringify(c)) : cleanCena({ date: today() });
+  cd._new = !c;
+  openModal(`
+    <button class="x" data-close aria-label="Chiudi">✕</button>
+    <h2>${cd._new ? 'Nuova cena' : 'Modifica cena'}</h2>
+    <label class="lbl" for="cDate">Data</label>
+    <input class="inp" type="date" id="cDate" value="${cd.date}">
+    <label class="lbl" for="cTitle">Titolo (facoltativo)</label>
+    <input class="inp" id="cTitle" value="${esc(cd.title)}" placeholder="Es. Compleanno di Anna" autocomplete="off">
+    <span class="lbl">Chi c'è</span>
+    <div class="chips guestchips" id="cGuests" style="flex-wrap:wrap"></div>
+    <div class="addrow"><input class="inp" id="cNewGuest" placeholder="Aggiungi una persona" autocomplete="off" enterkeyhint="done"><button class="btn" data-addguest>Aggiungi</button></div>
+    <span class="lbl">Pizze servite</span>
+    <div class="selpz" id="cSel"></div>
+    <input class="inp" id="cPizzaQ" type="search" placeholder="Cerca una pizza da aggiungere…" autocomplete="off">
+    <label class="chk"><input type="checkbox" id="cOnlyNew" checked> Prima quelle che queste persone non hanno mai mangiato</label>
+    <div class="picker" id="cPicker"></div>
+    <label class="lbl" for="cOther">Altro servito (facoltativo)</label>
+    <textarea class="inp" id="cOther" rows="2" placeholder="Antipasti, dolci, vino…">${esc(cd.other)}</textarea>
+    <label class="lbl" for="cNotes">Note</label>
+    <textarea class="inp" id="cNotes" rows="2" placeholder="Cosa è piaciuto, cosa cambiare…">${esc(cd.notes)}</textarea>
+    <button class="btn" data-savecena>Salva cena</button>
+    ${cd._new ? '<button class="btn sec" data-close>Annulla</button>' : '<button class="btn danger" data-delcena>Elimina cena</button>'}`);
+  renderCenaGuests(); renderCenaSel(); renderPicker();
+}
+function readCena() {
+  cd.date = $('cDate').value || today();
+  cd.title = $('cTitle').value.trim();
+  cd.other = $('cOther').value.trim();
+  cd.notes = $('cNotes').value.trim();
+}
+function renderCenaGuests() {
+  const people = knownPeople();
+  cd.guests.forEach(g => { if (!people.some(p => sameName(p, g))) people.unshift(g); });
+  $('cGuests').innerHTML = people.length
+    ? people.map(p => `<button class="chip${cd.guests.some(g => sameName(g, p)) ? ' on' : ''}" data-guest="${esc(p)}">${esc(p)}</button>`).join('')
+    : '<span class="help" style="margin:0">Aggiungi le persone qui sotto: la prossima volta le ritrovi qui.</span>';
+}
+function renderCenaSel() {
+  $('cSel').innerHTML = cd.pizzas.length ? cd.pizzas.map(id => {
+    const ov = overlap(id, cd.guests, cd.id);
+    return `<span class="${ov.length ? 'warn' : ''}" title="${ov.length ? 'Già mangiata da ' + esc(overlapText(ov)) : ''}">${ov.length ? '⚠️ ' : ''}${esc(pizzaNameOf(cd, id))}<button data-unpick="${id}" aria-label="Togli">✕</button></span>`;
+  }).join('') : '<span class="help" style="margin:0">Nessuna pizza scelta.</span>';
+}
+function renderPicker() {
+  const q = ($('cPizzaQ').value || '').trim().toLowerCase();
+  const onlyNew = $('cOnlyNew').checked;
+  const list = pizzas.filter(p => !q || (p.name + ' ' + p.ingredients.join(' ')).toLowerCase().includes(q))
+    .map(p => ({ p, ov: overlap(p.id, cd.guests, cd.id), inSeason: !p.seasons.length || p.seasons.includes(nowSeason()) }));
+  list.sort((a, b) => (onlyNew ? ((a.ov.length > 0) - (b.ov.length > 0)) || (a.ov.length - b.ov.length) : 0)
+    || (b.inSeason - a.inSeason) || (b.p.fav - a.p.fav) || (b.p.rating - a.p.rating) || a.p.name.localeCompare(b.p.name, 'it'));
+  $('cPicker').innerHTML = list.slice(0, 60).map(({ p, ov }) => {
+    const sel = cd.pizzas.includes(p.id);
+    const info = !cd.guests.length ? `<small>${esc(p.ingredients.filter(i => !BASE_INGS.includes(i)).join(', '))}</small>`
+      : ov.length ? `<small class="w">⚠️ Già mangiata da ${esc(overlapText(ov))}</small>` : `<small class="n">✨ Nuova per tutti</small>`;
+    return `<button class="prow${sel ? ' sel' : ''}" data-pick="${p.id}">
+      <span class="thumb">${p.image ? `<img src="${p.image}" alt="" loading="lazy">` : '🍕'}</span>
+      <span class="pn"><b>${esc(p.name)}</b>${info}</span><span class="add">${sel ? '✓' : '+'}</span></button>`;
+  }).join('') || '<p class="help" style="padding:10px">Nessuna pizza trovata.</p>';
+}
+async function saveCena() {
+  readCena();
+  if (!cd.pizzas.length && !cd.guests.length) return toast('Aggiungi almeno una persona o una pizza');
+  const warn = cd.pizzas.map(id => ({ id, ov: overlap(id, cd.guests, cd.id) })).filter(x => x.ov.length);
+  if (warn.length && !confirm('Attenzione, alcune pizze le hanno già mangiate:\n\n' + warn.map(w => `• ${pizzaNameOf(cd, w.id)}: ${overlapText(w.ov)}`).join('\n') + '\n\nSalvo lo stesso?')) return;
+  const isNew = cd._new; delete cd._new;
+  cd.pizzas.forEach(id => { const p = pizzas.find(x => x.id === id); if (p) cd.pizzaNames[id] = p.name; });
+  const c = cleanCena({ ...cd, updated: Date.now() });
+  const before = cene.find(x => x.id === c.id);
+  cene = cene.filter(x => x.id !== c.id).concat(c);
+  await DB.putCena(c);
+  await syncMade(before, c);
+  cd = null; closeModal(); renderAll(); toast(isNew ? 'Cena salvata 🍽️' : 'Cena aggiornata');
+}
+async function deleteCena() {
+  if (!confirm('Eliminare questa cena?')) return;
+  const before = cene.find(x => x.id === cd.id);
+  cene = cene.filter(x => x.id !== cd.id);
+  await DB.delCena(cd.id);
+  await syncMade(before, null);
+  cd = null; closeModal(); renderAll(); toast('Cena eliminata');
+}
+function setView(v) {
+  view = v;
+  document.querySelectorAll('.view').forEach(b => b.classList.toggle('on', b.dataset.view === v));
+  $('v-pizze').classList.toggle('hidden', v !== 'pizze');
+  $('searchPizze').classList.toggle('hidden', v !== 'pizze');
+  $('v-cene').classList.toggle('hidden', v !== 'cene');
+  $('add').setAttribute('aria-label', v === 'cene' ? 'Nuova cena' : 'Nuova pizza');
+  window.scrollTo(0, 0);
+}
+function renderAll() { render(); renderCene(); }
+
 /* ================= Finestre ================= */
 function openModal(html) {
   closeModal();
@@ -444,8 +684,8 @@ function openDetail(id) {
   const base = p.ingredients.filter(i => BASE_INGS.includes(i)), main = p.ingredients.filter(i => !BASE_INGS.includes(i));
   const hist = p.made.slice(-5).reverse().map(d => new Date(d).toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: 'numeric' }));
   openModal(`
+    <button class="x on-photo" data-close aria-label="Chiudi">✕</button>
     <div class="d-photo">${p.image ? `<img src="${p.image}" alt="">` : '🍕'}</div>
-    <button class="x" data-close aria-label="Chiudi">✕</button>
     <h2 class="d-name">${esc(p.name)}</h2>
     <div class="badges">
       <span class="badge ${p.category}">${p.category === 'Rossa' ? '🔴 Rossa' : '⚪ Bianca'}</span>
@@ -463,6 +703,8 @@ function openDetail(id) {
       <span class="t">${p.made.length ? `volte fatta<br>ultima: <b>${ago(lastMade(p))}</b>` : 'Non l\'hai<br>ancora segnata'}</span>
       <button data-madetoday>🍕 Fatta oggi</button>
     </div>
+    ${(() => { const sv = cene.filter(c => c.pizzas.includes(p.id)).sort((a, b) => b.date.localeCompare(a.date));
+       return sv.length ? `<span class="lbl">Servita nelle cene (${sv.length})</span><div class="served">${sv.slice(0, 6).map(c => `<div><b>${esc(fmtDate(c.date))}</b>${c.title ? ' · ' + esc(c.title) : ''}${c.guests.length ? '<br>👥 ' + esc(c.guests.join(', ')) : ''}</div>`).join('')}</div>` : ''; })()}
     ${hist.length ? `<p class="history">Ultime volte: ${hist.join(' · ')} ${p.made.length ? '<button data-undomade>annulla l\'ultima</button>' : ''}</p>` : ''}
     <div class="two">
       <button class="btn sec" data-edit>✏️ Modifica</button>
@@ -532,15 +774,16 @@ function openMenu() {
     <div class="stat"><span>Pizze nell'archivio</span><b>${pizzas.length}</b></div>
     <div class="stat"><span>Con foto</span><b>${photos}</b></div>
     <div class="stat"><span>Pizze sfornate segnate</span><b>${made}</b></div>
+    <div class="stat"><span>Cene salvate</span><b>${cene.length}</b></div>
     ${top && top.made.length ? `<div class="stat"><span>La più fatta</span><b>${esc(top.name)} (${top.made.length})</b></div>` : ''}
     <button class="btn green" data-export>⬇️ Salva un backup</button>
-    <p class="help">Crea un file con tutte le pizze, foto comprese. Tienilo su Drive, iCloud o mandalo a te stesso: ti serve se cambi telefono o se il browser cancella i dati.</p>
+    <p class="help">Crea un file con tutte le pizze (foto comprese) e le cene. Tienilo su Drive, iCloud o mandalo a te stesso: ti serve se cambi telefono o se il browser cancella i dati.</p>
     <button class="btn sec" data-import>⬆️ Carica un backup</button>
-    <p class="help">Aggiunge le pizze del file a quelle che hai; quelle già presenti vengono aggiornate.</p>
+    <p class="help">Aggiunge pizze e cene del file a quelle che hai; quelle già presenti vengono aggiornate.</p>
     <button class="btn sec" data-sharelist>💬 Condividi l'elenco delle pizze</button>`);
 }
 async function exportBackup() {
-  const data = JSON.stringify({ app: 'le-mie-pizze', version: 1, exported: new Date().toISOString(), pizzas }, null, 1);
+  const data = JSON.stringify({ app: 'le-mie-pizze', version: 2, exported: new Date().toISOString(), pizzas, cene }, null, 1);
   const name = `pizze-backup-${today()}.json`;
   const file = new File([data], name, { type: 'application/json' });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -561,16 +804,24 @@ async function importBackup(file) {
     let added = 0, updated = 0;
     // stessa pizza = stesso codice oppure stesso nome: viene aggiornata, non duplicata
     const key = s => s.toLowerCase().replace(/\s+/g, ' ').trim();
-    const removed = [];
+    const removed = [], idMap = {};
     incoming.forEach(p => {
       let i = pizzas.findIndex(x => x.id === p.id);
       if (i < 0) i = pizzas.findIndex(x => key(x.name) === key(p.name));
-      if (i >= 0) { if (pizzas[i].id !== p.id) removed.push(pizzas[i].id); pizzas[i] = p; updated++; }
+      if (i >= 0) { if (pizzas[i].id !== p.id) { removed.push(pizzas[i].id); idMap[pizzas[i].id] = p.id; } pizzas[i] = p; updated++; }
       else { pizzas.push(p); added++; }
     });
     await DB.run('readwrite', s => { removed.forEach(id => s.delete(id)); incoming.forEach(p => s.put(p)); });
-    closeModal(); render();
-    toast(`Backup caricato: ${added} nuove, ${updated} aggiornate`);
+    // cene: quelle già sul telefono seguono i nuovi codici delle pizze; quelle del file si aggiungono o aggiornano
+    cene.forEach(c => { c.pizzas = c.pizzas.map(id => idMap[id] || id); });
+    let cAdded = 0;
+    (Array.isArray(d.cene) ? d.cene : []).map(cleanCena).forEach(c => {
+      const i = cene.findIndex(x => x.id === c.id);
+      if (i >= 0) cene[i] = c; else { cene.push(c); cAdded++; }
+    });
+    await DB.putCene(cene);
+    closeModal(); renderAll();
+    toast(`Backup caricato: ${added} pizze nuove, ${updated} aggiornate${cAdded ? `, ${cAdded} cene` : ''}`);
   } catch (e) { alert('Questo file non sembra un backup delle pizze.'); }
 }
 function shareList() {
@@ -587,7 +838,22 @@ document.addEventListener('click', async e => {
   if (t.id === 'modal') { if (e.target === t) closeModal(); return; }
   const d = t.dataset;
 
-  if (t.id === 'add') return openEdit(null);
+  if (t.id === 'add') return view === 'cene' ? openCena(null) : openEdit(null);
+  if (d.view) return setView(d.view);
+  if (d.cena) return openCena(cene.find(c => c.id === d.cena));
+  if (d.guest != null && cd) {
+    const has = cd.guests.find(g => sameName(g, d.guest));
+    cd.guests = has ? cd.guests.filter(g => g !== has) : [...cd.guests, d.guest];
+    t.classList.toggle('on'); renderCenaSel(); return renderPicker();
+  }
+  if (d.addguest != null && cd) return addGuest();
+  if (d.pick && cd) {
+    cd.pizzas = cd.pizzas.includes(d.pick) ? cd.pizzas.filter(x => x !== d.pick) : [...cd.pizzas, d.pick];
+    renderCenaSel(); return renderPicker();
+  }
+  if (d.unpick && cd) { cd.pizzas = cd.pizzas.filter(x => x !== d.unpick); renderCenaSel(); return renderPicker(); }
+  if (d.savecena != null && cd) return saveCena();
+  if (d.delcena != null && cd) return deleteCena();
   if (t.id === 'openMenu') return openMenu();
   if (t.id === 'clearQ') { $('q').value = ''; F.q = ''; $('clearQ').classList.add('hidden'); return render(); }
   if (t.id === 'ingToggle') { $('ingPanel').classList.toggle('hidden'); return; }
@@ -608,7 +874,7 @@ document.addEventListener('click', async e => {
   if (d.delete != null && current) {
     if (!confirm(`Eliminare "${current.name}"?`)) return;
     pizzas = pizzas.filter(x => x.id !== current.id);
-    await DB.del(current.id); closeModal(); render(); toast('Pizza eliminata'); return;
+    await DB.del(current.id); closeModal(); renderAll(); toast('Pizza eliminata'); return;
   }
 
   // modifica
@@ -625,7 +891,7 @@ document.addEventListener('click', async e => {
     const p = clean(draft);
     if (isNew) p.created = Date.now();
     await savePizza(p);
-    closeModal(); toast(isNew ? 'Pizza aggiunta' : 'Modifiche salvate');
+    closeModal(); renderCene(); toast(isNew ? 'Pizza aggiunta' : 'Modifiche salvate');
     return;
   }
 
@@ -646,14 +912,25 @@ document.addEventListener('change', async e => {
   if (e.target.id === 'importFile' && e.target.files[0]) { await importBackup(e.target.files[0]); e.target.value = ''; }
   if (e.target.id === 'sort') { F.sort = e.target.value; try { localStorage.setItem('pizzeSort', F.sort); } catch (er) {} render(); }
 });
+function addGuest() {
+  const v = $('cNewGuest').value.trim();
+  if (!v) return;
+  if (!cd.guests.some(g => sameName(g, v))) cd.guests.push(v);
+  $('cNewGuest').value = '';
+  renderCenaGuests(); renderCenaSel(); renderPicker();
+}
+document.addEventListener('input', e => { if (e.target.id === 'cPizzaQ') renderPicker(); });
+document.addEventListener('change', e => { if (e.target.id === 'cOnlyNew') renderPicker(); });
+document.addEventListener('keydown', e => { if (e.target.id === 'cNewGuest' && e.key === 'Enter') { e.preventDefault(); addGuest(); } });
+$('qc').addEventListener('input', renderCene);
 $('q').addEventListener('input', e => { F.q = e.target.value.trim(); $('clearQ').classList.toggle('hidden', !F.q); render(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 
 /* ================= Avvio ================= */
 (async () => {
   $('sort').value = F.sort;
-  try { await loadAll(); } catch (e) { alert('Il browser non permette di salvare i dati (modalità privata?).'); }
-  render();
+  try { await loadAll(); } catch (e) { console.error(e); alert('Il browser non permette di salvare i dati (modalità privata?).'); }
+  renderAll();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 })();
 })();

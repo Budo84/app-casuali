@@ -1,8 +1,15 @@
 # 🍕 Le mie pizze
 
-Archivio delle pizze che faccio: nome, base rossa/bianca, stagione, ingredienti, note, foto, voto, preferite e quante volte l'ho fatta.
+Archivio delle pizze che faccio e delle cene in cui le servo.
 
-- I dati restano sul telefono (IndexedDB, c'è spazio anche per le foto) e l'app funziona offline.
-- **⋯ → Salva un backup** crea un file con tutte le pizze e le foto. Per passare a un altro telefono: apri l'app sul nuovo telefono e usa **Carica un backup**.
-- Le pizze salvate con la versione precedente vengono recuperate in automatico al primo avvio.
-- Dopo una modifica ai file, cambia `pizza-app-v4` in `sw.js` (es. `v5`).
+**Pizze**: nome, base rossa/bianca, stagione, ingredienti, note, foto, voto, preferite e quante volte l'ho fatta. Ricerca anche nelle note, filtro per ingredienti e per stagione.
+
+**Cene**: data, chi c'era, pizze servite, altro servito e note. Quando prepari una cena nuova e scegli chi viene, l'app:
+- segna ⚠️ le pizze che qualcuno di loro ha già mangiato (con chi e quanto tempo fa);
+- propone per prime quelle nuove per tutti, di stagione, preferite e col voto più alto;
+- chiede conferma se salvi una cena con pizze già mangiate.
+Le cene contano anche come "volte fatta" nella scheda di ogni pizza, che mostra in quali cene è stata servita.
+
+**💾 Backup**: crea un file con pizze, foto e cene. Su un altro telefono: *Carica un backup* (nessun doppione).
+I dati restano sul telefono (IndexedDB) e l'app funziona offline.
+Dopo una modifica ai file, cambia `pizza-app-v6` in `sw.js` (es. `v7`).
