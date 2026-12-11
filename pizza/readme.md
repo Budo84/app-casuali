@@ -12,4 +12,4 @@ Le cene contano anche come "volte fatta" nella scheda di ogni pizza, che mostra 
 
 **💾 Backup**: crea un file con pizze, foto e cene. Su un altro telefono: *Carica un backup* (nessun doppione).
 I dati restano sul telefono (IndexedDB) e l'app funziona offline.
-Dopo una modifica ai file, cambia `pizza-app-v6` in `sw.js` (es. `v7`).
+Dopo una modifica ai file, cambia `pizza-app-v7` in `sw.js` (es. `v7`).

@@ -323,7 +323,28 @@ Base bianca, carciofi alla romana, pancetta tesa, saba|Bianca|carciofi,pancetta,
 
 const SEASONS = ['Primavera', 'Estate', 'Autunno', 'Inverno'];
 const SEASON_ICON = { Primavera: '🌸', Estate: '☀️', Autunno: '🍂', Inverno: '❄️' };
-const BASE_INGS = ['olio', 'sale'];               // non mostrati nelle schede (ci sono quasi sempre)
+const BASE_INGS = ['olio', 'sale'];
+// ingredienti di stagione → stagioni in cui si trovano (usato per proporre le stagioni delle pizze)
+const SEASONAL = {
+  'zucca': ['Autunno', 'Inverno'], 'fiori di zucca': ['Primavera', 'Estate'], 'zucchine': ['Primavera', 'Estate'],
+  'asparagi': ['Primavera'], 'fave': ['Primavera'], 'piselli': ['Primavera'], 'carciofi': ['Inverno', 'Primavera'],
+  'cicoria': ['Autunno', 'Inverno'], 'cime di rapa': ['Autunno', 'Inverno'], 'broccoletti': ['Autunno', 'Inverno'],
+  'friarielli': ['Autunno', 'Inverno'], 'puntarelle': ['Inverno'], 'scarola': ['Autunno', 'Inverno'], 'bieta': ['Autunno', 'Inverno'],
+  'radicchio': ['Autunno', 'Inverno'], 'cavolfiore': ['Autunno', 'Inverno'], 'verza': ['Autunno', 'Inverno'], 'castagne': ['Autunno'],
+  'mela': ['Autunno', 'Inverno'], 'pere': ['Autunno', 'Inverno'], 'fichi': ['Estate'],
+  'peperoni': ['Estate'], 'peperoni cornetti': ['Estate'], 'melanzane': ['Estate'], 'pomodorini': ['Estate']
+};
+function guessSeasons(p) {
+  const set = new Set();
+  p.ingredients.forEach(i => (SEASONAL[i] || []).forEach(x => set.add(x)));
+  return SEASONS.filter(x => set.has(x));
+}
+// alle pizze senza stagione assegna quelle dei loro ingredienti; ritorna quelle cambiate
+function autoSeasons(list) {
+  const changed = [];
+  list.forEach(p => { if (!p.seasons.length) { const g = guessSeasons(p); if (g.length) { p.seasons = g; changed.push(p); } } });
+  return changed;
+}               // non mostrati nelle schede (ci sono quasi sempre)
 const TYPO = { parmigliano: 'parmigiano', peperonicino: 'peperoncino', fior: 'fior di latte', ciasculo: 'ciauscolo', nduia: 'nduja', bufala: 'mozzarella di bufala' };
 
 const $ = id => document.getElementById(id);
@@ -409,8 +430,15 @@ async function loadAll() {
         const [name, category, ings] = l.split('|');
         return clean({ name, category, ingredients: ings, created: Date.now() - i });
       });
+      autoSeasons(pizzas);
       await DB.putMany(pizzas);
     }
+  }
+  // una volta sola: le pizze già salvate senza stagione ricevono quelle dei loro ingredienti
+  if (!localStorage.getItem('pizzeStagioniAuto')) {
+    const ch = autoSeasons(pizzas);
+    if (ch.length) { await DB.putMany(ch); setTimeout(() => toast(`🍂 Stagioni assegnate a ${ch.length} pizze in base agli ingredienti`), 600); }
+    try { localStorage.setItem('pizzeStagioniAuto', '1'); } catch (e) {}
   }
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
 }
@@ -780,7 +808,9 @@ function openMenu() {
     <p class="help">Crea un file con tutte le pizze (foto comprese) e le cene. Tienilo su Drive, iCloud o mandalo a te stesso: ti serve se cambi telefono o se il browser cancella i dati.</p>
     <button class="btn sec" data-import>⬆️ Carica un backup</button>
     <p class="help">Aggiunge pizze e cene del file a quelle che hai; quelle già presenti vengono aggiornate.</p>
-    <button class="btn sec" data-sharelist>💬 Condividi l'elenco delle pizze</button>`);
+    <button class="btn sec" data-sharelist>💬 Condividi l'elenco delle pizze</button>
+    <button class="btn sec" data-autoseasons>🍂 Proponi le stagioni dagli ingredienti</button>
+    <p class="help">Vale solo per le pizze senza stagione: quelle che hai già impostato non vengono toccate.</p>`);
 }
 async function exportBackup() {
   const data = JSON.stringify({ app: 'le-mie-pizze', version: 2, exported: new Date().toISOString(), pizzas, cene }, null, 1);
@@ -887,6 +917,10 @@ document.addEventListener('click', async e => {
   if (d.save != null) {
     readEdit();
     if (!draft.name) { $('eName').focus(); return toast('Scrivi il nome della pizza'); }
+    if (!draft.seasons.length) {
+      const g = guessSeasons(clean(draft));
+      if (g.length && confirm(`Gli ingredienti fanno pensare a: ${g.join(', ')}.\nVuoi segnare queste stagioni? (Annulla = tutto l'anno)`)) draft.seasons = g;
+    }
     const isNew = draft._new; delete draft._new;
     const p = clean(draft);
     if (isNew) p.created = Date.now();
@@ -899,6 +933,12 @@ document.addEventListener('click', async e => {
   if (d.export != null) return exportBackup();
   if (d.import != null) return $('importFile').click();
   if (d.sharelist != null) return shareList();
+  if (d.autoseasons != null) {
+    const ch = autoSeasons(pizzas);
+    if (ch.length) await DB.putMany(ch);
+    closeModal(); render();
+    return toast(ch.length ? `🍂 Stagioni assegnate a ${ch.length} pizze` : 'Nessuna pizza senza stagione con ingredienti di stagione');
+  }
 });
 
 document.addEventListener('change', async e => {
