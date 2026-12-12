@@ -167,8 +167,35 @@
   .served { font-size: 14px; }
   .served div { padding: 6px 0; border-bottom: 1px dashed var(--line); }
   .served div:last-child { border-bottom: 0; }
+  .views .view { padding: 9px 4px; font-size: 14px; white-space: nowrap; }
+  .icard { border-left-color: #8D6E63; }
+  .calc { background: #FFF8EE; border: 1.5px solid #F1DFC3; border-radius: 16px; padding: 12px 14px; margin-top: 12px; }
+  .calc-in { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .calc-in .lbl { margin-top: 0; }
+  .step { display: flex; align-items: center; gap: 4px; }
+  .step button { flex: none; width: 40px; height: 44px; border-radius: 11px; background: #fff; border: 1.5px solid var(--line); font-size: 22px; font-weight: 800; }
+  .step input { width: 100%; min-width: 0; text-align: center; padding: 11px 4px; border-radius: 11px; border: 1.5px solid var(--line); font-size: 18px; font-weight: 800; background: #fff; }
+  .kbig { display: flex; justify-content: space-between; align-items: baseline; margin-top: 12px; padding: 12px 14px; background: #fff; border-radius: 12px; }
+  .kbig span { font-weight: 800; font-size: 17px; }
+  .kbig b { font-size: 30px; color: var(--red); }
+  .krow { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 4px; border-bottom: 1px solid #F1DFC3; font-size: 16px; }
+  .krow span { font-weight: 700; }
+  .krow small { display: block; font-weight: 500; color: var(--muted); font-size: 12.5px; }
+  .krow b { font-size: 19px; white-space: nowrap; }
+  .krow.sub { padding: 4px 4px 4px 18px; font-size: 14px; border-bottom: 0; }
+  .krow.sub b { font-size: 15px; }
+  .krow.tot { border-bottom: 0; color: var(--muted); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .flour { display: flex; gap: 6px; margin-bottom: 6px; align-items: center; }
+  .flour .inp { flex: 1; min-width: 0; }
+  .flour .inp.w { flex: none; width: 70px; text-align: center; }
+  .fdel { flex: none; width: 32px; height: 32px; border-radius: 50%; background: #F4EDE6; color: var(--red); }
+  .small-btn { margin-top: 2px; padding: 10px; font-size: 14px; }
   /* telefoni piccoli */
   @media (max-width: 380px) {
+    .views .view { font-size: 13px; }
+    .views .view small { display: none; }
+    .flour .inp.w { width: 58px; }
     .bar h1 { font-size: 18px; }
     .bar h1 small { display: none; }
     .tools, .list { padding-left: 10px; padding-right: 10px; }
@@ -202,6 +229,7 @@
   <nav class="views">
     <button class="view on" data-view="pizze">🍕 Pizze <small id="total"></small></button>
     <button class="view" data-view="cene">🍽️ Cene <small id="totalCene"></small></button>
+    <button class="view" data-view="impasti">🥣 Impasti <small id="totalImpasti"></small></button>
   </nav>
   <div class="search" id="searchPizze">
     <input id="q" type="search" placeholder="Cerca pizza, ingrediente, nota…" autocomplete="off">
@@ -236,6 +264,12 @@
     <p class="help" style="margin:8px 2px 0">Salva le cene che fai: quando ne prepari una nuova, l'app ti avvisa se a chi viene hai già fatto quella pizza.</p>
   </div>
   <main class="list" id="listCene"></main>
+</div>
+<div id="v-impasti" class="hidden">
+  <div class="tools">
+    <p class="help" style="margin:4px 2px 0">Le tue ricette di impasto. Apri un impasto, scegli quanti panetti e di che peso: l'app calcola farina, acqua, sale e lievito.</p>
+  </div>
+  <main class="list" id="listImpasti"></main>
 </div>
 <button class="fab" id="add" aria-label="Aggiungi">+</button>
 <div id="toast"></div>
@@ -358,11 +392,12 @@ const DB = {
   db: null,
   open() {
     return new Promise((res, rej) => {
-      const r = indexedDB.open('pizzeDB', 2);
+      const r = indexedDB.open('pizzeDB', 3);
       r.onupgradeneeded = () => {
         const db = r.result;
         if (!db.objectStoreNames.contains('pizze')) db.createObjectStore('pizze', { keyPath: 'id' });
         if (!db.objectStoreNames.contains('cene')) db.createObjectStore('cene', { keyPath: 'id' });
+        if (!db.objectStoreNames.contains('impasti')) db.createObjectStore('impasti', { keyPath: 'id' });
       };
       r.onsuccess = () => { this.db = r.result; res(); };
       r.onerror = () => rej(r.error);
@@ -385,7 +420,11 @@ const DB = {
   allCene() { return this.run('readonly', s => s.getAll(), 'cene'); },
   putCena(c) { return this.run('readwrite', s => s.put(c), 'cene'); },
   putCene(list) { return this.run('readwrite', s => { list.forEach(c => s.put(c)); }, 'cene'); },
-  delCena(id) { return this.run('readwrite', s => s.delete(id), 'cene'); }
+  delCena(id) { return this.run('readwrite', s => s.delete(id), 'cene'); },
+  allImpasti() { return this.run('readonly', s => s.getAll(), 'impasti'); },
+  putImpasto(x) { return this.run('readwrite', s => s.put(x), 'impasti'); },
+  putImpasti(list) { return this.run('readwrite', s => { list.forEach(x => s.put(x)); }, 'impasti'); },
+  delImpasto(id) { return this.run('readwrite', s => s.delete(id), 'impasti'); }
 };
 
 // Normalizza una pizza (anche quelle del vecchio formato)
@@ -414,6 +453,7 @@ let pizzas = [], cene = [];
 async function loadAll() {
   await DB.open();
   cene = (await DB.allCene()).map(cleanCena);
+  impasti = (await DB.allImpasti()).map(cleanImpasto);
   pizzas = (await DB.all()).map(clean);
   if (!pizzas.length) {
     // 1) prova a recuperare i dati della versione precedente
@@ -683,10 +723,227 @@ function setView(v) {
   $('v-pizze').classList.toggle('hidden', v !== 'pizze');
   $('searchPizze').classList.toggle('hidden', v !== 'pizze');
   $('v-cene').classList.toggle('hidden', v !== 'cene');
-  $('add').setAttribute('aria-label', v === 'cene' ? 'Nuova cena' : 'Nuova pizza');
+  $('v-impasti').classList.toggle('hidden', v !== 'impasti');
+  $('add').setAttribute('aria-label', v === 'cene' ? 'Nuova cena' : v === 'impasti' ? 'Nuovo impasto' : 'Nuova pizza');
   window.scrollTo(0, 0);
 }
-function renderAll() { render(); renderCene(); }
+function renderAll() { render(); renderCene(); renderImpasti(); }
+
+/* ================= Impasti e calcolatore ================= */
+const TIPI_IMPASTO = ['Napoletana', 'Contemporanea', 'Teglia', 'Pala', 'Focaccia', 'Altro'];
+const LIEVITI = ['Lievito di birra fresco', 'Lievito di birra secco', 'Lievito madre', 'Altro'];
+// valori tipici, usati come suggerimento quando crei un impasto nuovo
+const TIPICI = {
+  Napoletana: { hydration: 62, salt: 2.8, yeast: 0.2, oil: 0, balls: 6, weight: 260 },
+  Contemporanea: { hydration: 70, salt: 2.8, yeast: 0.2, oil: 0, balls: 6, weight: 280 },
+  Teglia: { hydration: 80, salt: 2.5, yeast: 0.3, oil: 2, balls: 1, weight: 1100 },
+  Pala: { hydration: 78, salt: 2.5, yeast: 0.3, oil: 1, balls: 2, weight: 600 },
+  Focaccia: { hydration: 75, salt: 2.5, yeast: 1, oil: 3, balls: 1, weight: 800 },
+  Altro: { hydration: 65, salt: 2.5, yeast: 0.5, oil: 0, balls: 4, weight: 250 }
+};
+let impasti = [];
+const num = (v, d = 0) => { const n = parseFloat(String(v ?? '').replace(',', '.')); return isNaN(n) ? d : n; };
+// valore per i campi da modificare: senza separatore delle migliaia ("1100", non "1.100")
+const inV = n => String(Math.round(num(n) * 100) / 100).replace('.', ',');
+const fmtN = (n, dec = 0) => Number(n).toLocaleString('it-IT', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+// grammi leggibili: niente decimali sopra i 10 g, uno o due sotto (lievito, sale)
+const fmtG = g => g >= 10 ? fmtN(Math.round(g)) : g >= 1 ? fmtN(Math.round(g * 10) / 10, 1) : fmtN(Math.round(g * 100) / 100, 2);
+
+function cleanImpasto(x) {
+  x = x || {};
+  let flours = Array.isArray(x.flours) && x.flours.length ? x.flours : [{ brand: '', w: '', pct: 100 }];
+  flours = flours.map(f => ({ brand: String(f.brand || '').trim(), w: f.w === '' || f.w == null ? '' : num(f.w), pct: num(f.pct, 100) }));
+  const type = TIPI_IMPASTO.includes(x.type) ? x.type : 'Napoletana';
+  const t = TIPICI[type];
+  return {
+    id: String(x.id || uid()), name: String(x.name || '').trim(), type, flours,
+    hydration: num(x.hydration, t.hydration), salt: num(x.salt, t.salt),
+    yeastType: LIEVITI.includes(x.yeastType) ? x.yeastType : LIEVITI[0], yeast: num(x.yeast, t.yeast),
+    oil: num(x.oil, 0), balls: Math.max(1, Math.round(num(x.balls, t.balls))), weight: num(x.weight, t.weight),
+    method: String(x.method || ''), notes: String(x.notes || ''),
+    created: x.created || Date.now(), updated: x.updated || Date.now()
+  };
+}
+const flourW = im => {   // W della miscela (media pesata), se tutte le farine hanno la W
+  const fs = im.flours.filter(f => f.pct > 0);
+  if (!fs.length || fs.some(f => f.w === '' || !f.w)) return fs.length === 1 && fs[0].w ? fs[0].w : null;
+  const tot = fs.reduce((s, f) => s + f.pct, 0) || 1;
+  return Math.round(fs.reduce((s, f) => s + f.w * f.pct, 0) / tot);
+};
+const flourLabel = im => im.flours.filter(f => f.brand || f.w).map(f => `${f.brand || 'farina'}${f.w ? ' W' + f.w : ''}${im.flours.length > 1 ? ' ' + fmtN(f.pct) + '%' : ''}`).join(' + ');
+
+// IL CALCOLO: peso totale = panetti × peso (+ scarto); farina = totale / (1 + idratazione + sale + lievito + olio)
+function calcola(im, balls, weight, scarto) {
+  const total = balls * weight * (1 + (scarto || 0) / 100);
+  const h = im.hydration / 100, s = im.salt / 100, y = im.yeast / 100, o = im.oil / 100;
+  const flour = total / (1 + h + s + y + o);
+  const sumPct = im.flours.reduce((a, f) => a + f.pct, 0) || 100;
+  return {
+    total, flour, water: flour * h, salt: flour * s, yeast: flour * y, oil: flour * o,
+    split: im.flours.map(f => ({ ...f, g: flour * f.pct / sumPct }))
+  };
+}
+
+function renderImpasti() {
+  $('totalImpasti').textContent = impasti.length ? `(${impasti.length})` : '';
+  const list = [...impasti].sort((a, b) => b.updated - a.updated);
+  $('listImpasti').innerHTML = list.length ? list.map(im => {
+    const w = flourW(im);
+    return `<button class="dcard icard" data-impasto="${im.id}">
+      <div class="dt">${esc(im.name || im.type)}<small>${esc(im.type)}</small></div>
+      <div class="dl">💧 <b>${fmtN(im.hydration, im.hydration % 1 ? 1 : 0)}%</b>${w ? ` · W <b>${w}</b>` : ''} · 🧂 ${fmtN(im.salt, 1)}% · 🦠 ${fmtN(im.yeast, 2)}%</div>
+      ${flourLabel(im) ? `<div class="dl">🌾 ${esc(flourLabel(im))}</div>` : ''}
+      <div class="dl">🔵 ${im.balls} × ${fmtN(im.weight)} g</div>
+    </button>`;
+  }).join('') : `<div class="empty"><div>🥣</div>Nessun impasto salvato.<br>Tocca <b>+</b> per creare il primo: inserisci farina, idratazione, lievito e sale e l'app ti calcola le dosi.</div>`;
+}
+
+// ---- scheda impasto con calcolatore ----
+let curImp = null;
+function openImpasto(id) {
+  const im = impasti.find(x => x.id === id); if (!im) return;
+  curImp = im;
+  const w = flourW(im);
+  openModal(`
+    <button class="x" data-close aria-label="Chiudi">✕</button>
+    <h2>${esc(im.name || im.type)}</h2>
+    <div class="badges" style="margin-top:-4px">
+      <span class="badge">${esc(im.type)}</span>
+      <span class="badge">💧 ${fmtN(im.hydration, im.hydration % 1 ? 1 : 0)}%</span>
+      ${w ? `<span class="badge">W ${w}</span>` : ''}
+      <span class="badge">🦠 ${esc(im.yeastType.replace('Lievito di birra', 'LdB'))}</span>
+    </div>
+    ${flourLabel(im) ? `<p class="help" style="margin-top:8px">🌾 ${esc(flourLabel(im))}</p>` : ''}
+    <div class="calc">
+      <div class="calc-in">
+        <div><label class="lbl" for="kBalls">Panetti</label>
+          <div class="step"><button data-kstep="-1" aria-label="Meno">−</button><input id="kBalls" inputmode="numeric" value="${im.balls}"><button data-kstep="1" aria-label="Più">+</button></div></div>
+        <div><label class="lbl" for="kWeight">Peso panetto (g)</label><input class="inp" id="kWeight" inputmode="decimal" value="${inV(im.weight)}"></div>
+      </div>
+      <label class="chk"><input type="checkbox" id="kScarto"> Aggiungi il 3% per l'impasto che resta nella ciotola</label>
+      <div id="kOut"></div>
+    </div>
+    ${im.method ? `<span class="lbl">Procedimento e lievitazione</span><div class="notes">${esc(im.method)}</div>` : ''}
+    ${im.notes ? `<span class="lbl">Note</span><div class="notes">${esc(im.notes)}</div>` : ''}
+    <div class="two">
+      <button class="btn sec" data-kshare>💬 Condividi</button>
+      <button class="btn sec" data-kedit>✏️ Modifica</button>
+    </div>
+    <div class="two">
+      <button class="btn sec" data-kcopy>📄 Duplica</button>
+      <button class="btn danger" data-kdel>Elimina</button>
+    </div>`);
+  renderCalc();
+}
+function calcInputs() {
+  return { balls: Math.max(1, Math.round(num($('kBalls').value, 1))), weight: Math.max(1, num($('kWeight').value, curImp.weight)), scarto: $('kScarto').checked ? 3 : 0 };
+}
+function renderCalc() {
+  if (!curImp || !$('kOut')) return;
+  const { balls, weight, scarto } = calcInputs();
+  const r = calcola(curImp, balls, weight, scarto);
+  const row = (ico, name, g, extra) => `<div class="krow"><span>${ico} ${name}${extra ? `<small>${extra}</small>` : ''}</span><b>${fmtG(g)} g</b></div>`;
+  let yeastAlt = '';
+  if (curImp.yeastType === 'Lievito di birra fresco') yeastAlt = `= ${fmtG(r.yeast / 3)} g di lievito secco`;
+  if (curImp.yeastType === 'Lievito di birra secco') yeastAlt = `= ${fmtG(r.yeast * 3)} g di lievito fresco`;
+  $('kOut').innerHTML = `
+    <div class="kbig"><span>🌾 Farina</span><b>${fmtG(r.flour)} g</b></div>
+    ${r.split.length > 1 ? r.split.map(f => `<div class="krow sub"><span>${esc(f.brand || 'farina')}${f.w ? ' W' + f.w : ''} (${fmtN(f.pct)}%)</span><b>${fmtG(f.g)} g</b></div>`).join('') : ''}
+    ${row('💧', 'Acqua', r.water, `${fmtN(curImp.hydration, curImp.hydration % 1 ? 1 : 0)}%`)}
+    ${row('🧂', 'Sale', r.salt, `${fmtN(curImp.salt, 1)}%`)}
+    ${row('🦠', esc(curImp.yeastType), r.yeast, `${fmtN(curImp.yeast, 2)}%${yeastAlt ? ' · ' + yeastAlt : ''}`)}
+    ${curImp.oil ? row('🫒', 'Olio', r.oil, `${fmtN(curImp.oil, 1)}%`) : ''}
+    <div class="krow tot"><span>Totale impasto</span><b>${fmtG(r.total)} g</b></div>
+    <p class="help">${balls} panetti da ${fmtN(weight)} g${scarto ? ' + 3% di scarto' : ''}. Percentuali calcolate sul peso della farina.</p>`;
+}
+function shareImpasto() {
+  const { balls, weight, scarto } = calcInputs(), im = curImp, r = calcola(im, balls, weight, scarto);
+  const lines = [`🍕 *${im.name || im.type}* (${im.type})`, `${balls} panetti da ${fmtN(weight)} g`, '',
+    `🌾 Farina: ${fmtG(r.flour)} g${flourLabel(im) ? ' – ' + flourLabel(im) : ''}`,
+    ...(r.split.length > 1 ? r.split.map(f => `   • ${f.brand || 'farina'}: ${fmtG(f.g)} g`) : []),
+    `💧 Acqua: ${fmtG(r.water)} g (${fmtN(im.hydration, 1)}%)`, `🧂 Sale: ${fmtG(r.salt)} g`,
+    `🦠 ${im.yeastType}: ${fmtG(r.yeast)} g`, ...(im.oil ? [`🫒 Olio: ${fmtG(r.oil)} g`] : []),
+    ...(im.method ? ['', im.method] : [])];
+  const txt = lines.join('\n');
+  if (navigator.share) navigator.share({ text: txt }).catch(() => {}); else window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(txt), '_blank');
+}
+
+// ---- modifica impasto ----
+let di = null;
+function openImpastoEdit(im, asNew) {
+  di = im ? JSON.parse(JSON.stringify(im)) : cleanImpasto({ type: 'Napoletana' });
+  di._new = asNew || !im;
+  openModal(`
+    <button class="x" data-close aria-label="Chiudi">✕</button>
+    <h2>${di._new ? 'Nuovo impasto' : 'Modifica impasto'}</h2>
+    <label class="lbl" for="iName">Nome</label>
+    <input class="inp" id="iName" value="${esc(di.name)}" placeholder="Es. Napoletana 24 ore in frigo" autocomplete="off">
+    <span class="lbl">Tipologia di pizza</span>
+    <div class="chips" style="flex-wrap:wrap" id="iType">${TIPI_IMPASTO.map(t => `<button class="chip${di.type === t ? ' on' : ''}" data-itype="${t}">${t}</button>`).join('')}</div>
+    <span class="lbl">Farina</span>
+    <div id="iFlours"></div>
+    <button class="btn sec small-btn" data-addflour>+ Aggiungi un'altra farina (miscela)</button>
+    <div class="grid2">
+      <div><label class="lbl" for="iHyd">Idratazione %</label><input class="inp" id="iHyd" inputmode="decimal" value="${inV(di.hydration)}"></div>
+      <div><label class="lbl" for="iSalt">Sale % sulla farina</label><input class="inp" id="iSalt" inputmode="decimal" value="${inV(di.salt)}"></div>
+    </div>
+    <p class="help">Idratazione = acqua ÷ farina. Sale: 2,5–3% vuol dire 25–30 g per kg di farina.</p>
+    <label class="lbl" for="iYType">Lievito</label>
+    <select class="inp" id="iYType">${LIEVITI.map(l => `<option${di.yeastType === l ? ' selected' : ''}>${l}</option>`).join('')}</select>
+    <div class="grid2">
+      <div><label class="lbl" for="iYeast">Lievito % sulla farina</label><input class="inp" id="iYeast" inputmode="decimal" value="${inV(di.yeast)}"></div>
+      <div><label class="lbl" for="iOil">Olio % (facoltativo)</label><input class="inp" id="iOil" inputmode="decimal" value="${di.oil ? inV(di.oil) : ''}" placeholder="0"></div>
+    </div>
+    <p class="help">Lievito di birra fresco: 0,1–0,3% per lunghe lievitazioni, 1–2% per impasti in giornata. Secco: un terzo del fresco. Lievito madre: 10–30%.</p>
+    <div class="grid2">
+      <div><label class="lbl" for="iBalls">Panetti di solito</label><input class="inp" id="iBalls" inputmode="numeric" value="${di.balls}"></div>
+      <div><label class="lbl" for="iWeight">Peso panetto (g)</label><input class="inp" id="iWeight" inputmode="decimal" value="${inV(di.weight)}"></div>
+    </div>
+    <label class="lbl" for="iMethod">Procedimento e lievitazione</label>
+    <textarea class="inp" id="iMethod" rows="4" placeholder="Es. 24 h in frigo a 4 °C, staglio, 6 h a temperatura ambiente…">${esc(di.method)}</textarea>
+    <label class="lbl" for="iNotes">Note</label>
+    <textarea class="inp" id="iNotes" rows="2" placeholder="Com'è venuta, cosa cambiare…">${esc(di.notes)}</textarea>
+    <button class="btn" data-isave>Salva impasto</button>
+    <button class="btn sec" data-close>Annulla</button>`);
+  renderFlours();
+}
+function renderFlours() {
+  const many = di.flours.length > 1;
+  $('iFlours').innerHTML = di.flours.map((f, i) => `<div class="flour">
+      <input class="inp" data-fl="${i}" data-k="brand" value="${esc(f.brand)}" placeholder="Marca e tipo, es. Caputo Pizzeria" autocomplete="off">
+      <input class="inp w" data-fl="${i}" data-k="w" inputmode="numeric" value="${f.w === '' ? '' : f.w}" placeholder="W">
+      ${many ? `<input class="inp w" data-fl="${i}" data-k="pct" inputmode="decimal" value="${inV(f.pct)}" placeholder="%"><button class="fdel" data-delflour="${i}" aria-label="Togli">✕</button>` : ''}
+    </div>`).join('') + (many ? `<p class="help" id="flourSum"></p>` : '');
+  updateFlourSum();
+}
+function updateFlourSum() {
+  const el = $('flourSum'); if (!el) return;
+  const sum = di.flours.reduce((s, f) => s + num(f.pct), 0);
+  el.innerHTML = sum === 100 ? `Totale 100% ✓${flourW(di) ? ` · W della miscela: <b>${flourW(di)}</b>` : ''}` : `<span style="color:var(--red)">Le percentuali devono fare 100 (ora ${fmtN(sum)}).</span>`;
+}
+function readImpasto() {
+  di.name = $('iName').value.trim();
+  di.hydration = num($('iHyd').value, di.hydration); di.salt = num($('iSalt').value, di.salt);
+  di.yeastType = $('iYType').value; di.yeast = num($('iYeast').value, di.yeast); di.oil = num($('iOil').value, 0);
+  di.balls = Math.max(1, Math.round(num($('iBalls').value, di.balls))); di.weight = num($('iWeight').value, di.weight);
+  di.method = $('iMethod').value.trim(); di.notes = $('iNotes').value.trim();
+}
+async function saveImpasto() {
+  readImpasto();
+  if (di.flours.length > 1 && Math.abs(di.flours.reduce((s, f) => s + num(f.pct), 0) - 100) > 0.01) return toast('Le percentuali delle farine devono fare 100');
+  if (di.hydration <= 0 || di.hydration > 120) return toast('Controlla l\'idratazione');
+  const isNew = di._new; delete di._new;
+  const im = cleanImpasto({ ...di, updated: Date.now(), created: isNew ? Date.now() : di.created });
+  impasti = impasti.filter(x => x.id !== im.id).concat(im);
+  await DB.putImpasto(im);
+  di = null; renderImpasti(); openImpasto(im.id); toast(isNew ? 'Impasto salvato 🥣' : 'Impasto aggiornato');
+}
+async function deleteImpasto() {
+  if (!confirm(`Eliminare l'impasto "${curImp.name || curImp.type}"?`)) return;
+  impasti = impasti.filter(x => x.id !== curImp.id);
+  await DB.delImpasto(curImp.id);
+  curImp = null; closeModal(); renderImpasti(); toast('Impasto eliminato');
+}
 
 /* ================= Finestre ================= */
 function openModal(html) {
@@ -803,17 +1060,18 @@ function openMenu() {
     <div class="stat"><span>Con foto</span><b>${photos}</b></div>
     <div class="stat"><span>Pizze sfornate segnate</span><b>${made}</b></div>
     <div class="stat"><span>Cene salvate</span><b>${cene.length}</b></div>
+    <div class="stat"><span>Impasti salvati</span><b>${impasti.length}</b></div>
     ${top && top.made.length ? `<div class="stat"><span>La più fatta</span><b>${esc(top.name)} (${top.made.length})</b></div>` : ''}
     <button class="btn green" data-export>⬇️ Salva un backup</button>
-    <p class="help">Crea un file con tutte le pizze (foto comprese) e le cene. Tienilo su Drive, iCloud o mandalo a te stesso: ti serve se cambi telefono o se il browser cancella i dati.</p>
+    <p class="help">Crea un file con tutte le pizze (foto comprese), le cene e gli impasti. Tienilo su Drive, iCloud o mandalo a te stesso: ti serve se cambi telefono o se il browser cancella i dati.</p>
     <button class="btn sec" data-import>⬆️ Carica un backup</button>
-    <p class="help">Aggiunge pizze e cene del file a quelle che hai; quelle già presenti vengono aggiornate.</p>
+    <p class="help">Aggiunge pizze, cene e impasti del file a quelli che hai; quelli già presenti vengono aggiornati.</p>
     <button class="btn sec" data-sharelist>💬 Condividi l'elenco delle pizze</button>
     <button class="btn sec" data-autoseasons>🍂 Proponi le stagioni dagli ingredienti</button>
     <p class="help">Vale solo per le pizze senza stagione: quelle che hai già impostato non vengono toccate.</p>`);
 }
 async function exportBackup() {
-  const data = JSON.stringify({ app: 'le-mie-pizze', version: 2, exported: new Date().toISOString(), pizzas, cene }, null, 1);
+  const data = JSON.stringify({ app: 'le-mie-pizze', version: 3, exported: new Date().toISOString(), pizzas, cene, impasti }, null, 1);
   const name = `pizze-backup-${today()}.json`;
   const file = new File([data], name, { type: 'application/json' });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -850,8 +1108,14 @@ async function importBackup(file) {
       if (i >= 0) cene[i] = c; else { cene.push(c); cAdded++; }
     });
     await DB.putCene(cene);
+    let iAdded = 0;
+    (Array.isArray(d.impasti) ? d.impasti : []).map(cleanImpasto).forEach(x => {
+      const i = impasti.findIndex(y => y.id === x.id);
+      if (i >= 0) impasti[i] = x; else { impasti.push(x); iAdded++; }
+    });
+    await DB.putImpasti(impasti);
     closeModal(); renderAll();
-    toast(`Backup caricato: ${added} pizze nuove, ${updated} aggiornate${cAdded ? `, ${cAdded} cene` : ''}`);
+    toast(`Backup caricato: ${added} pizze nuove, ${updated} aggiornate${cAdded ? `, ${cAdded} cene` : ''}${iAdded ? `, ${iAdded} impasti` : ''}`);
   } catch (e) { alert('Questo file non sembra un backup delle pizze.'); }
 }
 function shareList() {
@@ -868,7 +1132,32 @@ document.addEventListener('click', async e => {
   if (t.id === 'modal') { if (e.target === t) closeModal(); return; }
   const d = t.dataset;
 
-  if (t.id === 'add') return view === 'cene' ? openCena(null) : openEdit(null);
+  if (t.id === 'add') return view === 'cene' ? openCena(null) : view === 'impasti' ? openImpastoEdit(null) : openEdit(null);
+  if (d.impasto) return openImpasto(d.impasto);
+  if (d.kstep && curImp) { $('kBalls').value = Math.max(1, Math.round(num($('kBalls').value, 1)) + +d.kstep); return renderCalc(); }
+  if (d.kshare != null && curImp) return shareImpasto();
+  if (d.kedit != null && curImp) return openImpastoEdit(curImp);
+  if (d.kcopy != null && curImp) return openImpastoEdit(cleanImpasto({ ...curImp, id: uid(), name: (curImp.name || curImp.type) + ' (copia)' }), true);
+  if (d.kdel != null && curImp) return deleteImpasto();
+  if (d.itype && di) {
+    const prev = TIPICI[di.type], next = TIPICI[d.itype];
+    readImpasto();
+    // se i valori sono ancora quelli tipici della tipologia di prima, propone quelli della nuova
+    if (di._new) ['hydration', 'salt', 'yeast', 'oil', 'balls', 'weight'].forEach(k => { if (di[k] === prev[k]) di[k] = next[k]; });
+    di.type = d.itype; return openImpastoEdit(di, di._new);
+  }
+  if (d.addflour != null && di) {
+    readImpasto();
+    if (di.flours.length === 1) di.flours[0].pct = 80;
+    di.flours.push({ brand: '', w: '', pct: Math.max(0, 100 - di.flours.reduce((s, f) => s + num(f.pct), 0)) });
+    return renderFlours();
+  }
+  if (d.delflour != null && di) {
+    di.flours.splice(+d.delflour, 1);
+    if (di.flours.length === 1) di.flours[0].pct = 100;
+    return renderFlours();
+  }
+  if (d.isave != null && di) return saveImpasto();
   if (d.view) return setView(d.view);
   if (d.cena) return openCena(cene.find(c => c.id === d.cena));
   if (d.guest != null && cd) {
@@ -959,8 +1248,13 @@ function addGuest() {
   $('cNewGuest').value = '';
   renderCenaGuests(); renderCenaSel(); renderPicker();
 }
-document.addEventListener('input', e => { if (e.target.id === 'cPizzaQ') renderPicker(); });
-document.addEventListener('change', e => { if (e.target.id === 'cOnlyNew') renderPicker(); });
+document.addEventListener('input', e => {
+  if (e.target.id === 'cPizzaQ') renderPicker();
+  if (e.target.id === 'kBalls' || e.target.id === 'kWeight') renderCalc();
+  const fl = e.target.dataset && e.target.dataset.fl;
+  if (fl != null && di && di.flours[+fl]) { const k = e.target.dataset.k; di.flours[+fl][k] = k === 'brand' ? e.target.value : (e.target.value.trim() === '' ? '' : num(e.target.value)); updateFlourSum(); }
+});
+document.addEventListener('change', e => { if (e.target.id === 'cOnlyNew') renderPicker(); if (e.target.id === 'kScarto') renderCalc(); });
 document.addEventListener('keydown', e => { if (e.target.id === 'cNewGuest' && e.key === 'Enter') { e.preventDefault(); addGuest(); } });
 $('qc').addEventListener('input', renderCene);
 $('q').addEventListener('input', e => { F.q = e.target.value.trim(); $('clearQ').classList.toggle('hidden', !F.q); render(); });
