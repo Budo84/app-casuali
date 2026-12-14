@@ -1,5 +1,5 @@
 {
-    "data_aggiornamento": "07/12/2026 17:50",
+    "data_aggiornamento": "14/12/2026 22:21",
     "database_ricette": {
         "mediterranea": {
             "colazione": [
@@ -46,15 +46,15 @@
                 {
                     "title": "Buondì Croccante con Vallè e Nettarine Caramellate",
                     "ingredients": [
-                        "BUONDI CLASSICO 6 pz 198 g",
-                        "VALLE' NATURALMENTE MARGARINA 250 g",
-                        "NETTARINE A POLPA GIALLA"
+                        "Brioche",
+                        "Margarina",
+                        "Pesche nettarine"
                     ]
                 },
                 {
                     "title": "Coppa di ricotta montata, scorza d'arancia e crumble di Macine al miele",
                     "ingredients": [
-                        "MACINE MULINO BIANCO 700g/800g",
+                        "Biscotti",
                         "Ricotta di pecora fresca",
                         "Scorza di arancia non trattata",
                         "Miele millefiori",
@@ -64,15 +64,49 @@
                 {
                     "title": "Parfait di Cereali al Cioccolato, Anguria e Yogurt Greco",
                     "ingredients": [
-                        "CEREALI CIOCCOLATO FITNESS NESTLÉ latte/fondente 50g",
-                        "Angurie nere midi Kokomero 150g (a cubetti)",
+                        "Cereali al cioccolato",
+                        "Angurie nere midi Kokomero 150g",
                         "Yogurt greco naturale 150g",
                         "Miele d'acacia 1 cucchiaio",
                         "Foglie di menta fresca per guarnire"
                     ]
+                },
+                {
+                    "title": "Bruschetta dolce con ricotta fichi e miele",
+                    "ingredients": [
+                        "Pane casereccio",
+                        "Ricotta vaccina",
+                        "Fichi freschi",
+                        "Miele millefiori",
+                        "Gherigli di noci"
+                    ],
+                    "added": "2026-12-14"
+                },
+                {
+                    "title": "Ciambellone soffice all'olio extravergine e agrumi",
+                    "ingredients": [
+                        "Farina di grano tenero",
+                        "Zucchero semolato",
+                        "Uova",
+                        "Olio extravergine d'oliva",
+                        "Scorza di limone",
+                        "Scorza d'arancia",
+                        "Lievito per dolci",
+                        "Latte intero"
+                    ],
+                    "added": "2026-12-14"
                 }
             ],
             "pranzo": [
+                {
+                    "title": "Pizza di budo",
+                    "ingredients": [
+                        "Farina",
+                        "Acqua",
+                        "Olio"
+                    ],
+                    "isCustom": true
+                },
                 {
                     "title": "Pasta al Pomodoro e Basilico",
                     "ingredients": [
@@ -131,15 +165,6 @@
                     ]
                 },
                 {
-                    "title": "Pizza di budo",
-                    "ingredients": [
-                        "Farina",
-                        "acqua",
-                        "olio"
-                    ],
-                    "isCustom": true
-                },
-                {
                     "title": "Platessa Mediterranea al Forno con Capperi e Olive, sfumata al Sagrantino",
                     "ingredients": [
                         "Filetti di Platessa del Pacifico Conad",
@@ -157,8 +182,8 @@
                 {
                     "title": "Salento Breeze: Insalata Fresca di Bresaola, Speck e Olive di Itrana",
                     "ingredients": [
-                        "RIGAMONTI CARPACCIO DI BRESAOLA 90G",
-                        "KING'S GRANSPECK CON FESA all'etto",
+                        "Carpaccio di bresaola",
+                        "Speck",
                         "Olive in Salamoia Sapori & Dintorni Conad di Itrana/Bella di Cerignola/Nocellara di Sicilia intere 290g",
                         "Olio Extra Vergine di Oliva Sapori & Dintorni Conad 1L",
                         "Pomodorini ciliegino",
@@ -168,7 +193,7 @@
                         "Origano siciliano",
                         "Sale marino",
                         "Pepe nero macinato fresco",
-                        "Acqua Bio Sorgente Monte Cimone 1,5L (servita fredda)"
+                        "Acqua Bio Sorgente Monte Cimone 1,5L"
                     ]
                 },
                 {
@@ -187,15 +212,15 @@
                     "ingredients": [
                         "Fettine scelte di vitella",
                         "Ortoetruria pomodori secchi",
-                        "PIANTA BASILICO",
+                        "Basilico",
                         "Grano Saraceno",
-                        "pomodorini",
-                        "cetrioli",
-                        "olive taggiasche",
-                        "olio extra vergine d'oliva",
-                        "rosmarino fresco",
-                        "sale marino",
-                        "pepe nero"
+                        "Pomodorini",
+                        "Cetrioli",
+                        "Olive taggiasche",
+                        "Olio extra vergine d'oliva",
+                        "Rosmarino fresco",
+                        "Sale marino",
+                        "Pepe nero"
                     ]
                 },
                 {
@@ -211,10 +236,10 @@
                 {
                     "title": "Eliche Barilla al Bronzo con Fiordicotto croccante e crema di Pisellini Primavera",
                     "ingredients": [
-                        "BARILLA PASTA DI SEMOLA AL BRONZO",
-                        "FIORUCCI FIORDICOTTO",
+                        "Pasta",
+                        "Prosciutto cotto",
                         "Pisellini Primavera Findus",
-                        "VINO MANCINI VERMENTINO GALLURA DOCG",
+                        "Vermentino",
                         "Olio EVO",
                         "Scalogno"
                     ]
@@ -222,9 +247,9 @@
                 {
                     "title": "Saltimbocca di Suino alla Birra e Alici",
                     "ingredients": [
-                        "FETTINE SUINO",
+                        "Fettine di maiale",
                         "RIZZOLI Filetti di alici in olio di girasole",
-                        "BIRRA CORONA extra/zero 33cl",
+                        "Birra",
                         "Salvia fresca",
                         "Farina 00"
                     ]
@@ -247,8 +272,8 @@
                     "title": "Insalata Mediterranea di Burrata, Carciofi e Olive su Crostino Aromatizzato",
                     "ingredients": [
                         "Nonno Nanni Burrata",
-                        "CONSERVE COSTANZA carciofi a metà 200g",
-                        "CONSERVE COSTANZA olive varie ricette",
+                        "Carciofi sott'olio",
+                        "Olive sott'olio",
                         "Pomodorini datterini",
                         "Rucola selvatica",
                         "Pane tostato integrale",
@@ -262,8 +287,8 @@
                 {
                     "title": "Insalata Mediterranea di Salmone Fresco e Verdure Grigliate",
                     "ingredients": [
-                        "SASHIMI DI SALMONE SAPORI & IDEE CONAD limone e pepe rosa 100g",
-                        "I GRIGLIATI SOTTOLIO CONAD (es. melanzane e zucchine)",
+                        "Salmone",
+                        "Verdure grigliate sott'olio",
                         "Misticanza fresca",
                         "Pomodorini datterini",
                         "Olive taggiasche",
@@ -278,9 +303,9 @@
                     "title": "Insalata di Faro Perla con Tonno Mare Aperto, Carciofi e Olive Taggiasche",
                     "ingredients": [
                         "Faro Perla precotto",
-                        "TONNO MARE APERTO all'olio di oliva",
-                        "CONSERVE COSTANZA carciofi a metà",
-                        "CONSERVE COSTANZA olive Taggiasche denocciolate",
+                        "Tonno all'olio di oliva",
+                        "Carciofi sott'olio",
+                        "Olive taggiasche denocciolate",
                         "Pomodorini gialli e rossi",
                         "Cetrioli freschi",
                         "Rucola selvatica",
@@ -294,8 +319,8 @@
                 {
                     "title": "Insalata Rinfrescante di Salmone Sockeye e Agrumi",
                     "ingredients": [
-                        "SALMONE SELVAGGIO D'ALASKA SOCKEYE ICELANDER affumicato 100g",
-                        "Misto di insalata verde (es. rucola, spinacino)",
+                        "Salmone affumicato",
+                        "Misto di insalata verde",
                         "Arance a fette",
                         "Pompelmo rosa a spicchi",
                         "Olive taggiasche denocciolate",
@@ -308,7 +333,7 @@
                 {
                     "title": "Focaccine Mediterranee con Cacio e Pomodorini Secchi",
                     "ingredients": [
-                        "MISCELA DI FARINE PER PIZZA CONAD 1kg",
+                        "Farina per pizza",
                         "Acqua tiepida",
                         "Lievito di birra fresco",
                         "Olio extra vergine d'oliva",
@@ -321,13 +346,13 @@
                 {
                     "title": "Polpette di Manzo al Muller Thurgau e Erbe Fini",
                     "ingredients": [
-                        "CARNE DI BOVINO CONAD in gelatina 6x90g (usata come base per polpette)",
-                        "ANTICHI MAESTRI Formaggio grattugiato italiano",
+                        "Carne in scatola",
+                        "Formaggio grattugiato",
                         "Uovo",
-                        "Pangrattato (senza glutine se preferibile)",
+                        "Pangrattato",
                         "Prezzemolo tritato",
                         "Aglio tritato",
-                        "VINO MULLER THURGAU TRENTINO DOC COSTALTA 75cl",
+                        "Muller Thurgau",
                         "Brodo vegetale",
                         "Olio extra vergine d'oliva",
                         "Sale, pepe"
@@ -336,11 +361,11 @@
                 {
                     "title": "Insalata Mediterranea Ricca con Prosciutto Cotto e Mais",
                     "ingredients": [
-                        "Merenda Unduetris! Citterio Prosciutto Cotto (100g, a cubetti)",
-                        "Mais Valfrutta (160g, scolato)",
-                        "Olive nere o verdi Costanza (50g, snocciolate)",
-                        "Pomodori Secchi di Calabria Sapori & Dintorni Conad (30g, tritati)",
-                        "Foglie miste di insalata (es. rucola, spinacino)",
+                        "Merenda Unduetris! Citterio Prosciutto Cotto",
+                        "Mais Valfrutta",
+                        "Olive nere o verdi Costanza",
+                        "Pomodori Secchi di Calabria Sapori & Dintorni Conad",
+                        "Foglie miste di insalata",
                         "Olio d'oliva extra vergine",
                         "Aceto balsamico",
                         "Sale",
@@ -350,8 +375,8 @@
                 {
                     "title": "Carpaccio caldo di bresaola con coulis di pomodoro al basilico e burrata",
                     "ingredients": [
-                        "BRESAOLA DELLA VALTELLINA IGP RIGAMONTI punta d'anca 70g",
-                        "PASSATA DI POMODORO CONAD classica 700g",
+                        "Bresaola",
+                        "Passata di pomodoro",
                         "Burrata pugliese",
                         "Basilico fresco",
                         "Olio extravergine d'oliva"
@@ -361,9 +386,9 @@
                     "title": "Risotto al Müller Thurgau con Fagiolini Boby e Scaglie di Antichi Maestri",
                     "ingredients": [
                         "Riso Carnaroli",
-                        "VINO MULLER THURGAU TRENTINO DOC COSTALTA",
-                        "FAGIOLINI BOBY",
-                        "ANTICHI MAESTRI Formaggio grattugiato italiano",
+                        "Muller Thurgau",
+                        "Fagiolini",
+                        "Formaggio grattugiato",
                         "Brodo vegetale",
                         "Burro"
                     ]
@@ -379,29 +404,29 @@
                         "50g olive taggiasche denocciolate",
                         "2 cucchiai olio extra vergine d'oliva",
                         "1 spicchio d'aglio",
-                        "prezzemolo fresco q.b.",
-                        "sale e pepe q.b."
+                        "Prezzemolo fresco",
+                        "Sale e pepe"
                     ]
                 },
                 {
                     "title": "Insalata di Bresaola, Anguria e Menta con Riduzione alla Birra Zero",
                     "ingredients": [
                         "Bresaola Rigamonti Blu 100g",
-                        "Angurie nere midi Kokomero 200g (a cubetti)",
-                        "BIRRA BAVARIA zero 100ml",
-                        "Menta fresca q.b.",
+                        "Angurie nere midi Kokomero 200g",
+                        "Birra analcolica",
+                        "Menta fresca",
                         "Rucola selvatica 50g",
                         "Scaglie di Parmigiano Reggiano 30g",
                         "Olio Extra Vergine d'Oliva 2 cucchiai",
-                        "Aceto Balsamico q.b."
+                        "Aceto Balsamico"
                     ]
                 },
                 {
                     "title": "Ravioli di Mare al Profumo di Agrumi e Martini Bianco",
                     "ingredients": [
-                        "PASTA FRESCA RIPIENA RANA (es. sfogliagrezza ai gamberi o ricotta e spinaci)",
-                        "SASHIMI DI SALMONE SAPORI & IDEE CONAD limone e pepe rosa (marinatura rapida)",
-                        "VERMOUTH MARTINI bianco",
+                        "Pasta fresca ripiena",
+                        "Salmone",
+                        "Vermouth bianco",
                         "Olio Classico SAGRA extra vergine di oliva",
                         "Pomodorini datterini",
                         "Scorza di limone biologico",
@@ -414,23 +439,23 @@
                     "title": "Insalata Estiva Mediterranea con Treccione Affumicato e Crema di Philadelphia al Limone",
                     "ingredients": [
                         "Insalata orientale Conad Percorso Qualità 125g",
-                        "Treccione Valvo affumicato (100g)",
-                        "Pomodorini ciliegino (150g)",
-                        "Olive taggiasche denocciolate (50g)",
-                        "Cetriolo (1 piccolo)",
-                        "Menta fresca (qualche foglia)",
-                        "PHILADELPHIA Light (100g)",
-                        "Succo di limone (2 cucchiai)",
-                        "Olio EVO (qb)",
-                        "Sale (qb)",
-                        "Pepe nero (qb)"
+                        "Treccione Valvo affumicato",
+                        "Pomodorini ciliegino",
+                        "Olive taggiasche denocciolate",
+                        "Cetriolo",
+                        "Menta fresca",
+                        "PHILADELPHIA Light",
+                        "Succo di limone",
+                        "Olio EVO",
+                        "Sale",
+                        "Pepe nero"
                     ]
                 },
                 {
                     "title": "Insalata Estiva di Bocconcini di Bufala, Pomodori Secchi e Uva al Profumo di Menta",
                     "ingredients": [
-                        "BOCCONCINI DI MOZZARELLA DI BUFALA CAMPANA SAPORI & DINTORNI CONAD 270g",
-                        "POMODORI SECCHI DI CALABRIA SAPORI & DINTORNI CONAD in olio d'oliva 270g",
+                        "Mozzarella di bufala",
+                        "Pomodori secchi sott'olio",
                         "Uva bianca Italia Conad Percorso Qualità",
                         "Menta fresca",
                         "Olio extra vergine d'oliva",
@@ -438,9 +463,44 @@
                         "Sale",
                         "Pepe nero"
                     ]
+                },
+                {
+                    "title": "Pasta corta con datterini olive taggiasche e capperi",
+                    "ingredients": [
+                        "Pasta di semola di grano duro",
+                        "Pomodorini datterini",
+                        "Olive taggiasche sott'olio",
+                        "Capperi dissalati",
+                        "Aglio fresco",
+                        "Olio extravergine d'oliva",
+                        "Basilico fresco"
+                    ],
+                    "added": "2026-12-14"
+                },
+                {
+                    "title": "Insalata di riso tiepida con tonno finocchio e limone",
+                    "ingredients": [
+                        "Riso carnaroli",
+                        "Filetti di tonno sott'olio",
+                        "Finocchio fresco",
+                        "Succo di limone",
+                        "Olio extravergine d'oliva",
+                        "Prezzemolo fresco",
+                        "Pepe nero"
+                    ],
+                    "added": "2026-12-14"
                 }
             ],
             "cena": [
+                {
+                    "title": "Pizza di budo",
+                    "ingredients": [
+                        "Farina",
+                        "Acqua",
+                        "Olio"
+                    ],
+                    "isCustom": true
+                },
                 {
                     "title": "Petto di Pollo alla Piastra",
                     "ingredients": [
@@ -499,18 +559,9 @@
                     ]
                 },
                 {
-                    "title": "Pizza di budo",
-                    "ingredients": [
-                        "Farina",
-                        "acqua",
-                        "olio"
-                    ],
-                    "isCustom": true
-                },
-                {
                     "title": "Spiedini di Mortadella, Fichi e Halloumi con Salsa Fresca al Formaggio Spalmabile",
                     "ingredients": [
-                        "Pallina di Suprema La Mortadella Fiorucci (a cubetti)",
+                        "Pallina di Suprema La Mortadella Fiorucci",
                         "Fichi freschi",
                         "Formaggio Halloumi",
                         "Zucchine",
@@ -526,23 +577,23 @@
                 {
                     "title": "Polpettine del Sud: Maiale, Menta e Olive Nocellara su Letto di Couscous",
                     "ingredients": [
-                        "MACINATO SUINO al kg",
+                        "Carne macinata di maiale",
                         "Olio Extra Vergine di Oliva Sapori & Dintorni Conad 1L",
-                        "Olive in Salamoia Sapori & Dintorni Conad di Itrana/Bella di Cerignola/Nocellara di Sicilia intere 290g (denocciolate e tritate grossolanamente)",
+                        "Olive in Salamoia Sapori & Dintorni Conad di Itrana/Bella di Cerignola/Nocellara di Sicilia intere 290g",
                         "Scorza e succo di limone bio",
                         "Menta fresca tritata",
                         "Pangrattato",
                         "Uovo medio",
                         "Sale",
                         "Pepe nero",
-                        "Brodo vegetale leggero (preparato con Acqua Bio Sorgente Monte Cimone 1,5L)",
+                        "Brodo vegetale leggero",
                         "Couscous precotto"
                     ]
                 },
                 {
                     "title": "Risotto al Vermentino con Gamberi e Pomodorini Confit",
                     "ingredients": [
-                        "Riso Carnaroli (o Arborio)",
+                        "Riso Carnaroli",
                         "Vino Mancini Vermentino Gallura DOCG 75cl",
                         "Buoni Sapori Ciliegine Vaschetta 250g",
                         "Gamberi freschi sgusciati",
@@ -557,33 +608,33 @@
                     "title": "Tortino Morbido di Mais e Formaggio Exquisa al Profumo di Menta e Basilico",
                     "ingredients": [
                         "Mais Valfrutta",
-                        "EXQUISA FORMAGGIO SENZA LATTOSIO 175 g",
-                        "PIANTA BASILICO",
-                        "uova",
-                        "farina di riso",
-                        "pane grattugiato senza glutine",
-                        "menta fresca",
-                        "olio extra vergine d'oliva",
-                        "sale",
-                        "pepe"
+                        "Formaggio spalmabile senza lattosio",
+                        "Basilico",
+                        "Uova",
+                        "Farina di riso",
+                        "Pane grattugiato senza glutine",
+                        "Menta fresca",
+                        "Olio extra vergine d'oliva",
+                        "Sale",
+                        "Pepe"
                     ]
                 },
                 {
                     "title": "Mini Burger di Spinaci su Letto di Spinaci Orogel e Mozzarella",
                     "ingredients": [
-                        "GARDEN GOURMET MINI BURGER SPINACI 160 g",
+                        "Burger vegetali",
                         "Orogel Spinaci Pronti",
                         "Ambrosi Mozzarella",
-                        "VALLE' NATURALMENTE MARGARINA 250 g"
+                        "Margarina"
                     ]
                 },
                 {
                     "title": "Scaloppine di Fiordicotto al Vermentino con Uva bianca e Mele Golden",
                     "ingredients": [
-                        "FIORUCCI FIORDICOTTO",
-                        "VINO MANCINI VERMENTINO GALLURA DOCG",
+                        "Prosciutto cotto",
+                        "Vermentino",
                         "Uva bianca",
-                        "MELINDA MELE GOLDEN DEL.",
+                        "Mele Golden",
                         "Burro",
                         "Salvia"
                     ]
@@ -591,17 +642,17 @@
                 {
                     "title": "Zuppetta di Mare e Pollo ai Peperoni Misti",
                     "ingredients": [
-                        "STRACCETTI DI POLLO",
-                        "OCEAN SEA Sugo pronto per pasta e risotti",
-                        "PEPERONI MISTI",
-                        "SANT'ANNA ACQUA SPORT 750 ml",
+                        "Straccetti di pollo",
+                        "Sugo ai frutti di mare",
+                        "Peperoni",
+                        "Acqua naturale",
                         "Aglio e Prezzemolo"
                     ]
                 },
                 {
                     "title": "Insalata di Salmone Affumicato, Fichi Freschi e Feta con Crostini all'Origano",
                     "ingredients": [
-                        "CONSILIA SALMONE AFF. SCOZ. 100g",
+                        "Salmone affumicato",
                         "Fichi Freschi",
                         "Misticanza",
                         "Feta greca",
@@ -618,7 +669,7 @@
                     "title": "Ostriche Gratinate al Profumo di Agrumi e Erbe Mediterranee",
                     "ingredients": [
                         "OSTRICHE",
-                        "Pangrattato aromatizzato (con prezzemolo e aglio)",
+                        "Pangrattato aromatizzato",
                         "Scorza di limone e arancia non trattati",
                         "OLIDÌ Olio spray per friggitrice ad aria",
                         "Vino bianco secco",
@@ -630,9 +681,9 @@
                 {
                     "title": "Risotto ai Sapori del Sud con Bocconcini di Pollo e Peperoni Grigliati",
                     "ingredients": [
-                        "RISOTTO KNORR (es. ai Funghi Porcini) 175g",
-                        "Hamburger classico di pollo 200g (tagliato a cubetti)",
-                        "I GRIGLIATI SOTTOLIO CONAD (es. peperoni e cipolle)",
+                        "Preparato per risotto",
+                        "Hamburger classico di pollo 200g",
+                        "Verdure grigliate sott'olio",
                         "Brodo vegetale",
                         "Cipolla",
                         "Vino bianco secco",
@@ -644,11 +695,11 @@
                 {
                     "title": "Fiocchi di Rana ai Gamberi e Porchetta Croccante su Crema di Ciliegino",
                     "ingredients": [
-                        "PASTA FRESCA RIPIENA RANA sfogliagrezza (es. fiocchi con gamberi)",
-                        "DELUXE Porchetta arrosto (tagliata a cubetti e rosolata)",
+                        "Pasta fresca ripiena",
+                        "DELUXE Porchetta arrosto",
                         "MUTTI Salsa pronta di pomodori ciliegini",
                         "Aglio fresco",
-                        "Peperoncino rosso (opzionale)",
+                        "Peperoncino rosso",
                         "Basilico fresco",
                         "Prezzemolo tritato",
                         "Olio extra vergine d'oliva",
@@ -658,14 +709,14 @@
                 {
                     "title": "Spiedini di Merluzzo e Sapori del Sud su Crema di Squacquerone",
                     "ingredients": [
-                        "Burger di merluzzo d'Alaska (2, tagliati a cubetti)",
-                        "Pomodori Secchi di Calabria Sapori & Dintorni Conad (50g, a striscioline)",
-                        "Carciofi a metà Costanza (100g, scolati e tagliati)",
-                        "Squacquerone di Romagna DOP Sapori & Dintorni Conad (100g)",
+                        "Burger di merluzzo d'Alaska",
+                        "Pomodori Secchi di Calabria Sapori & Dintorni Conad",
+                        "Carciofi a metà Costanza",
+                        "Squacquerone di Romagna DOP Sapori & Dintorni Conad",
                         "Olio d'oliva",
                         "Sale",
                         "Pepe",
-                        "Erbe aromatiche fresche (es. origano o timo)"
+                        "Erbe aromatiche fresche"
                     ]
                 },
                 {
@@ -682,8 +733,8 @@
                     "title": "Cotoletta Viennese farcita al Paté Toscano e Olive Verdi",
                     "ingredients": [
                         "Cotoletta alla viennese 300g",
-                        "PATÈ PER CROSTINO TOSCANO SAPORI & IDEE CONAD",
-                        "OLIVE VERDI RIPIENE LO MONACO LI CASTRI",
+                        "Patè per crostini",
+                        "Olive verdi ripiene",
                         "Pomodorini",
                         "Rucola"
                     ]
@@ -691,15 +742,15 @@
                 {
                     "title": "Involtini di Orata e Verdure con Salsa Pesto Verde e Timo",
                     "ingredients": [
-                        "1 Orata eviscerata Gastronomia di Mare (filettata)",
+                        "1 Orata eviscerata Gastronomia di Mare",
                         "90g Pesto di Pomodoro Mutti verde",
-                        "1 zucchina (tagliata a julienne)",
-                        "1 carota (tagliata a julienne)",
-                        "1/2 peperone rosso (tagliato a julienne)",
-                        "olio extra vergine d'oliva q.b.",
-                        "timo fresco q.b.",
-                        "succo di mezzo limone",
-                        "sale e pepe q.b."
+                        "1 zucchina",
+                        "1 carota",
+                        "1/2 peperone rosso",
+                        "Olio extra vergine d'oliva",
+                        "Timo fresco",
+                        "Succo di mezzo limone",
+                        "Sale e pepe"
                     ]
                 },
                 {
@@ -707,18 +758,18 @@
                     "ingredients": [
                         "VEMONDO Crunchy burger con lenticchie e spinaci 2 pezzi",
                         "Formaggio a fette emmental president/galbanone 4 fette",
-                        "Patatine al forno bocconci patate Coppola 1kg (porzione per 2 persone)",
-                        "Rosmarino fresco q.b.",
-                        "Olio Extra Vergine d'Oliva q.b.",
-                        "Sale marino q.b.",
-                        "Pepe nero macinato fresco q.b.",
-                        "Salsa allo yogurt greco e cetrioli (tzatziki leggero) 100g"
+                        "Patatine al forno bocconci patate Coppola 1kg",
+                        "Rosmarino fresco",
+                        "Olio Extra Vergine d'Oliva",
+                        "Sale marino",
+                        "Pepe nero macinato fresco",
+                        "Salsa allo yogurt greco e cetrioli 100g"
                     ]
                 },
                 {
                     "title": "Filetto di Salmone Croccante e Verdurine Mediterranee con Glassa al Crodino Arancia Rossa",
                     "ingredients": [
-                        "SASHIMI DI SALMONE SAPORI & IDEE CONAD limone e pepe rosa (cotto al forno o in padella)",
+                        "Salmone",
                         "Crodino arancia rossa",
                         "Olio Classico SAGRA extra vergine di oliva",
                         "Zucchine",
@@ -734,24 +785,24 @@
                 {
                     "title": "Polenta di Mais Morbida al Pecorino con Bon Roll Easy e Verdure Grigliate",
                     "ingredients": [
-                        "Farina di mais (per polenta, 200g)",
-                        "Brodo vegetale (1L)",
-                        "PECORINO DOLCE SARDO SAPORI & DINTORNI CONAD (50g, grattugiato)",
-                        "Bon Roll Easy (tipo pollo o tacchino, 300g)",
-                        "Zucchine (2 medie)",
-                        "Melanzane (1 media)",
-                        "Peperoni (1, colore a scelta)",
-                        "Olio EVO (qb)",
-                        "Timo fresco (qb)",
-                        "Sale (qb)",
-                        "Pepe nero (qb)"
+                        "Farina di mais",
+                        "Brodo vegetale",
+                        "Pecorino sardo",
+                        "Bon Roll Easy",
+                        "Zucchine",
+                        "Melanzane",
+                        "Peperoni",
+                        "Olio EVO",
+                        "Timo fresco",
+                        "Sale",
+                        "Pepe nero"
                     ]
                 },
                 {
                     "title": "Pollo Rosolato al Chianti con Patate Bologna Arrosto e Pomodorini Confit",
                     "ingredients": [
                         "Petto di pollo",
-                        "CORTE ALLE MURA Chianti DOCG Riserva",
+                        "Vino rosso",
                         "Patate Bologna DOP",
                         "Pomodorini ciliegino",
                         "Aglio",
@@ -760,9 +811,44 @@
                         "Sale",
                         "Pepe nero macinato"
                     ]
+                },
+                {
+                    "title": "Filetto di orata all'acqua pazza",
+                    "ingredients": [
+                        "Filetti di orata",
+                        "Pomodorini ciliegino",
+                        "Aglio fresco",
+                        "Prezzemolo fresco",
+                        "Vino bianco secco",
+                        "Olio extravergine d'oliva",
+                        "Peperoncino secco"
+                    ],
+                    "added": "2026-12-14"
+                },
+                {
+                    "title": "Bocconcini di pollo al rosmarino e limone",
+                    "ingredients": [
+                        "Petto di pollo",
+                        "Succo di limone",
+                        "Rosmarino fresco",
+                        "Aglio fresco",
+                        "Farina di grano tenero",
+                        "Olio extravergine d'oliva",
+                        "Vino bianco secco"
+                    ],
+                    "added": "2026-12-14"
                 }
             ],
             "merenda": [
+                {
+                    "title": "Pizza di budo",
+                    "ingredients": [
+                        "Farina",
+                        "Acqua",
+                        "Olio"
+                    ],
+                    "isCustom": true
+                },
                 {
                     "title": "Mela",
                     "ingredients": [
@@ -795,37 +881,28 @@
                     ]
                 },
                 {
-                    "title": "Pizza di budo",
-                    "ingredients": [
-                        "Farina",
-                        "acqua",
-                        "olio"
-                    ],
-                    "isCustom": true
-                },
-                {
                     "title": "Bruschetta Croccante con Crema di Formaggio, Melanzane Grigliate e Glassa al Sagrantino",
                     "ingredients": [
-                        "Pane integrale o di segale (per bruschetta)",
+                        "Pane integrale o di segale",
                         "Formaggio Spalmabile Conad Alimentum",
                         "Melanzane grigliate",
                         "Pomodorini confit",
                         "Basilico fresco",
-                        "Montefalco Sagrantino DOCG Miracolo Rosso Benedetti&Grigi (ridotto a glassa)",
+                        "Montefalco Sagrantino DOCG Miracolo Rosso Benedetti&Grigi",
                         "Olio EVO"
                     ]
                 },
                 {
                     "title": "Tramonto Salentino: Crostini con Tapenade di Olive e Bresaola Croccante",
                     "ingredients": [
-                        "Olive in Salamoia Sapori & Dintorni Conad di Itrana/Bella di Cerignola/Nocellara di Sicilia intere 290g (denocciolate)",
+                        "Olive in Salamoia Sapori & Dintorni Conad di Itrana/Bella di Cerignola/Nocellara di Sicilia intere 290g",
                         "Olio Extra Vergine di Oliva Sapori & Dintorni Conad 1L",
                         "Pomodori secchi sott'olio",
                         "Capperi dissalati",
                         "Uno spicchio d'aglio",
                         "Pane casereccio a fette",
-                        "RIGAMONTI CARPACCIO DI BRESAOLA 90G (leggermente scottata in padella per renderla croccante)",
-                        "Acqua Bio Sorgente Monte Cimone 1,5L (per accompagnare)"
+                        "Carpaccio di bresaola",
+                        "Acqua Bio Sorgente Monte Cimone 1,5L"
                     ]
                 },
                 {
@@ -833,31 +910,31 @@
                     "ingredients": [
                         "Pane rustico tostato",
                         "Ficacci Olive Dolci Giganti 225g",
-                        "Formaggio Feta (esterno)",
+                        "Formaggio Feta",
                         "Fage Total 450g",
                         "Olio Extra Vergine d'Oliva",
                         "Origano secco",
-                        "Peperoncino in fiocchi (opzionale)"
+                        "Peperoncino in fiocchi"
                     ]
                 },
                 {
                     "title": "Semifreddo Velato al Kefir, Mandorle Tostate e Coulis di Prugne Speziate",
                     "ingredients": [
-                        "ZYMIL KEFIR 250 g",
-                        "PRUGNE DENOCCIOLATE CONAD",
-                        "MOLINO ROSSETTO FARINA DI MANDORLE 100 g",
-                        "miele d'acacia",
-                        "cannella in polvere",
-                        "zest di limone",
-                        "menta fresca per guarnire"
+                        "Kefir",
+                        "Prugne denocciolate",
+                        "Farina di mandorle",
+                        "Miele d'acacia",
+                        "Cannella in polvere",
+                        "Zest di limone",
+                        "Menta fresca per guarnire"
                     ]
                 },
                 {
                     "title": "Crostino rustico al Taleggio e composta di Uva bianca al Tavernello",
                     "ingredients": [
-                        "TALEGGIO CADEMARTORI",
+                        "Taleggio",
                         "Uva bianca",
-                        "VINO IN BRIK TAVERNELLO bianco",
+                        "Vino bianco",
                         "Pane di Altamura",
                         "Rosmarino"
                     ]
@@ -865,8 +942,8 @@
                 {
                     "title": "Bruschetta Piccante al Tonno e Peperoni",
                     "ingredients": [
-                        "RIO MARE TONNO OLIO EXTRA VERGINE DI OLIVA - PICCANTE 3 X 65 g",
-                        "PEPERONI MISTI",
+                        "Tonno sott'olio piccante",
+                        "Peperoni",
                         "Pane casereccio",
                         "Origano"
                     ]
@@ -878,7 +955,7 @@
                         "Pane rustico a fette",
                         "Prosciutto crudo stagionato",
                         "Miele di acacia",
-                        "VENTURA ANACARDI SGUSC. TOST.SAL. 150 g",
+                        "Anacardi",
                         "Timo fresco",
                         "Olio extra vergine d'oliva"
                     ]
@@ -887,7 +964,7 @@
                     "title": "Spiedini Caprese Destrutturati con Bacon Croccante e Balsamico",
                     "ingredients": [
                         "Pomodorini ciliegino",
-                        "Mozzarella di bufala (bocconcini)",
+                        "Mozzarella di bufala",
                         "Beretta Bacon Cotto",
                         "Basilico fresco",
                         "Glassa di aceto balsamico",
@@ -898,8 +975,8 @@
                 {
                     "title": "Patatine Croccanti con Dip di Grigliati Aromatici e Menta",
                     "ingredients": [
-                        "PATATINE CONAD classiche/rustiche 6x25g",
-                        "I GRIGLIATI SOTTOLIO CONAD (es. melanzane e carciofini - per il dip)",
+                        "Patatine",
+                        "Verdure grigliate sott'olio",
                         "Yogurt greco naturale",
                         "Spicchio d'aglio",
                         "Menta fresca",
@@ -913,22 +990,22 @@
                     "title": "Cracker Protein-G con Mousse di Tonno al Limone e Cuore di Olive Nere",
                     "ingredients": [
                         "GALBUSERA Cracker Protein-G",
-                        "TONNO MARE APERTO al naturale",
+                        "Tonno al naturale",
                         "Formaggio spalmabile leggero",
                         "Scorza e succo di mezzo limone",
                         "Erba cipollina fresca tritata",
-                        "CONSERVE COSTANZA olive nere denocciolate (tritate finemente per il cuore)",
+                        "Olive nere denocciolate",
                         "Sale e pepe bianco"
                     ]
                 },
                 {
                     "title": "Fagottini di Prosciutto e Squacquerone con Funghi Trifolati",
                     "ingredients": [
-                        "Merenda Unduetris! Citterio Prosciutto Cotto (80g, affettato sottile)",
-                        "Squacquerone di Romagna DOP Sapori & Dintorni Conad (80g)",
-                        "Funghi Costanza (100g, scolati e saltati)",
+                        "Merenda Unduetris! Citterio Prosciutto Cotto",
+                        "Squacquerone di Romagna DOP Sapori & Dintorni Conad",
+                        "Funghi Costanza",
                         "Olio d'oliva",
-                        "Prezzemolo fresco (tritato)",
+                        "Prezzemolo fresco",
                         "Sale",
                         "Pepe"
                     ]
@@ -936,9 +1013,9 @@
                 {
                     "title": "Bruschetta di Kinder Brioss con Fichi Neri e Riduzione di Cocktail Zero",
                     "ingredients": [
-                        "KINDER BRIOSS latte/latte e cacao",
-                        "FICHI NERI",
-                        "BIBITE ZERO ZUCCHERI CONAD cocktail",
+                        "Brioche",
+                        "Fichi",
+                        "Bibita analcolica",
                         "Mellin Omogeneizzato alla frutta"
                     ]
                 },
@@ -948,44 +1025,65 @@
                         "2 Nettarine a polpa gialla",
                         "2 Susine di Vignola nere Sapori & Dintorni Conad",
                         "100g Gelato Senza Zuccheri Aggiunti Piacersi Conad yogurt",
-                        "30g Ringo Pavesi nocciola/cacao (sbriciolato)",
-                        "qualche fogliolina di menta fresca"
+                        "30g Ringo Pavesi nocciola/cacao",
+                        "Qualche fogliolina di menta fresca"
                     ]
                 },
                 {
                     "title": "Crostini di Fette Dorate con Patè Toscano, Pomodorini Confit e Riduzione al Martini Rosso",
                     "ingredients": [
-                        "MULINO BIANCO Fette Dorate",
-                        "PATÈ PER CROSTINO TOSCANO SAPORI & IDEE CONAD con fegatini",
-                        "VERMOUTH MARTINI rosso",
+                        "Fette biscottate",
+                        "Patè di fegatini",
+                        "Vermouth rosso",
                         "Olio Classico SAGRA extra vergine di oliva",
                         "Pomodorini ciliegino",
                         "Basilico fresco",
-                        "Zucchero (per i pomodorini confit)"
+                        "Zucchero"
                     ]
                 },
                 {
                     "title": "Gallette Mediterranee con Crema al Philadelphia, Pomodorini e Basilico",
                     "ingredients": [
-                        "GALLETTE DI MAIS BIOLOGICHE VERSO NATURA CONAD (4 gallette)",
-                        "PHILADELPHIA Light (70g)",
-                        "Pomodorini confit (50g)",
-                        "Basilico fresco (qualche foglia)",
-                        "Origano secco (un pizzico)",
-                        "Olio EVO (un filo)",
-                        "Sale (qb)",
-                        "Pepe nero (qb)"
+                        "Gallette di mais",
+                        "PHILADELPHIA Light",
+                        "Pomodorini confit",
+                        "Basilico fresco",
+                        "Origano secco",
+                        "Olio EVO",
+                        "Sale",
+                        "Pepe nero"
                     ]
                 },
                 {
                     "title": "Spiedini Freddi di Mozzarella di Bufala, Olive Taggiasche e Pomodori Secchi",
                     "ingredients": [
                         "MERIVIO Mozzarella di latte di bufala",
-                        "POMODORI SECCHI DI CALABRIA SAPORI & DINTORNI CONAD in olio d'oliva 270g",
+                        "Pomodori secchi sott'olio",
                         "Olive taggiasche denocciolate",
                         "Basilico fresco",
                         "Stuzzicadenti"
                     ]
+                },
+                {
+                    "title": "Pane casereccio pomodoro strusciato e alici",
+                    "ingredients": [
+                        "Pane casereccio",
+                        "Pomodori maturi",
+                        "Filetti di alici sott'olio",
+                        "Olio extravergine d'oliva",
+                        "Origano secco"
+                    ],
+                    "added": "2026-12-14"
+                },
+                {
+                    "title": "Coppa di pesche al limone e menta fresca",
+                    "ingredients": [
+                        "Pesche gialle",
+                        "Succo di limone",
+                        "Zucchero semolato",
+                        "Menta fresca"
+                    ],
+                    "added": "2026-12-14"
                 }
             ]
         },
@@ -1035,17 +1133,17 @@
                     "ingredients": [
                         "Yogurt greco naturale",
                         "Granola con Avena Special K",
-                        "Frutti di bosco misti (freschi o surgelati)",
+                        "Frutti di bosco misti",
                         "Miele d'acacia",
-                        "Bevanda Müllermilch Müller (gusto cacao)",
+                        "Bevanda Müllermilch Müller",
                         "Scaglie di Tavoletta di Cioccolato Lindt"
                     ]
                 },
                 {
                     "title": "Energia Verde: Smoothie di Mela, Spinaci e Tè Lipton",
                     "ingredients": [
-                        "LIPTON TE X 100 FILTRI (infuso di tè verde, raffreddato)",
-                        "Acqua Bio Sorgente Monte Cimone 1,5L (per l'infuso e lo smoothie)",
+                        "Tè verde",
+                        "Acqua Bio Sorgente Monte Cimone 1,5L",
                         "Spinaci freschi",
                         "Una mela verde",
                         "Mezza banana matura",
@@ -1058,28 +1156,28 @@
                     "ingredients": [
                         "Fage Total 450g",
                         "Kellogg's Barrette Special K 129g",
-                        "Frutta fresca di stagione (es. fragole, banane)",
-                        "Miele o sciroppo d'acero (opzionale)"
+                        "Frutta fresca di stagione",
+                        "Miele o sciroppo d'acero"
                     ]
                 },
                 {
                     "title": "Parfait Rivitalizzante di Kefir, Prugne Caramellate e Crumble di Mandorle Croccanti",
                     "ingredients": [
-                        "ZYMIL KEFIR 250 g",
-                        "PRUGNE DENOCCIOLATE CONAD",
-                        "MOLINO ROSSETTO FARINA DI MANDORLE 100 g",
-                        "miele di bosco",
-                        "zucchero di canna",
-                        "estratto di vaniglia",
-                        "cannella in polvere"
+                        "Kefir",
+                        "Prugne denocciolate",
+                        "Farina di mandorle",
+                        "Miele di bosco",
+                        "Zucchero di canna",
+                        "Estratto di vaniglia",
+                        "Cannella in polvere"
                     ]
                 },
                 {
                     "title": "Yogurt Bowl ai Baci Perugina e Nettarine",
                     "ingredients": [
                         "Parmalat Yogurt Greco",
-                        "PERUGINA BACI TUBO",
-                        "NETTARINE A POLPA GIALLA"
+                        "Cioccolatini",
+                        "Pesche nettarine"
                     ]
                 },
                 {
@@ -1087,7 +1185,7 @@
                     "ingredients": [
                         "Cloroma Latte Intero",
                         "Milk Yogurt Lampone",
-                        "MELINDA MELE GOLDEN DEL.",
+                        "Mele Golden",
                         "Farina 00",
                         "Uova",
                         "Zucchero"
@@ -1097,7 +1195,7 @@
                     "title": "Smoothie Proteico al Latte e Frutti di Bosco",
                     "ingredients": [
                         "Lando Latte ESL",
-                        "SANT'ANNA ACQUA SPORT 750 ml",
+                        "Acqua naturale",
                         "Frutti di bosco surgelati",
                         "Miele"
                     ]
@@ -1106,21 +1204,21 @@
                     "title": "Smoothie Bowl ai Fichi, Anacardi e Avena con Latte Senza Lattosio",
                     "ingredients": [
                         "Fichi Freschi",
-                        "CONSILIA LATTE MICROFILTRATO SENZA LATTOSIO PS 1 L",
+                        "Latte senza lattosio",
                         "Fiocchi d'avena",
-                        "VENTURA ANACARDI SGUSC. TOST.SAL. 150 g",
+                        "Anacardi",
                         "Semi di chia",
                         "Miele o sciroppo d'agave",
-                        "Banana (opzionale, per cremosità)"
+                        "Banana"
                     ]
                 },
                 {
                     "title": "Bowl Mattutina di Yogurt e Miele d'Arancio con Frutta e Semi",
                     "ingredients": [
-                        "MIELE DI ARANCIO SAPORI & IDEE CONAD 500g",
+                        "Miele di arancio",
                         "Yogurt greco naturale",
                         "Fiocchi d'avena",
-                        "Frutta di stagione (es. frutti di bosco, banana)",
+                        "Frutta di stagione",
                         "Semi di chia",
                         "Noci tritate"
                     ]
@@ -1128,8 +1226,8 @@
                 {
                     "title": "Biscotto-dessert Oro Ciok inzuppato nel thè deteinato alla pesca con crema allo yogurt",
                     "ingredients": [
-                        "BISCOTTI ORO CIOK SAIWA fondente 200g/classico/nocciola 250g/bianco 150g",
-                        "THÈ DETEINATO CONAD limone/pesca 25cl",
+                        "Biscotti al cioccolato",
+                        "Tè deteinato",
                         "Yogurt greco colato",
                         "Miele d'acacia",
                         "Mirtilli freschi"
@@ -1138,9 +1236,9 @@
                 {
                     "title": "Kinder Brioss 'Pain Perdu' con Crema Mellin e Limonata",
                     "ingredients": [
-                        "KINDER BRIOSS latte",
+                        "Brioche",
                         "Mellin Omogeneizzato alla mela",
-                        "BIBITE ZERO ZUCCHERI CONAD limonata",
+                        "Limonata",
                         "Latte",
                         "Zucchero a velo"
                     ]
@@ -1148,37 +1246,70 @@
                 {
                     "title": "Plumcake Morbido con Glassa al Crodino Arancia Rossa e Frutta Fresca",
                     "ingredients": [
-                        "PLUMCAKE MULINO BIANCO classico x10",
-                        "Crodino arancia rossa (ridotto a sciroppo per la glassa)",
+                        "Plumcake",
+                        "Crodino arancia rossa",
                         "Zucchero a velo",
-                        "Frutta fresca di stagione (fragole, mirtilli)",
+                        "Frutta fresca di stagione",
                         "Menta fresca"
                     ]
                 },
                 {
                     "title": "Smoothie Bowl Energetica con Frutta Fresca, Alpro e Biscotti Oro Ciok Sbriciolati",
                     "ingredients": [
-                        "BEVANDE VEGETALI ALPRO (tipo mandorla o cocco, 200ml)",
-                        "Banana congelata (1)",
-                        "Frutti di bosco misti (100g)",
-                        "Semi di chia (1 cucchiaio)",
-                        "Granola (30g)",
-                        "BISCOTTI ORO CIOK SAIWA (classico o fondente, 2-3 biscotti sbriciolati)",
-                        "Miele o sciroppo d'agave (qb)"
+                        "Bevanda vegetale",
+                        "Banana congelata",
+                        "Frutti di bosco misti",
+                        "Semi di chia",
+                        "Granola",
+                        "Biscotti al cioccolato",
+                        "Miele o sciroppo d'agave"
                     ]
                 },
                 {
                     "title": "Energy Parfait con Cereali al Cioccolato, Yogurt Greco e Uva Croccante",
                     "ingredients": [
-                        "CEREALI CIOCCOLATO FITNESS NESTLÉ latte/fondente 375g",
+                        "Cereali al cioccolato",
                         "Yogurt greco naturale",
                         "Uva bianca Italia Conad Percorso Qualità",
                         "Semi di chia",
-                        "Sciroppo d'acero (opzionale)"
+                        "Sciroppo d'acero"
                     ]
+                },
+                {
+                    "title": "Yogurt con purea di frutti di bosco e mandorle",
+                    "ingredients": [
+                        "Yogurt greco",
+                        "Mirtilli freschi",
+                        "Lamponi freschi",
+                        "Mandorle a lamelle",
+                        "Miele millefiori"
+                    ],
+                    "added": "2026-12-14"
+                },
+                {
+                    "title": "Pancake alla banana e cannella",
+                    "ingredients": [
+                        "Farina di grano tenero",
+                        "Banane mature",
+                        "Latte intero",
+                        "Uova",
+                        "Burro",
+                        "Cannella in polvere",
+                        "Lievito per dolci"
+                    ],
+                    "added": "2026-12-14"
                 }
             ],
             "pranzo": [
+                {
+                    "title": "Pizza di budo",
+                    "ingredients": [
+                        "Farina",
+                        "Acqua",
+                        "Olio"
+                    ],
+                    "isCustom": true
+                },
                 {
                     "title": "Pasta al Pesto Genovese",
                     "ingredients": [
@@ -1239,20 +1370,11 @@
                     ]
                 },
                 {
-                    "title": "Pizza di budo",
-                    "ingredients": [
-                        "Farina",
-                        "acqua",
-                        "olio"
-                    ],
-                    "isCustom": true
-                },
-                {
                     "title": "Burger Vegetariano di Ceci e Spinaci con Salsa Rosa al Formaggio Spalmabile",
                     "ingredients": [
                         "Ceci precotti",
                         "Spinaci freschi",
-                        "Pangrattato (o farina di ceci)",
+                        "Pangrattato",
                         "Cipolla rossa",
                         "Aglio",
                         "Cumino",
@@ -1273,60 +1395,60 @@
                         "Uno spicchio d'aglio",
                         "Foglie di menta fresca",
                         "Aneto fresco",
-                        "Olio Extra Vergine di Oliva Sapori & Dintorni Conad 1L (per guarnire)",
-                        "Olive in Salamoia Sapori & Dintorni Conad di Itrana/Bella di Cerignola/Nocellara di Sicilia intere 290g (tagliate a rondelle per guarnire)",
+                        "Olio Extra Vergine di Oliva Sapori & Dintorni Conad 1L",
+                        "Olive in Salamoia Sapori & Dintorni Conad di Itrana/Bella di Cerignola/Nocellara di Sicilia intere 290g",
                         "Sale",
                         "Pepe nero",
-                        "Acqua Bio Sorgente Monte Cimone 1,5L (per diluire se necessario o servita a parte)"
+                        "Acqua Bio Sorgente Monte Cimone 1,5L"
                     ]
                 },
                 {
                     "title": "Burger Vegetale di Lenticchie e Verdure con Salsa Allo Yogurt e Olive",
                     "ingredients": [
-                        "Lenticchie cotte (esterne)",
-                        "Pane per burger (esterno)",
+                        "Lenticchie cotte",
+                        "Pane per burger",
                         "Fage Total 450g",
                         "Ficacci Olive Dolci Giganti 225g",
-                        "Lattuga fresca (esterna)",
-                        "Pomodoro a fette (esterno)",
-                        "Cipolla rossa a fette (esterna)",
-                        "Pangrattato (esterno)",
-                        "Spezie a piacere (es. cumino, paprika)"
+                        "Lattuga fresca",
+                        "Pomodoro a fette",
+                        "Cipolla rossa a fette",
+                        "Pangrattato",
+                        "Spezie a piacere"
                     ]
                 },
                 {
                     "title": "Burger di Mais e Mandorle con Salsa Fresca al Kefir, Erbe Aromatiche e Patate al Forno",
                     "ingredients": [
                         "Mais Valfrutta",
-                        "MOLINO ROSSETTO FARINA DI MANDORLE 100 g",
-                        "ZYMIL KEFIR 250 g",
-                        "PIANTA BASILICO",
+                        "Farina di mandorle",
+                        "Kefir",
+                        "Basilico",
                         "Patate",
-                        "uovo",
-                        "cipolla rossa",
-                        "aglio",
-                        "prezzemolo fresco",
-                        "farina di ceci",
-                        "olio d'oliva",
-                        "succo di limone",
-                        "sale",
-                        "pepe"
+                        "Uovo",
+                        "Cipolla rossa",
+                        "Aglio",
+                        "Prezzemolo fresco",
+                        "Farina di ceci",
+                        "Olio d'oliva",
+                        "Succo di limone",
+                        "Sale",
+                        "Pepe"
                     ]
                 },
                 {
                     "title": "Pudding di Buondì Salato con Spinaci e Mozzarella Ambrosi",
                     "ingredients": [
-                        "BUONDI CLASSICO 6 pz 198 g",
+                        "Brioche",
                         "Orogel Spinaci Pronti",
                         "Ambrosi Mozzarella",
-                        "VALLE' NATURALMENTE MARGARINA 250 g"
+                        "Margarina"
                     ]
                 },
                 {
                     "title": "Mezze Maniche Barilla al Bronzo con fonduta di Taleggio e noci",
                     "ingredients": [
-                        "BARILLA PASTA DI SEMOLA AL BRONZO",
-                        "TALEGGIO CADEMARTORI",
+                        "Pasta",
+                        "Taleggio",
                         "Cloroma Latte Intero",
                         "Gherigli di noce",
                         "Pepe nero"
@@ -1335,8 +1457,8 @@
                 {
                     "title": "Sofficini Dorati con Peperonata Leggera",
                     "ingredients": [
-                        "Sofficini Findus varie ricette 250g (versione formaggio/spinaci)",
-                        "PEPERONI MISTI",
+                        "Sofficini Findus varie ricette 250g",
+                        "Peperoni",
                         "Basilico fresco",
                         "Olio EVO"
                     ]
@@ -1345,13 +1467,13 @@
                     "title": "Spätzle ai Funghi Porcini e Crema di Zucchine al Timo con Latte Senza Lattosio",
                     "ingredients": [
                         "Rana Spätzle Linea",
-                        "Funghi porcini (freschi o surgelati)",
+                        "Funghi porcini",
                         "Orogel Zucchine Grigliate",
-                        "CONSILIA LATTE MICROFILTRATO SENZA LATTOSIO PS 1 L",
+                        "Latte senza lattosio",
                         "Aglio",
                         "Timo fresco",
                         "Brodo vegetale",
-                        "Parmigiano Reggiano (opzionale, se lacto-vegetariano)",
+                        "Parmigiano Reggiano",
                         "Olio extra vergine d'oliva",
                         "Sale e pepe"
                     ]
@@ -1360,8 +1482,8 @@
                     "title": "Bowl Arcobaleno di Couscous Aromatizzato con Funghi e Carciofi Grigliati",
                     "ingredients": [
                         "Couscous integrale",
-                        "CONSERVE COSTANZA funghi varie ricette",
-                        "CONSERVE COSTANZA carciofi a metà 200g",
+                        "Funghi sott'olio",
+                        "Carciofi sott'olio",
                         "Zucchine grigliate",
                         "Peperoni arrostiti",
                         "Pomodorini confit",
@@ -1376,24 +1498,24 @@
                 {
                     "title": "Risotto ai Funghi Porcini con Zucchine e Pomodorini Grigliati",
                     "ingredients": [
-                        "RISOTTO KNORR (ai Funghi Porcini) 175g",
-                        "I GRIGLIATI SOTTOLIO CONAD (es. zucchine e pomodori secchi)",
+                        "Preparato per risotto ai funghi",
+                        "Verdure grigliate sott'olio",
                         "Brodo vegetale",
                         "Cipolla",
                         "Vino bianco secco",
                         "Olio extra vergine d'oliva",
                         "Prezzemolo fresco",
-                        "Parmigiano Reggiano grattugiato (facoltativo)"
+                        "Parmigiano Reggiano grattugiato"
                     ]
                 },
                 {
                     "title": "Risotto Knorr ai Funghi Porcini con Profumo di Mela Gala e Salvia",
                     "ingredients": [
-                        "RISOTTO KNORR ai funghi porcini",
-                        "Mele Gala del Trentino IGP (a cubetti)",
+                        "Preparato per risotto ai funghi",
+                        "Mele Gala del Trentino IGP",
                         "Brodo vegetale",
                         "Burro vegetale",
-                        "Parmigiano Reggiano (o alternativa vegana)",
+                        "Parmigiano Reggiano",
                         "Salvia fresca",
                         "Cipolla dorata",
                         "Olio extra vergine d'oliva",
@@ -1403,12 +1525,12 @@
                 {
                     "title": "Insalata di Funghi, Olive e Pomodori Secchi con Vinaigrette al Bitter",
                     "ingredients": [
-                        "Funghi Costanza (100g, scolati)",
-                        "Olive varie Costanza (50g, snocciolate)",
-                        "Pomodori Secchi di Calabria Sapori & Dintorni Conad (40g, a filetti)",
-                        "Misticanza fresca (100g)",
+                        "Funghi Costanza",
+                        "Olive varie Costanza",
+                        "Pomodori Secchi di Calabria Sapori & Dintorni Conad",
+                        "Misticanza fresca",
                         "Olio d'oliva extra vergine",
-                        "Bitter Conad (5ml, per la vinaigrette)",
+                        "Bitter Conad",
                         "Sale",
                         "Pepe"
                     ]
@@ -1416,7 +1538,7 @@
                 {
                     "title": "Vellutata rustica di ceci e pomodoro al profumo di maggiorana con crostoni",
                     "ingredients": [
-                        "PASSATA DI POMODORO CONAD classica 700g",
+                        "Passata di pomodoro",
                         "Ceci precotti",
                         "Sedano, carota e cipolla",
                         "Maggiorana fresca",
@@ -1428,9 +1550,9 @@
                     "title": "Tortino di Patate e Fagiolini al Profumo di Müller Thurgau",
                     "ingredients": [
                         "Patate",
-                        "FAGIOLINI BOBY",
-                        "ANTICHI MAESTRI Formaggio grattugiato italiano",
-                        "VINO MULLER THURGAU TRENTINO DOC COSTALTA",
+                        "Fagiolini",
+                        "Formaggio grattugiato",
+                        "Muller Thurgau",
                         "Uova"
                     ]
                 },
@@ -1443,19 +1565,19 @@
                         "100g pangrattato",
                         "1 uovo",
                         "1/2 cipolla tritata",
-                        "olio extra vergine d'oliva q.b.",
-                        "sale e pepe q.b.",
+                        "Olio extra vergine d'oliva",
+                        "Sale e pepe",
                         "Per la salsa:",
                         "100g Gelato Senza Zuccheri Aggiunti Piacersi Conad yogurt",
                         "1/2 cetriolo grattugiato",
-                        "menta fresca tritata q.b.",
-                        "succo di limone q.b."
+                        "Menta fresca tritata",
+                        "Succo di limone"
                     ]
                 },
                 {
                     "title": "Polpette Croccanti di Lenticchie e Spinaci con Insalata Tiepida di Patate e Carote",
                     "ingredients": [
-                        "VEMONDO Crunchy burger con lenticchie e spinaci 2 pezzi (schiacciati e formati in polpette)",
+                        "VEMONDO Crunchy burger con lenticchie e spinaci 2 pezzi",
                         "Patate Bologna DOP 300g",
                         "Carote 200g",
                         "Cipollotto fresco 1",
@@ -1463,40 +1585,40 @@
                         "Aceto di mele 2 cucchiai",
                         "Senape di Digione 1 cucchiaino",
                         "Olio Extra Vergine d'Oliva 3 cucchiai",
-                        "Sale e Pepe nero q.b."
+                        "Sale e Pepe nero"
                     ]
                 },
                 {
                     "title": "Tortelloni Arcobaleno al Burro Aromatico, Scorza d'Arancia e Crodino Classico",
                     "ingredients": [
-                        "PASTA FRESCA RIPIENA RANA (es. tortelloni di zucca o ricotta e spinaci)",
+                        "Pasta fresca ripiena",
                         "Crodino classico",
                         "Olio Classico SAGRA extra vergine di oliva",
                         "Burro",
                         "Salvia fresca",
                         "Scorza d'arancia non trattata",
-                        "Parmigiano Reggiano (o alternativa vegana)",
+                        "Parmigiano Reggiano",
                         "Pepe nero macinato fresco"
                     ]
                 },
                 {
                     "title": "Burger Vegetale di Fagioli Neri su Gallette di Mais con Salsa Vegana all'Alpro",
                     "ingredients": [
-                        "Fagioli neri precotti (400g)",
-                        "Cipolla rossa (1/2)",
-                        "Aglio (1 spicchio)",
-                        "Pangrattato (30g)",
-                        "Spezie miste (cumino, paprika dolce, qb)",
-                        "GALLETTE DI MAIS BIOLOGICHE VERSO NATURA CONAD (2 gallette, come base)",
-                        "Pomodoro (1, a fette)",
-                        "Lattuga (qualche foglia)",
-                        "BEVANDE VEGETALI ALPRO (tipo avena o soia, 50ml, per salsa)",
-                        "Senape (1 cucchiaino)",
-                        "Aceto di mele (1 cucchiaino)",
-                        "Erba cipollina (qb)",
-                        "Olio EVO (qb)",
-                        "Sale (qb)",
-                        "Pepe nero (qb)"
+                        "Fagioli neri precotti",
+                        "Cipolla rossa",
+                        "Aglio",
+                        "Pangrattato",
+                        "Spezie miste",
+                        "Gallette di mais",
+                        "Pomodoro",
+                        "Lattuga",
+                        "Bevanda vegetale",
+                        "Senape",
+                        "Aceto di mele",
+                        "Erba cipollina",
+                        "Olio EVO",
+                        "Sale",
+                        "Pepe nero"
                     ]
                 },
                 {
@@ -1504,7 +1626,7 @@
                     "ingredients": [
                         "Riso Carnaroli",
                         "Funghi porcini freschi o secchi",
-                        "CORTE ALLE MURA Chianti DOCG Riserva",
+                        "Vino rosso",
                         "Brodo vegetale",
                         "Cipolla bionda",
                         "Parmigiano Reggiano DOP",
@@ -1513,9 +1635,44 @@
                         "Olio extra vergine d'oliva",
                         "Sale"
                     ]
+                },
+                {
+                    "title": "Risotto cremoso alla zucca e salvia",
+                    "ingredients": [
+                        "Riso arborio",
+                        "Zucca mantovana",
+                        "Burro",
+                        "Parmigiano reggiano grattugiato",
+                        "Cipolla bianca",
+                        "Salvia fresca",
+                        "Brodo vegetale"
+                    ],
+                    "added": "2026-12-14"
+                },
+                {
+                    "title": "Pasta fredda con pomodorini mozzarella e pesto di rucola",
+                    "ingredients": [
+                        "Pasta corta di semola",
+                        "Mozzarella fiordilatte",
+                        "Pomodorini datterini",
+                        "Rucola fresca",
+                        "Parmigiano reggiano grattugiato",
+                        "Olio extravergine d'oliva",
+                        "Pinoli"
+                    ],
+                    "added": "2026-12-14"
                 }
             ],
             "cena": [
+                {
+                    "title": "Pizza di budo",
+                    "ingredients": [
+                        "Farina",
+                        "Acqua",
+                        "Olio"
+                    ],
+                    "isCustom": true
+                },
                 {
                     "title": "Burger di Soia",
                     "ingredients": [
@@ -1573,15 +1730,6 @@
                     ]
                 },
                 {
-                    "title": "Pizza di budo",
-                    "ingredients": [
-                        "Farina",
-                        "acqua",
-                        "olio"
-                    ],
-                    "isCustom": true
-                },
-                {
                     "title": "Arcobaleno Veg: Peperoni Ripieni di Riso Venere e Olive Nere",
                     "ingredients": [
                         "Peperoni di vari colori",
@@ -1589,25 +1737,25 @@
                         "Zucchine",
                         "Carote",
                         "Cipolla rossa",
-                        "Olive in Salamoia Sapori & Dintorni Conad di Itrana/Bella di Cerignola/Nocellara di Sicilia intere 290g (tritate)",
+                        "Olive in Salamoia Sapori & Dintorni Conad di Itrana/Bella di Cerignola/Nocellara di Sicilia intere 290g",
                         "Olio Extra Vergine di Oliva Sapori & Dintorni Conad 1L",
                         "Prezzemolo fresco tritato",
                         "Sale",
                         "Pepe nero",
-                        "Brodo vegetale (preparato con Acqua Bio Sorgente Monte Cimone 1,5L)"
+                        "Brodo vegetale"
                     ]
                 },
                 {
                     "title": "Lasagna Vegetariana con Spinaci Freschi, Mozzarella e Besciamella al Latte di Crescita",
                     "ingredients": [
-                        "Sfogliatelle di lasagna all'uovo (o senza uova)",
+                        "Sfogliatelle di lasagna all'uovo",
                         "Mozzarella Nuvoletta Solea 400g",
-                        "Spinaci freschi (esterni)",
+                        "Spinaci freschi",
                         "Latte crescita 3 Conad Baby 1L",
-                        "Farina 00 (esterna)",
-                        "Burro (esterno)",
-                        "Noce moscata (esterna)",
-                        "Parmigiano Reggiano grattugiato (esterno)",
+                        "Farina 00",
+                        "Burro",
+                        "Noce moscata",
+                        "Parmigiano Reggiano grattugiato",
                         "Sale, Pepe"
                     ]
                 },
@@ -1615,22 +1763,22 @@
                     "title": "Lasagnetta di Patate Gratinata con Crema di Formaggio Exquisa, Pomodori Secchi e Spinaci",
                     "ingredients": [
                         "Patate",
-                        "PARMALAT BESCIAMELLA CHEF 200 ml",
-                        "EXQUISA FORMAGGIO SENZA LATTOSIO 175 g",
+                        "Besciamella",
+                        "Formaggio spalmabile senza lattosio",
                         "Ortoetruria pomodori secchi",
-                        "spinaci freschi",
-                        "noce moscata",
-                        "sale",
-                        "pepe",
-                        "olio extra vergine d'oliva"
+                        "Spinaci freschi",
+                        "Noce moscata",
+                        "Sale",
+                        "Pepe",
+                        "Olio extra vergine d'oliva"
                     ]
                 },
                 {
                     "title": "Vellutata di Pisellini Primavera al profumo di Vermentino e crostini al Taleggio",
                     "ingredients": [
                         "Pisellini Primavera Findus",
-                        "VINO MANCINI VERMENTINO GALLURA DOCG",
-                        "TALEGGIO CADEMARTORI",
+                        "Vermentino",
+                        "Taleggio",
                         "Cipolla bianca",
                         "Brodo vegetale"
                     ]
@@ -1638,7 +1786,7 @@
                 {
                     "title": "Vellutata di Peperoni e Latte ESL con Crostini di Mais",
                     "ingredients": [
-                        "PEPERONI MISTI",
+                        "Peperoni",
                         "Lando Latte ESL",
                         "Gallette di mais",
                         "Curcuma"
@@ -1647,18 +1795,18 @@
                 {
                     "title": "Polpette di Lenticchie e Frosta Valori Contorno con Salsa allo Yogurt e Menta",
                     "ingredients": [
-                        "Frosta Valori Contorno (scongelato e tritato)",
-                        "Lenticchie rosse decorticate (già cotte)",
-                        "Pangrattato (senza glutine se necessario)",
-                        "Uovo (se lacto-ovo vegetariano)",
+                        "Frosta Valori Contorno",
+                        "Lenticchie rosse decorticate",
+                        "Pangrattato",
+                        "Uovo",
                         "Cipolla rossa",
                         "Aglio",
                         "Cumino in polvere",
                         "Coriandolo in polvere",
-                        "Yogurt greco (senza lattosio se necessario)",
+                        "Yogurt greco",
                         "Menta fresca",
                         "Succo di limone",
-                        "Olio di semi per friggere (o EVO per cottura al forno)",
+                        "Olio di semi per friggere",
                         "Sale e pepe"
                     ]
                 },
@@ -1667,13 +1815,13 @@
                     "ingredients": [
                         "Patate a pasta gialla",
                         "Nonno Nanni Burrata",
-                        "CONSERVE COSTANZA olive varie ricette (Taggiasche)",
+                        "Olive taggiasche",
                         "Rosmarino fresco",
                         "Uova biologiche",
                         "Parmigiano Reggiano",
                         "Latte intero",
                         "Panna fresca",
-                        "PATA PATATINA CLASSICA 400 g (sbriciolata per topping croccante)",
+                        "Patatine",
                         "OLIDÌ Olio spray per friggitrice ad aria",
                         "Noce moscata",
                         "Sale",
@@ -1683,8 +1831,8 @@
                 {
                     "title": "Insalata Arcobaleno di Grigliati e Verdure Fresche con Croccante di Patatine",
                     "ingredients": [
-                        "I GRIGLIATI SOTTOLIO CONAD (es. peperoni, melanzane e carciofini)",
-                        "PATATINE CONAD classiche/rustiche 6x25g (sbriciolate)",
+                        "Verdure grigliate sott'olio",
+                        "Patatine",
                         "Misticanza fresca",
                         "Pomodorini ciliegino",
                         "Cetrioli",
@@ -1701,11 +1849,11 @@
                         "Cavolfiore",
                         "Ceci precotti",
                         "Pangrattato aromatico",
-                        "Uovo (o sostituto vegano)",
+                        "Uovo",
                         "Prezzemolo fresco",
                         "Aglio in polvere",
                         "Curcuma in polvere",
-                        "CONSERVE COSTANZA carciofi a metà",
+                        "Carciofi sott'olio",
                         "Spinacino fresco",
                         "Pinoli tostati",
                         "Olio extra vergine d'oliva",
@@ -1721,9 +1869,9 @@
                         "Cipolla rossa",
                         "Carota",
                         "Pangrattato",
-                        "Spezie (paprika affumicata, cumino)",
-                        "Pane per burger (integrale o ai cereali)",
-                        "BEVANDE VEGETALI ALPRO vari tipi 1L (per maionese vegana)",
+                        "Spezie",
+                        "Pane per burger",
+                        "Bevanda vegetale",
                         "Olio di semi",
                         "Aceto di mele",
                         "Peperoncino fresco",
@@ -1740,7 +1888,7 @@
                         "Cacio fresco a cubetti",
                         "Rucola",
                         "Noci",
-                        "Parmigiano Reggiano (opzionale, per chi non vegano)",
+                        "Parmigiano Reggiano",
                         "Aglio",
                         "Olio extra vergine d'oliva",
                         "Sale, pepe"
@@ -1757,19 +1905,19 @@
                         "Curry in polvere",
                         "Olio extra vergine d'oliva",
                         "Sale, pepe",
-                        "Semi di zucca tostati (per guarnire)"
+                        "Semi di zucca tostati"
                     ]
                 },
                 {
                     "title": "Polpette Croccanti di Mais e Carciofi con Salsa allo Squacquerone",
                     "ingredients": [
-                        "Mais Valfrutta (160g, frullato grossolanamente)",
-                        "Carciofi a metà Costanza (100g, tritati finemente)",
-                        "Dado Knorr vegetale (1/2 cubetto, sciolto in acqua calda)",
-                        "Pangrattato (50g)",
-                        "Uovo (1, per legare)",
-                        "Squacquerone di Romagna DOP Sapori & Dintorni Conad (50g, per la salsa)",
-                        "Erba cipollina fresca (per la salsa)",
+                        "Mais Valfrutta",
+                        "Carciofi a metà Costanza",
+                        "Dado Knorr vegetale",
+                        "Pangrattato",
+                        "Uovo",
+                        "Squacquerone di Romagna DOP Sapori & Dintorni Conad",
+                        "Erba cipollina fresca",
                         "Olio per friggere",
                         "Sale",
                         "Pepe"
@@ -1778,9 +1926,9 @@
                 {
                     "title": "Fichi Neri Gratinati con Cuore di Formaggio e Olive",
                     "ingredients": [
-                        "FICHI NERI",
-                        "ANTICHI MAESTRI Formaggio grattugiato italiano",
-                        "OLIVE VERDI RIPIENE LO MONACO LI CASTRI",
+                        "Fichi",
+                        "Formaggio grattugiato",
+                        "Olive verdi ripiene",
                         "Mellin Omogeneizzato alla pera",
                         "Granella di noci"
                     ]
@@ -1788,29 +1936,29 @@
                 {
                     "title": "Tatin di Nettarine e Pomodori Secchi con Glassa Balsamica e Timo",
                     "ingredients": [
-                        "2 Nettarine a polpa gialla (affettate)",
+                        "2 Nettarine a polpa gialla",
                         "50g Pomodori Secchi di Calabria Sapori & Dintorni Conad in olio d'oliva",
                         "1 rotolo di pasta sfoglia vegetariana",
                         "2 cucchiai zucchero di canna",
                         "1 cucchiaio aceto balsamico",
-                        "timo fresco q.b.",
-                        "olio extra vergine d'oliva q.b.",
-                        "sale e pepe q.b."
+                        "Timo fresco",
+                        "Olio extra vergine d'oliva",
+                        "Sale e pepe"
                     ]
                 },
                 {
                     "title": "Gratin di Patate, Carote e Emmental con Crema di Zucca e Rosmarino",
                     "ingredients": [
-                        "Patate Bologna DOP 500g (affettate sottilmente)",
-                        "Carote 300g (affettate sottilmente)",
-                        "Formaggio a fette emmental president/galbanone 140g (a listarelle o grattugiato)",
-                        "Zucca Delica 200g (per la crema)",
+                        "Patate Bologna DOP 500g",
+                        "Carote 300g",
+                        "Formaggio a fette emmental president/galbanone 140g",
+                        "Zucca Delica 200g",
                         "Latte intero 200ml",
                         "Rosmarino fresco 2 rametti",
                         "Aglio 1 spicchio",
-                        "Olio Extra Vergine d'Oliva q.b.",
-                        "Noce moscata q.b.",
-                        "Sale e Pepe nero q.b."
+                        "Olio Extra Vergine d'Oliva",
+                        "Noce moscata",
+                        "Sale e Pepe nero"
                     ]
                 },
                 {
@@ -1821,9 +1969,9 @@
                         "Cipolla",
                         "Aglio",
                         "Prezzemolo fresco",
-                        "Pane grattugiato (senza glutine se richiesto, altrimenti classico)",
-                        "MULINO BIANCO Fette Dorate (come base del burger)",
-                        "VERMOUTH MARTINI bianco",
+                        "Pane grattugiato",
+                        "Fette biscottate",
+                        "Vermouth bianco",
                         "Maionese vegana",
                         "Olio Classico SAGRA extra vergine di oliva",
                         "Lattuga",
@@ -1835,19 +1983,19 @@
                 {
                     "title": "Gratin di Patate e Verdure con Crema Leggera al Pecorino e Philadelphia",
                     "ingredients": [
-                        "Patate (400g)",
-                        "Zucchine (2 medie)",
-                        "Carote (2 medie)",
-                        "Porri (1 piccolo)",
-                        "Brodo vegetale (200ml)",
-                        "PHILADELPHIA Light (150g)",
-                        "PECORINO DOLCE SARDO SAPORI & DINTORNI CONAD (80g, grattugiato)",
-                        "Latte (o BEVANDE VEGETALI ALPRO tipo mandorla, 100ml)",
-                        "Noce moscata (qb)",
-                        "Pangrattato (30g)",
-                        "Olio EVO (qb)",
-                        "Sale (qb)",
-                        "Pepe nero (qb)"
+                        "Patate",
+                        "Zucchine",
+                        "Carote",
+                        "Porri",
+                        "Brodo vegetale",
+                        "PHILADELPHIA Light",
+                        "Pecorino sardo",
+                        "Latte",
+                        "Noce moscata",
+                        "Pangrattato",
+                        "Olio EVO",
+                        "Sale",
+                        "Pepe nero"
                     ]
                 },
                 {
@@ -1855,7 +2003,7 @@
                     "ingredients": [
                         "Patate Bologna DOP",
                         "MERIVIO Mozzarella di latte di bufala",
-                        "POMODORI SECCHI DI CALABRIA SAPORI & DINTORNI CONAD in olio d'oliva 270g",
+                        "Pomodori secchi sott'olio",
                         "Uova",
                         "Latte",
                         "Parmigiano Reggiano grattugiato",
@@ -1864,9 +2012,44 @@
                         "Pepe nero",
                         "Pangrattato"
                     ]
+                },
+                {
+                    "title": "Frittata rustica con zucchine e provola affumicata",
+                    "ingredients": [
+                        "Uova",
+                        "Zucchine",
+                        "Provola affumicata",
+                        "Cipolla dorata",
+                        "Olio extravergine d'oliva",
+                        "Basilico fresco",
+                        "Pepe nero"
+                    ],
+                    "added": "2026-12-14"
+                },
+                {
+                    "title": "Zuppa vellutata di ceci e rosmarino",
+                    "ingredients": [
+                        "Ceci lessati",
+                        "Passata di pomodoro",
+                        "Rosmarino fresco",
+                        "Aglio fresco",
+                        "Olio extravergine d'oliva",
+                        "Brodo vegetale",
+                        "Pane raffermo per crostini"
+                    ],
+                    "added": "2026-12-14"
                 }
             ],
             "merenda": [
+                {
+                    "title": "Pizza di budo",
+                    "ingredients": [
+                        "Farina",
+                        "Acqua",
+                        "Olio"
+                    ],
+                    "isCustom": true
+                },
                 {
                     "title": "Cioccolato Fondente",
                     "ingredients": [
@@ -1901,38 +2084,29 @@
                     ]
                 },
                 {
-                    "title": "Pizza di budo",
-                    "ingredients": [
-                        "Farina",
-                        "acqua",
-                        "olio"
-                    ],
-                    "isCustom": true
-                },
-                {
                     "title": "Mousse Leggera al Cioccolato Fondente con Cuore Lindor e Spuma di Müllermilch alla Vaniglia",
                     "ingredients": [
-                        "Tavoletta di Cioccolato Lindt (fondente)",
+                        "Tavoletta di Cioccolato Lindt",
                         "Panna vegetale da montare",
                         "Zucchero a velo",
-                        "Bevanda Müllermilch Müller (gusto vaniglia)",
-                        "Cioccolatini Cuore Lindor Lindt (per guarnire)",
+                        "Bevanda Müllermilch Müller",
+                        "Cioccolatini Cuore Lindor Lindt",
                         "Cacao amaro in polvere"
                     ]
                 },
                 {
                     "title": "Nettarine al Forno con Cuore di Cioccolato Ferrero",
                     "ingredients": [
-                        "NETTARINE A POLPA GIALLA",
-                        "FERRERO SCATOLA CUORE SAN VALENTINO",
-                        "VALLE' NATURALMENTE MARGARINA 250 g"
+                        "Pesche nettarine",
+                        "Cioccolatini",
+                        "Margarina"
                     ]
                 },
                 {
                     "title": "Frittelle Croccanti di Carciofi e Funghi con Salsa allo Yogurt e Erbe",
                     "ingredients": [
-                        "CONSERVE COSTANZA carciofi a metà 200g",
-                        "CONSERVE COSTANZA funghi varie ricette",
+                        "Carciofi sott'olio",
+                        "Funghi sott'olio",
                         "Farina 00",
                         "Uova",
                         "Latte",
@@ -1948,8 +2122,8 @@
                 {
                     "title": "Spiedini di Mela Gala e Formaggio con Glassa al SanThè Limone",
                     "ingredients": [
-                        "Mele Gala del Trentino IGP (a spicchi)",
-                        "Formaggio stagionato a cubetti (es. Emmental o Cheddar)",
+                        "Mele Gala del Trentino IGP",
+                        "Formaggio stagionato a cubetti",
                         "SANT'ANNA SanThè al limone",
                         "Miele o sciroppo d'acero",
                         "Menta fresca per guarnire",
@@ -1959,22 +2133,22 @@
                 {
                     "title": "Spiedini Veggie Colorati con Dip di Squacquerone e Erbe",
                     "ingredients": [
-                        "Carciofi a metà Costanza (100g, tagliati a pezzi)",
-                        "Peperoni colorati (1, tagliato a cubetti)",
-                        "Zucchine (1, tagliata a rondelle spesse)",
-                        "Pomodorini ciliegino (100g)",
-                        "Squacquerone di Romagna DOP Sapori & Dintorni Conad (100g, per il dip)",
+                        "Carciofi a metà Costanza",
+                        "Peperoni colorati",
+                        "Zucchine",
+                        "Pomodorini ciliegino",
+                        "Squacquerone di Romagna DOP Sapori & Dintorni Conad",
                         "Olio d'oliva",
                         "Sale",
                         "Pepe",
-                        "Basilico fresco (tritato, per il dip)"
+                        "Basilico fresco"
                     ]
                 },
                 {
                     "title": "Spiedini di tofu e verdure glassati alla salsa di soia con granella di cornetti di mais e arachidi",
                     "ingredients": [
-                        "SALSA DI SOIA SAPORI & IDEE CONAD classica/meno sale 150ml",
-                        "SNACK DAY Cornetti di mais e arachidi",
+                        "Salsa di soia",
+                        "Snack al mais e arachidi",
                         "Tofu compatto",
                         "Zucchine",
                         "Peperoni rossi",
@@ -1986,23 +2160,45 @@
                     "ingredients": [
                         "3 Susine di Vignola nere Sapori & Dintorni Conad",
                         "100g Gelato Senza Zuccheri Aggiunti Piacersi Conad cacao",
-                        "200ml Succhi Pfanner (gusto frutti rossi o mela)",
-                        "30g Ringo Pavesi nocciola/cacao (sbriciolato)",
-                        "latte vegetale (opzionale)"
+                        "200ml Succhi Pfanner",
+                        "30g Ringo Pavesi nocciola/cacao",
+                        "Latte vegetale"
                     ]
                 },
                 {
                     "title": "Frittelle Dolci di Patate e Carote con Nutella e Anguria Fresca",
                     "ingredients": [
-                        "Patate Bologna DOP 200g (grattugiate finemente)",
-                        "Carote 100g (grattugiate finemente)",
-                        "Nutella Ferrero 750g (porzione a piacere)",
-                        "Angurie nere midi Kokomero 100g (a cubetti)",
+                        "Patate Bologna DOP 200g",
+                        "Carote 100g",
+                        "Nutella Ferrero 750g",
+                        "Angurie nere midi Kokomero 100g",
                         "Uovo 1",
-                        "Farina di riso (o altro tipo a scelta) 50g",
-                        "Zucchero a velo q.b.",
-                        "Olio di semi per friggere q.b."
+                        "Farina di riso 50g",
+                        "Zucchero a velo",
+                        "Olio di semi per friggere"
                     ]
+                },
+                {
+                    "title": "Spiedini freschi di mela uva e formaggio",
+                    "ingredients": [
+                        "Mele verdi",
+                        "Uva bianca",
+                        "Formaggio asiago fresco",
+                        "Gherigli di noci"
+                    ],
+                    "added": "2026-12-14"
+                },
+                {
+                    "title": "Focaccina all'origano e pomodori secchi",
+                    "ingredients": [
+                        "Farina di grano tenero",
+                        "Acqua tiepida",
+                        "Lievito di birra fresco",
+                        "Pomodori secchi sott'olio",
+                        "Origano secco",
+                        "Olio extravergine d'oliva"
+                    ],
+                    "added": "2026-12-14"
                 }
             ]
         },
@@ -2069,42 +2265,66 @@
                 {
                     "title": "Pancake Giapponesi al Cioccolato con Coulis di Anguria e Birra Zero",
                     "ingredients": [
-                        "CEREALI CIOCCOLATO FITNESS NESTLÉ latte/fondente 50g (sbriciolati)",
-                        "Angurie nere midi Kokomero 200g (per coulis)",
-                        "BIRRA BAVARIA zero 50ml (per coulis)",
-                        "Farina 150g (per pancake)",
+                        "Cereali al cioccolato",
+                        "Angurie nere midi Kokomero 200g",
+                        "Birra analcolica",
+                        "Farina 150g",
                         "Uova 2",
                         "Latte 100ml",
                         "Zucchero 30g",
                         "Lievito per dolci 1 cucchiaino",
-                        "Estratto di vaniglia q.b.",
+                        "Estratto di vaniglia",
                         "Olio di semi per ungere la padella"
                     ]
                 },
                 {
                     "title": "French Toast 'Conad Fusion' con Oro Ciok, Alpro e Noci",
                     "ingredients": [
-                        "Pane in cassetta (4 fette)",
-                        "Uova (2)",
-                        "BEVANDE VEGETALI ALPRO (tipo mandorla, 100ml)",
-                        "Zucchero di canna (2 cucchiai)",
-                        "Cannella in polvere (1 cucchiaino)",
-                        "Burro (qb, per la cottura)",
-                        "BISCOTTI ORO CIOK SAIWA (classico, 3-4 biscotti, sbriciolati)",
-                        "Noci (30g, tritate)",
-                        "Sciroppo d'acero (qb)"
+                        "Pane in cassetta",
+                        "Uova",
+                        "Latte di mandorla",
+                        "Zucchero di canna",
+                        "Cannella in polvere",
+                        "Burro",
+                        "Biscotti al cioccolato",
+                        "Noci",
+                        "Sciroppo d'acero"
                     ]
                 },
                 {
                     "title": "Magic Milk Cereal Bowl Tropicale con Frutta Fresca e Uva",
                     "ingredients": [
-                        "CEREALI CIOCCOLATO FITNESS NESTLÉ latte/fondente 375g",
+                        "Cereali al cioccolato",
                         "Latte intero",
                         "Uva bianca Italia Conad Percorso Qualità",
                         "Banana",
                         "Mango",
-                        "CANNUCCCE MAGIC MILK POLARETTI cioccolato/fragola x7"
+                        "Cannucce aromatizzate per latte"
                     ]
+                },
+                {
+                    "title": "Toast morbido con crema di avocado e uovo all'occhio di bue",
+                    "ingredients": [
+                        "Pane tipo toast",
+                        "Avocado maturo",
+                        "Uova",
+                        "Succo di lime",
+                        "Semi di sesamo",
+                        "Olio extravergine d'oliva",
+                        "Fiocchi di peperoncino"
+                    ],
+                    "added": "2026-12-14"
+                },
+                {
+                    "title": "Porridge cremoso al cocco e mango",
+                    "ingredients": [
+                        "Fiocchi d'avena",
+                        "Latte di cocco",
+                        "Mango maturo",
+                        "Zucchero di canna",
+                        "Cocco rapè disidratato"
+                    ],
+                    "added": "2026-12-14"
                 }
             ],
             "pranzo": [
@@ -2175,15 +2395,15 @@
                 {
                     "title": "Tacos Rivisitati con Mortadella Croccante, Pico de Gallo e Crema di Avocado al Lime",
                     "ingredients": [
-                        "Tortillas di mais (piccole)",
-                        "Pallina di Suprema La Mortadella Fiorucci (tagliata a julienne e rosolata)",
+                        "Tortillas di mais",
+                        "Pallina di Suprema La Mortadella Fiorucci",
                         "Avocado maturo",
                         "Cipolla rossa",
                         "Pomodoro",
                         "Coriandolo fresco",
                         "Lime",
-                        "Jalapeño (facoltativo)",
-                        "Formaggio Spalmabile Conad Alimentum (come base o per guarnire)",
+                        "Jalapeño",
+                        "Formaggio Spalmabile Conad Alimentum",
                         "Sale",
                         "Pepe"
                     ]
@@ -2191,35 +2411,35 @@
                 {
                     "title": "Noodle Bowl Asiatico con Verdure Croccanti e Anacardi",
                     "ingredients": [
-                        "VIVA LA MAMMA NOODLES 220G",
-                        "Verdure miste (es. carote, zucchine, peperoni, germogli di soia) (esterne)",
-                        "Salsa di soia (esterna)",
-                        "Olio di sesamo (esterno)",
-                        "Zenzero fresco (esterno)",
-                        "Aglio (esterno)",
-                        "Anacardi tostati (esterni)"
+                        "Noodles",
+                        "Verdure miste",
+                        "Salsa di soia",
+                        "Olio di sesamo",
+                        "Zenzero fresco",
+                        "Aglio",
+                        "Anacardi tostati"
                     ]
                 },
                 {
                     "title": "Tacos di Vitella Orientale con Salsa Piccante al Kefir, Mais e Coriandolo Fresco",
                     "ingredients": [
                         "Fettine scelte di vitella",
-                        "ZYMIL KEFIR 250 g",
+                        "Kefir",
                         "Mais Valfrutta",
-                        "tortillas di mais",
-                        "salsa di soia",
-                        "zenzero fresco",
-                        "aglio",
-                        "peperoncino fresco",
-                        "lime",
-                        "coriandolo fresco",
-                        "olio di sesamo"
+                        "Tortillas di mais",
+                        "Salsa di soia",
+                        "Zenzero fresco",
+                        "Aglio",
+                        "Peperoncino fresco",
+                        "Lime",
+                        "Coriandolo fresco",
+                        "Olio di sesamo"
                     ]
                 },
                 {
                     "title": "Smørrebrød di Buondì al Salmone e Salsa Tzatziki allo Yogurt",
                     "ingredients": [
-                        "BUONDI CLASSICO 6 pz 198 g",
+                        "Brioche",
                         "Norita Salmone Affumicato",
                         "Parmalat Yogurt Greco",
                         "Cetriolo",
@@ -2229,10 +2449,10 @@
                 {
                     "title": "Fried Pasta 'Stile Orientale' con Fiordicotto, Pisellini e riduzione di Tavernello",
                     "ingredients": [
-                        "BARILLA PASTA DI SEMOLA AL BRONZO",
-                        "FIORUCCI FIORDICOTTO",
+                        "Pasta",
+                        "Prosciutto cotto",
                         "Pisellini Primavera Findus",
-                        "VINO IN BRIK TAVERNELLO rosso",
+                        "Vino rosso",
                         "Zenzero fresco",
                         "Salsa di soia"
                     ]
@@ -2240,9 +2460,9 @@
                 {
                     "title": "Tacos Messicani di Suino alla Birra Corona",
                     "ingredients": [
-                        "FETTINE SUINO",
-                        "BIRRA CORONA extra/zero 33cl",
-                        "PEPERONI MISTI",
+                        "Fettine di maiale",
+                        "Birra",
+                        "Peperoni",
                         "Tortillas di mais",
                         "Lime"
                     ]
@@ -2250,10 +2470,10 @@
                 {
                     "title": "Wrap Messicano di Salmone Affumicato, Fagioli Neri e Frosta Valori Contorno con Guacamole Esotico",
                     "ingredients": [
-                        "CONSILIA SALMONE AFF. SCOZ. 100g",
+                        "Salmone affumicato",
                         "Frosta Valori Contorno",
-                        "Tortillas di farina (grano)",
-                        "Fagioli neri (precotti)",
+                        "Tortillas di farina",
+                        "Fagioli neri",
                         "Mais dolce in scatola",
                         "Pomodorini",
                         "Cipolla rossa",
@@ -2273,7 +2493,7 @@
                         "Salsa agrodolce pronta",
                         "Semi di sesamo tostati",
                         "Cipollina fresca",
-                        "PATA PATATINA CLASSICA 400 g",
+                        "Patatine",
                         "Paprika affumicata",
                         "Pepe di cayenna",
                         "Sale"
@@ -2282,8 +2502,8 @@
                 {
                     "title": "Poke Bowl Hawaiiana con Salmone Marinato e Riso Venere",
                     "ingredients": [
-                        "SASHIMI DI SALMONE SAPORI & IDEE CONAD limone e pepe rosa 100g",
-                        "Riso Venere (o basmati)",
+                        "Salmone",
+                        "Riso Venere",
                         "Avocado",
                         "Edamame",
                         "Cetrioli",
@@ -2297,14 +2517,14 @@
                     "title": "Poke Bowl Mediterranea con Tonno Mare Aperto, Bulgur e Melanzane Grigliate",
                     "ingredients": [
                         "Bulgur cotto",
-                        "TONNO MARE APERTO al naturale",
+                        "Tonno al naturale",
                         "Melanzane grigliate a cubetti",
                         "Pomodorini datterini",
                         "Ceci cotti",
                         "Cetrioli a julienne",
-                        "CONSERVE COSTANZA olive Kalamata",
+                        "Olive Kalamata",
                         "Feta greca a cubetti",
-                        "Salsa tahini-limone (tahini, succo di limone, acqua)",
+                        "Salsa tahini-limone",
                         "Menta e prezzemolo freschi",
                         "Semi di sesamo tostati"
                     ]
@@ -2312,11 +2532,11 @@
                 {
                     "title": "Poke Bowl con Sashimi di Salmone, Mais e Salsa Orientale",
                     "ingredients": [
-                        "Sashimi di Salmone Sapori & Idee Conad limone e pepe rosa (100g, a cubetti)",
-                        "Mais Valfrutta (160g, scolato)",
-                        "Riso Basmati (150g, cotto)",
-                        "Cetrioli (1/2, a julienne)",
-                        "Avocado (1/2, a fette)",
+                        "Sashimi di Salmone Sapori & Idee Conad limone e pepe rosa",
+                        "Mais Valfrutta",
+                        "Riso Basmati",
+                        "Cetrioli",
+                        "Avocado",
                         "Salsa di soia",
                         "Aceto di riso",
                         "Semi di sesamo",
@@ -2327,7 +2547,7 @@
                     "title": "Ramen fusion con brodo saporito alla soia, uovo marinato e prosciutto cotto piastrato",
                     "ingredients": [
                         "ROVAGNATI Prosciutto cotto di alta qualità",
-                        "SALSA DI SOIA SAPORI & IDEE CONAD classica/meno sale 150ml",
+                        "Salsa di soia",
                         "Noodles freschi",
                         "Uova",
                         "Cipollotto fresco",
@@ -2338,8 +2558,8 @@
                     "title": "Schnitzel-Bao con Glassa all'Aranciata Zero e Fagiolini",
                     "ingredients": [
                         "Cotoletta alla viennese 300g",
-                        "BIBITE ZERO ZUCCHERI CONAD aranciata",
-                        "FAGIOLINI BOBY",
+                        "Aranciata",
+                        "Fagiolini",
                         "Zenzero fresco",
                         "Pane tipo bao"
                     ]
@@ -2347,27 +2567,27 @@
                 {
                     "title": "Poke Bowl Tropicale con Orata Marinata, Nettarine e M&M's Salate",
                     "ingredients": [
-                        "1 Orata eviscerata Gastronomia di Mare (filettata e marinata)",
+                        "1 Orata eviscerata Gastronomia di Mare",
                         "150g riso per sushi",
-                        "1 Nettarina a polpa gialla (a cubetti)",
+                        "1 Nettarina a polpa gialla",
                         "50g M&M's arachidi/crispy",
-                        "1/2 cetriolo (a julienne)",
-                        "1/2 avocado (a fette)",
+                        "1/2 cetriolo",
+                        "1/2 avocado",
                         "2 cucchiai salsa di soia",
                         "1 cucchiaio olio di sesamo",
-                        "succo di mezzo lime",
+                        "Succo di mezzo lime",
                         "1 cucchiaino zenzero fresco grattugiato",
-                        "semi di sesamo q.b."
+                        "Semi di sesamo"
                     ]
                 },
                 {
                     "title": "Tacos 'Italiani' di Fette Dorate con Patè Toscano, Carne e Birra 11 Paralleli",
                     "ingredients": [
-                        "MULINO BIANCO Fette Dorate (piegate e tostate per fare da 'taco shell')",
-                        "PATÈ PER CROSTINO TOSCANO SAPORI & IDEE CONAD con fegatini",
+                        "Fette biscottate",
+                        "Patè di fegatini",
                         "BIRRA 11 PARALLELI bionda classica",
                         "Olio Classico SAGRA extra vergine di oliva",
-                        "Carne macinata (maiale o manzo)",
+                        "Carne macinata",
                         "Cipolla",
                         "Peperoni misti",
                         "Fagioli neri",
@@ -2380,18 +2600,18 @@
                 {
                     "title": "Wrap Esotico di Bon Roll Easy con Salsa Yogurt e Menta su Gallette di Mais Sbriciolate",
                     "ingredients": [
-                        "Bon Roll Easy (tipo pollo o tacchino, 150g, cotto e sfilacciato)",
-                        "Yogurt greco (100g)",
-                        "Menta fresca (qualche foglia, tritata)",
-                        "Cetriolo (1/2, tagliato a julienne)",
-                        "Insalata mista (50g)",
-                        "GALLETTE DI MAIS BIOLOGICHE VERSO NATURA CONAD (2 gallette, sbriciolate)",
-                        "Tortillas di grano (2, per i wrap)",
-                        "Spezie (curry, paprika dolce, qb)",
-                        "Succo di limone (1 cucchiaio)",
-                        "Olio EVO (un filo)",
-                        "Sale (qb)",
-                        "Pepe nero (qb)"
+                        "Bon Roll Easy",
+                        "Yogurt greco",
+                        "Menta fresca",
+                        "Cetriolo",
+                        "Insalata mista",
+                        "Gallette di mais",
+                        "Tortillas di grano",
+                        "Spezie",
+                        "Succo di limone",
+                        "Olio EVO",
+                        "Sale",
+                        "Pepe nero"
                     ]
                 },
                 {
@@ -2409,6 +2629,32 @@
                         "Succo di limone",
                         "Sale"
                     ]
+                },
+                {
+                    "title": "Riso saltato con carote piselli uovo e salsa di soia",
+                    "ingredients": [
+                        "Riso basmati cotto",
+                        "Piselli surgelati",
+                        "Carote",
+                        "Uova",
+                        "Salsa di soia",
+                        "Cipollotto fresco",
+                        "Olio di semi di girasole"
+                    ],
+                    "added": "2026-12-14"
+                },
+                {
+                    "title": "Noodles veloci con pollo zenzero e zucchine",
+                    "ingredients": [
+                        "Noodles all'uovo",
+                        "Petto di pollo",
+                        "Zucchine",
+                        "Radice di zenzero fresco",
+                        "Salsa di soia",
+                        "Olio di semi di girasole",
+                        "Cipollotto fresco"
+                    ],
+                    "added": "2026-12-14"
                 }
             ],
             "cena": [
@@ -2486,54 +2732,54 @@
                         "Zucchero di canna",
                         "Salsa di soia",
                         "Peperoncino fresco",
-                        "54 Capsule Caffè Espresso Corposo Conad (espresso concentrato)"
+                        "54 Capsule Caffè Espresso Corposo Conad"
                     ]
                 },
                 {
                     "title": "Bangkok Nights: Curry Rosso con Polpette di Maiale e Riso Jasmine",
                     "ingredients": [
-                        "MACINATO SUINO al kg",
+                        "Carne macinata di maiale",
                         "Pasta di curry rosso thai",
                         "Latte di cocco",
-                        "Brodo di pollo o vegetale (preparato con Acqua Bio Sorgente Monte Cimone 1,5L)",
+                        "Brodo di pollo o vegetale",
                         "Radice di zenzero fresco",
                         "Spicchi d'aglio",
                         "Cipolla",
-                        "Peperoncino fresco (opzionale)",
+                        "Peperoncino fresco",
                         "Fagiolini",
-                        "Olio Extra Vergine di Oliva Sapori & Dintorni Conad 1L (per rosolare)",
+                        "Olio Extra Vergine di Oliva Sapori & Dintorni Conad 1L",
                         "Riso jasmine",
-                        "Salsa di pesce (Nam Pla, opzionale)",
+                        "Salsa di pesce",
                         "Coriandolo fresco"
                     ]
                 },
                 {
                     "title": "Sweet Volcano: Mini Lava Cake al Cioccolato Lindor con Cuore Haribo",
                     "ingredients": [
-                        "LINDT LINDOR CORNET 200G (cioccolatini)",
+                        "Cioccolatini",
                         "Farina 00",
                         "Zucchero semolato",
                         "Uova intere",
                         "Burro non salato",
                         "Cacao amaro in polvere",
                         "Pizzico di sale",
-                        "HARIBO CARAMELLE CUORE SAN VALENTINO 160/175G (un cuore per ogni tortino)",
-                        "Acqua Bio Sorgente Monte Cimone 1,5L (servita come accompagnamento per un caffè o tè)"
+                        "Caramelle gommose",
+                        "Acqua Bio Sorgente Monte Cimone 1,5L"
                     ]
                 },
                 {
                     "title": "Stufato di Lenticchie e Verdure al Vino Rosso con Olive Esotiche",
                     "ingredients": [
-                        "Lenticchie secche (esterne)",
+                        "Lenticchie secche",
                         "Bigi Vipra Vino 75cl",
                         "Buoni Sapori Ciliegine Vaschetta 250g",
                         "Ficacci Olive Dolci Giganti 225g",
-                        "Carote (esterne)",
-                        "Sedano (esterno)",
-                        "Cipolla (esterno)",
-                        "Aglio (esterno)",
-                        "Brodo vegetale (esterno)",
-                        "Concentrato di pomodoro (esterno)",
+                        "Carote",
+                        "Sedano",
+                        "Cipolla",
+                        "Aglio",
+                        "Brodo vegetale",
+                        "Concentrato di pomodoro",
                         "Olio Extra Vergine d'Oliva",
                         "Prezzemolo fresco"
                     ]
@@ -2541,28 +2787,28 @@
                 {
                     "title": "Curry Indiano di Vitella e Mais, con Riso Basmati al Profumo di Caffè e Cardamomo",
                     "ingredients": [
-                        "Fettine scelte di vitella (a cubetti)",
-                        "CIALDE CAFFÈ BORBONE miscela decisa (espresso)",
+                        "Fettine scelte di vitella",
+                        "Cialde di caffè",
                         "Riso Basmati",
                         "Mais Valfrutta",
-                        "latte di cocco",
-                        "pasta curry rossa",
-                        "cipolla",
-                        "aglio",
-                        "zenzero fresco",
-                        "cardamomo in baccelli",
-                        "cumino in polvere",
-                        "coriandolo in polvere",
-                        "olio vegetale",
-                        "PIANTA BASILICO (per guarnire)"
+                        "Latte di cocco",
+                        "Pasta curry rossa",
+                        "Cipolla",
+                        "Aglio",
+                        "Zenzero fresco",
+                        "Cardamomo in baccelli",
+                        "Cumino in polvere",
+                        "Coriandolo in polvere",
+                        "Olio vegetale",
+                        "Basilico"
                     ]
                 },
                 {
                     "title": "Curry Fusion di Mini Burger Spinaci e Yogurt Greco",
                     "ingredients": [
-                        "GARDEN GOURMET MINI BURGER SPINACI 160 g",
+                        "Burger vegetali",
                         "Parmalat Yogurt Greco",
-                        "VALLE' NATURALMENTE MARGARINA 250 g",
+                        "Margarina",
                         "Spezie Curry",
                         "Riso Basmati"
                     ]
@@ -2570,19 +2816,19 @@
                 {
                     "title": "Quesadillas di Mais fusion con Taleggio, Fiordicotto e chutney di Mele Golden",
                     "ingredients": [
-                        "TALEGGIO CADEMARTORI",
-                        "FIORUCCI FIORDICOTTO",
-                        "MELINDA MELE GOLDEN DEL.",
+                        "Taleggio",
+                        "Prosciutto cotto",
+                        "Mele Golden",
                         "Tortillas di mais",
                         "Peperoncino",
-                        "VINO IN BRIK TAVERNELLO bianco"
+                        "Vino bianco"
                     ]
                 },
                 {
                     "title": "Stir-fry Fusion di Pollo e Tonno Piccante",
                     "ingredients": [
-                        "STRACCETTI DI POLLO",
-                        "RIO MARE TONNO OLIO EXTRA VERGINE DI OLIVA - PICCANTE 3 X 65 g",
+                        "Straccetti di pollo",
+                        "Tonno sott'olio piccante",
                         "Zenzero fresco",
                         "Salsa di soia",
                         "Cipollotto"
@@ -2595,10 +2841,10 @@
                         "Riso Venere",
                         "Avocado",
                         "Mango fresco",
-                        "Edamame (surgelati)",
+                        "Edamame",
                         "Cetrioli",
-                        "Alga nori (a striscioline)",
-                        "VENTURA ANACARDI SGUSC. TOST.SAL. 150 g",
+                        "Alga nori",
+                        "Anacardi",
                         "Salsa Teriyaki",
                         "Salsa di soia",
                         "Zenzero fresco grattugiato",
@@ -2624,15 +2870,15 @@
                 {
                     "title": "Tacos di Pollo Sfilacciato con Salsa al Miele e Verdure Grigliate",
                     "ingredients": [
-                        "Hamburger classico di pollo 200g (sfilacciato o a cubetti)",
-                        "I GRIGLIATI SOTTOLIO CONAD (es. peperoni e cipolle - a striscioline)",
-                        "MIELE DI ARANCIO SAPORI & IDEE CONAD 500g",
+                        "Hamburger classico di pollo 200g",
+                        "Verdure grigliate sott'olio",
+                        "Miele di arancio",
                         "Tortillas di mais",
                         "Succo di lime",
                         "Coriandolo fresco",
                         "Peperoncino in polvere",
                         "Olio vegetale",
-                        "COCA-COLA Zero (come bevanda rinfrescante di accompagnamento)"
+                        "COCA-COLA Zero"
                     ]
                 },
                 {
@@ -2640,8 +2886,8 @@
                     "ingredients": [
                         "Cotoletta alla viennese 300g",
                         "Salsa Teriyaki",
-                        "Verdure miste per wok (carote, zucchine, peperoni, cavolo)",
-                        "Noodle di riso (o soba)",
+                        "Verdure miste per wok",
+                        "Noodle di riso",
                         "Zenzero fresco grattugiato",
                         "Aglio tritato",
                         "Olio di sesamo",
@@ -2652,13 +2898,13 @@
                 {
                     "title": "Wrap Tex-Mex con Kabanos Affumicati e Crema di Squacquerone",
                     "ingredients": [
-                        "Alpenfeststyle Kabanos salamini affumicati (100g, affettati e scottati)",
-                        "Mais Valfrutta (160g, scolato)",
-                        "Pomodori Secchi di Calabria Sapori & Dintorni Conad (30g, tritati)",
-                        "Squacquerone di Romagna DOP Sapori & Dintorni Conad (50g, per la crema)",
-                        "Tortillas di farina (2-3)",
-                        "Cipolla rossa (1/4, a julienne)",
-                        "Lattuga iceberg (50g, a striscioline)"
+                        "Alpenfeststyle Kabanos salamini affumicati",
+                        "Mais Valfrutta",
+                        "Pomodori Secchi di Calabria Sapori & Dintorni Conad",
+                        "Squacquerone di Romagna DOP Sapori & Dintorni Conad",
+                        "Tortillas di farina",
+                        "Cipolla rossa",
+                        "Lattuga iceberg"
                     ]
                 },
                 {
@@ -2667,7 +2913,7 @@
                         "Tagliata di coppa di suino marinata",
                         "PEPSI vari tipi 1,5L",
                         "Panini bao al vapore",
-                        "SALSA DI SOIA SAPORI & IDEE CONAD classica/meno sale 150ml",
+                        "Salsa di soia",
                         "Cinque spezie cinesi",
                         "Cetriolo a fette"
                     ]
@@ -2675,9 +2921,9 @@
                 {
                     "title": "Tapas Fusion: Olive Fritte e Paté Toscano sfumati al Müller Thurgau",
                     "ingredients": [
-                        "OLIVE VERDI RIPIENE LO MONACO LI CASTRI",
-                        "PATÈ PER CROSTINO TOSCANO SAPORI & IDEE CONAD",
-                        "VINO MULLER THURGAU TRENTINO DOC COSTALTA",
+                        "Olive verdi ripiene",
+                        "Patè per crostini",
+                        "Muller Thurgau",
                         "Farina di mais",
                         "Paprika dolce"
                     ]
@@ -2688,43 +2934,43 @@
                         "500g Chicche di Patate Fresche Sapori & Idee Conad",
                         "90g Pesto di Pomodoro Mutti verde",
                         "400ml latte di cocco",
-                        "200g verdure miste (broccoli, fagiolini, peperoni)",
+                        "200g verdure miste",
                         "1 cipolla",
                         "2 spicchi d'aglio",
                         "1 cucchiaino pasta di curry rosso",
-                        "olio vegetale q.b.",
-                        "coriandolo fresco q.b.",
-                        "riso basmati (per accompagnare)"
+                        "Olio vegetale",
+                        "Coriandolo fresco",
+                        "Riso basmati"
                     ]
                 },
                 {
                     "title": "Curry di Patate e Carote con Burger di Lenticchie Croccante e Riso Basmati",
                     "ingredients": [
                         "VEMONDO Crunchy burger con lenticchie e spinaci 2 pezzi",
-                        "Patate Bologna DOP 300g (a cubetti)",
-                        "Carote 200g (a rondelle)",
+                        "Patate Bologna DOP 300g",
+                        "Carote 200g",
                         "Latte di cocco 400ml",
                         "Pasta di curry rosso 2 cucchiai",
-                        "Cipolla 1 piccola (tritata)",
-                        "Zenzero fresco 1 pezzetto (grattugiato)",
-                        "Aglio 2 spicchi (tritati)",
+                        "Cipolla 1 piccola",
+                        "Zenzero fresco 1 pezzetto",
+                        "Aglio 2 spicchi",
                         "Riso Basmati 150g",
                         "Coriandolo fresco per guarnire",
-                        "Olio vegetale q.b.",
-                        "Sale q.b."
+                        "Olio vegetale",
+                        "Sale"
                     ]
                 },
                 {
                     "title": "Ramen Fusion: Ravioli Rana, Salmone Marinato e Brodo al Martini Rosso",
                     "ingredients": [
-                        "PASTA FRESCA RIPIENA RANA (es. ravioli con verdure)",
-                        "SASHIMI DI SALMONE SAPORI & IDEE CONAD limone e pepe rosa (marinatura tipo poke)",
-                        "VERMOUTH MARTINI rosso",
+                        "Pasta fresca ripiena",
+                        "Salmone",
+                        "Vermouth rosso",
                         "Olio Classico SAGRA extra vergine di oliva",
                         "Brodo vegetale o di pollo",
                         "Uovo sodo",
                         "Funghi shiitake freschi",
-                        "Alga nori (strisce)",
+                        "Alga nori",
                         "Cipollina fresca",
                         "Salsa di soia",
                         "Zenzero fresco grattugiato"
@@ -2733,26 +2979,26 @@
                 {
                     "title": "Tacos di Pollo Sfilacciato alla Birra Peroni con Salsa Fresca e Insalata Orientale",
                     "ingredients": [
-                        "Bon Roll Easy (tipo pollo, 300g)",
-                        "Birra Peroni (150ml)",
-                        "Cipolla (1/2)",
-                        "Peperoni (1, a striscioline)",
-                        "Pomodori pelati (200g)",
-                        "Tortillas di mais (6)",
+                        "Bon Roll Easy",
+                        "Birra Peroni",
+                        "Cipolla",
+                        "Peperoni",
+                        "Pomodori pelati",
+                        "Tortillas di mais",
                         "Insalata orientale Conad Percorso Qualità 125g",
-                        "PHILADELPHIA Light (50g, per salsa)",
-                        "Coriandolo fresco (qb)",
-                        "Lime (1)",
-                        "Spezie messicane (cumino, paprika, origano, qb)",
-                        "Olio EVO (qb)",
-                        "Sale (qb)",
-                        "Pepe nero (qb)"
+                        "PHILADELPHIA Light",
+                        "Coriandolo fresco",
+                        "Lime",
+                        "Spezie messicane",
+                        "Olio EVO",
+                        "Sale",
+                        "Pepe nero"
                     ]
                 },
                 {
                     "title": "Wurstel Wudy 'Hot Dog' Americani con Salsa Agrodolce all'Uva e Cipolle Caramellate",
                     "ingredients": [
-                        "WURSTEL WUDY AIA classico 300g",
+                        "Wurstel",
                         "Uva bianca Italia Conad Percorso Qualità",
                         "Cipolla rossa",
                         "Aceto di mele",
@@ -2761,6 +3007,33 @@
                         "Senape di Digione",
                         "Maionese"
                     ]
+                },
+                {
+                    "title": "Curry vellutato di ceci e latte di cocco con spinaci",
+                    "ingredients": [
+                        "Ceci precotti",
+                        "Latte di cocco",
+                        "Spinaci freschi",
+                        "Curry giallo in polvere",
+                        "Cipolla dorata",
+                        "Aglio fresco",
+                        "Olio di semi di girasole",
+                        "Riso basmati"
+                    ],
+                    "added": "2026-12-14"
+                },
+                {
+                    "title": "Tacos caldi con macinato di manzo peperoni e formaggio",
+                    "ingredients": [
+                        "Tortillas di mais",
+                        "Carne macinata di bovino",
+                        "Peperoni rossi",
+                        "Cipolla rossa",
+                        "Formaggio cheddar grattugiato",
+                        "Paprika dolce in polvere",
+                        "Olio di semi di girasole"
+                    ],
+                    "added": "2026-12-14"
                 }
             ],
             "merenda": [
@@ -2807,23 +3080,23 @@
                 {
                     "title": "Bubble Tea al Caffè Freddo Lindt con Perle di Frutta al Sodastream",
                     "ingredients": [
-                        "54 Capsule Caffè Espresso Corposo Conad (freddo)",
+                        "54 Capsule Caffè Espresso Corposo Conad",
                         "Latte condensato o sciroppo d'agave",
-                        "Tavoletta di Cioccolato Lindt (sciolto e raffreddato)",
+                        "Tavoletta di Cioccolato Lindt",
                         "Perle di tapioca o popping boba alla frutta",
-                        "Acqua frizzante con Concentrato per Bevande Sodastream (gusto frutta)",
+                        "Acqua frizzante con Concentrato per Bevande Sodastream",
                         "Ghiaccio"
                     ]
                 },
                 {
                     "title": "Taiwan Dream: Bubble Tea al Tè Lipton con Frutta Tropicale",
                     "ingredients": [
-                        "LIPTON TE X 100 FILTRI (infuso di tè nero forte, raffreddato)",
-                        "Acqua Bio Sorgente Monte Cimone 1,5L (per l'infuso e per cuocere le perle)",
+                        "Tè nero",
+                        "Acqua Bio Sorgente Monte Cimone 1,5L",
                         "Perle di tapioca nere",
                         "Sciroppo di zucchero di canna",
-                        "Latte intero o bevanda vegetale (es. latte di cocco)",
-                        "Frutta fresca a cubetti (mango, ananas, litchi)",
+                        "Latte intero o bevanda vegetale",
+                        "Frutta fresca a cubetti",
                         "Cubetti di ghiaccio"
                     ]
                 },
@@ -2833,27 +3106,27 @@
                         "Fage Total 450g",
                         "Perugina Baci Cuscino Cuore 75g",
                         "Kellogg's Barrette Special K 129g",
-                        "Miele o sciroppo d'agave (opzionale)"
+                        "Miele o sciroppo d'agave"
                     ]
                 },
                 {
                     "title": "Mousse Esotica al Formaggio Exquisa, Caffè e Cocco con Granella di Mandorle",
                     "ingredients": [
-                        "EXQUISA FORMAGGIO SENZA LATTOSIO 175 g",
-                        "CIALDE CAFFÈ BORBONE miscela decisa (espresso)",
-                        "MOLINO ROSSETTO FARINA DI MANDORLE 100 g",
-                        "latte di cocco",
-                        "zucchero a velo",
-                        "estratto di vaniglia",
-                        "burro"
+                        "Formaggio spalmabile senza lattosio",
+                        "Cialde di caffè",
+                        "Farina di mandorle",
+                        "Latte di cocco",
+                        "Zucchero a velo",
+                        "Estratto di vaniglia",
+                        "Burro"
                     ]
                 },
                 {
                     "title": "Sushi Dolce di Riso, Nettarine e Granella di Baci",
                     "ingredients": [
                         "Riso",
-                        "NETTARINE A POLPA GIALLA",
-                        "PERUGINA BACI TUBO",
+                        "Pesche nettarine",
+                        "Cioccolatini",
                         "Parmalat Yogurt Greco"
                     ]
                 },
@@ -2871,7 +3144,7 @@
                     "title": "Onigiri Mediterranei alle Alici e Peperoni",
                     "ingredients": [
                         "RIZZOLI Filetti di alici in olio di girasole",
-                        "PEPERONI MISTI",
+                        "Peperoni",
                         "Riso per sushi",
                         "Alga Nori"
                     ]
@@ -2879,12 +3152,12 @@
                 {
                     "title": "Mousse al Caffè e Cioccolato Lindt con Crumble di Anacardi Caramellati",
                     "ingredients": [
-                        "LINDT LINDOR CORNET 200 g (cioccolato al latte o fondente)",
-                        "CAFFÈ QUALITÀ ESPRESSO BAR CONAD in grani 1kg (per espresso forte)",
+                        "Cioccolatini",
+                        "Caffè in grani",
                         "Panna fresca da montare",
                         "Zucchero a velo",
-                        "Uova (solo tuorli)",
-                        "VENTURA ANACARDI SGUSC. TOST.SAL. 150 g",
+                        "Uova",
+                        "Anacardi",
                         "Burro",
                         "Sale"
                     ]
@@ -2893,9 +3166,9 @@
                     "title": "Frullato 'Tropical SanThè' con Mela Gala, SanThè Pesca e Frutti Esotici",
                     "ingredients": [
                         "SANT'ANNA SanThè alla pesca",
-                        "Mele Gala del Trentino IGP (a pezzi)",
+                        "Mele Gala del Trentino IGP",
                         "Banana matura",
-                        "Mango fresco (a pezzi)",
+                        "Mango fresco",
                         "Succo di lime",
                         "Ghiaccio"
                     ]
@@ -2903,9 +3176,9 @@
                 {
                     "title": "Mars/Twix/Snickers Spring Rolls Dolci con Salsa al Mango",
                     "ingredients": [
-                        "BARRETTE SNACK Mars/Twix/Snickers x3",
+                        "Barrette di cioccolato",
                         "Pasta fillo",
-                        "Olio di semi (per friggere)",
+                        "Olio di semi",
                         "Mango fresco",
                         "Lime",
                         "Menta fresca"
@@ -2914,9 +3187,9 @@
                 {
                     "title": "Tropical Fuze Tea Cooler con Cocco e Frutti di Bosco",
                     "ingredients": [
-                        "FUZE TEA vari gusti 1,25L (gusto pesca o limone)",
+                        "Tè freddo",
                         "VEMONDO Bevanda di cocco e riso bio",
-                        "Frutti di bosco misti (freschi o congelati)",
+                        "Frutti di bosco misti",
                         "Fette d'arancia o lime",
                         "Menta fresca",
                         "Ghiaccio"
@@ -2925,34 +3198,34 @@
                 {
                     "title": "Mini Empanadas al Cacio Stagionato e Peperoni Affumicati",
                     "ingredients": [
-                        "MISCELA DI FARINE PER PIZZA CONAD 1kg (per l'impasto)",
+                        "Farina per pizza",
                         "Acqua fredda",
                         "Burro freddo a cubetti",
                         "Sale",
                         "Cacio stagionato grattugiato",
-                        "Peperoni rossi arrostiti (sott'olio o freschi)",
+                        "Peperoni rossi arrostiti",
                         "Cipolla rossa",
                         "Paprika affumicata",
-                        "Uovo (per spennellare)"
+                        "Uovo"
                     ]
                 },
                 {
                     "title": "Mini Tacos di Merluzzo Croccante con Salsa di Mais e Pomodori Secchi",
                     "ingredients": [
-                        "Burger di merluzzo d'Alaska (2, cotti e sbriciolati)",
-                        "Mais Valfrutta (160g, per la salsa)",
-                        "Pomodori Secchi di Calabria Sapori & Dintorni Conad (40g, per la salsa)",
-                        "Mini tortillas di mais (6-8)",
-                        "Lime (1/2, succo)",
-                        "Coriandolo fresco (per guarnire)",
+                        "Burger di merluzzo d'Alaska",
+                        "Mais Valfrutta",
+                        "Pomodori Secchi di Calabria Sapori & Dintorni Conad",
+                        "Mini tortillas di mais",
+                        "Lime",
+                        "Coriandolo fresco",
                         "Olio per cuocere"
                     ]
                 },
                 {
                     "title": "Peach Milk Tea freddo con perle di tapioca e sbriciolata di biscotti Oro Ciok fondente",
                     "ingredients": [
-                        "THÈ DETEINATO CONAD limone/pesca 25cl",
-                        "BISCOTTI ORO CIOK SAIWA fondente 200g/classico/nocciola 250g/bianco 150g",
+                        "Tè deteinato",
+                        "Biscotti al cioccolato",
                         "Latte intero o di soia",
                         "Perle di tapioca nere",
                         "Sciroppo di canna"
@@ -2961,63 +3234,86 @@
                 {
                     "title": "Sushi Sweet Roll di Brioss, Fichi e Riduzione di Cola",
                     "ingredients": [
-                        "KINDER BRIOSS latte e cacao",
-                        "FICHI NERI",
-                        "BIBITE ZERO ZUCCHERI CONAD cola",
+                        "Brioche al cacao",
+                        "Fichi",
+                        "Cola",
                         "Mellin Omogeneizzato alla frutta"
                     ]
                 },
                 {
                     "title": "Sushi Dolce di Ringo e M&M's con Salsa Fruttata allo Yogurt e Susine",
                     "ingredients": [
-                        "150g Ringo Pavesi nocciola/cacao (tritati finemente)",
-                        "50g M&M's choco (o minis)",
-                        "2 Susine di Vignola nere Sapori & Dintorni Conad (tritate)",
+                        "150g Ringo Pavesi nocciola/cacao",
+                        "50g M&M's choco",
+                        "2 Susine di Vignola nere Sapori & Dintorni Conad",
                         "50g formaggio spalmabile cremoso",
                         "Per la salsa:",
                         "100g Gelato Senza Zuccheri Aggiunti Piacersi Conad yogurt",
-                        "100ml Succhi Pfanner (gusto esotico)",
-                        "cocco grattugiato per decorare"
+                        "100ml Succhi Pfanner",
+                        "Cocco grattugiato per decorare"
                     ]
                 },
                 {
                     "title": "Tacos Croccanti di Bresaola, Emmental e Salsa Esotica di Anguria e Peperoncino",
                     "ingredients": [
                         "Bresaola Rigamonti Blu 100g",
-                        "Formaggio a fette emmental president/galbanone 100g (a listarelle)",
-                        "Angurie nere midi Kokomero 200g (a cubetti per salsa)",
+                        "Formaggio a fette emmental president/galbanone 100g",
+                        "Angurie nere midi Kokomero 200g",
                         "Mini tortillas di mais 8 pezzi",
-                        "Peperoncino fresco 1 (tritato finemente)",
-                        "Cipolla rossa 1/4 (tritata finemente)",
-                        "Menta fresca 1 cucchiaio (tritata)",
+                        "Peperoncino fresco 1",
+                        "Cipolla rossa 1/4",
+                        "Menta fresca 1 cucchiaio",
                         "Succo di lime 1 cucchiaio",
-                        "Olio Extra Vergine d'Oliva q.b.",
-                        "Sale q.b."
+                        "Olio Extra Vergine d'Oliva",
+                        "Sale"
                     ]
                 },
                 {
                     "title": "Girelle d'Uvetta Caramellate al Crodino Arancia Rossa con Crema di Mascarpone al Martini Bianco",
                     "ingredients": [
                         "Nostro PANE Girella con uvetta",
-                        "Crodino arancia rossa (ridotto per uno sciroppo o per bagnare)",
-                        "VERMOUTH MARTINI bianco",
+                        "Crodino arancia rossa",
+                        "Vermouth bianco",
                         "Mascarpone",
                         "Zucchero a velo",
                         "Scorza d'arancia",
                         "Menta fresca"
                     ]
+                },
+                {
+                    "title": "Salsa guacamole fresca con triangoli di mais",
+                    "ingredients": [
+                        "Triangoli di mais croccanti",
+                        "Polpa di avocado maturo",
+                        "Pomodori ramati",
+                        "Succo di lime",
+                        "Cipollotto fresco",
+                        "Coriandolo fresco"
+                    ],
+                    "added": "2026-12-14"
+                },
+                {
+                    "title": "Frullato cremoso al mango e cardamomo",
+                    "ingredients": [
+                        "Mango maturo",
+                        "Yogurt bianco naturale",
+                        "Latte intero",
+                        "Cardamomo in polvere",
+                        "Zucchero semolato"
+                    ],
+                    "added": "2026-12-14"
                 }
             ],
             "aperitivo": [
                 {
                     "title": "Mediterranean Gin & Vermouth Cocktail con Olive e Limone",
                     "ingredients": [
-                        "GIN MARE 70cl",
-                        "VERMOUTH MARTINI bianco 1L",
+                        "Gin",
+                        "Vermouth bianco",
                         "Olive verdi grandi",
                         "Scorza di limone",
                         "Ghiaccio",
-                        "Fetta d'arancia (per guarnire)"
+                        "Fetta d'arancia"
                     ]
                 }
             ]
@@ -3029,38 +3325,38 @@
                     "ingredients": [
                         "Farina di Grano Saraceno",
                         "Uova",
-                        "Latte (o bevanda vegetale senza glutine)",
+                        "Latte",
                         "Lievito per dolci senza glutine",
                         "Un pizzico di sale",
-                        "RIGAMONTI CARPACCIO DI BRESAOLA 90G",
+                        "Carpaccio di bresaola",
                         "Avocado maturo",
                         "Succo di limone",
-                        "Olio Extra Vergine di Oliva Sapori & Dintorni Conad 1L (per ungere la piastra)",
-                        "Acqua Bio Sorgente Monte Cimone 1,5L (per l'impasto se necessario, o da bere)"
+                        "Olio Extra Vergine di Oliva Sapori & Dintorni Conad 1L",
+                        "Acqua Bio Sorgente Monte Cimone 1,5L"
                     ]
                 },
                 {
                     "title": "Porridge di Riso al Latte di Crescita con Frutta Fresca e Cannella",
                     "ingredients": [
-                        "Riso (chicchi o farina di riso, consentito)",
+                        "Riso",
                         "Latte crescita 3 Conad Baby 1L",
-                        "Frutta fresca a pezzi (es. mela, pera) (esterna)",
-                        "Cannella in polvere (esterna)",
-                        "Miele o sciroppo d'acero (opzionale)"
+                        "Frutta fresca a pezzi",
+                        "Cannella in polvere",
+                        "Miele o sciroppo d'acero"
                     ]
                 },
                 {
                     "title": "Pancake Soffici di Grano Saraceno e Mandorle con Composta Tiepida di Prugne e Kefir",
                     "ingredients": [
                         "Farina di Grano Saraceno",
-                        "MOLINO ROSSETTO FARINA DI MANDORLE 100 g",
-                        "ZYMIL KEFIR 250 g",
-                        "PRUGNE DENOCCIOLATE CONAD",
-                        "uovo",
-                        "latte senza lattosio",
-                        "lievito per dolci senza glutine",
-                        "sciroppo d'acero",
-                        "estratto di vaniglia"
+                        "Farina di mandorle",
+                        "Kefir",
+                        "Prugne denocciolate",
+                        "Uovo",
+                        "Latte senza lattosio",
+                        "Lievito per dolci senza glutine",
+                        "Sciroppo d'acero",
+                        "Estratto di vaniglia"
                     ]
                 },
                 {
@@ -3068,7 +3364,7 @@
                     "ingredients": [
                         "Grano Saraceno",
                         "Parmalat Yogurt Greco",
-                        "NETTARINE A POLPA GIALLA",
+                        "Pesche nettarine",
                         "Miele"
                     ]
                 },
@@ -3077,9 +3373,9 @@
                     "ingredients": [
                         "Grano Saraceno",
                         "Cloroma Latte Intero",
-                        "MELINDA MELE GOLDEN DEL.",
+                        "Mele Golden",
                         "Cannella",
-                        "VINO IN BRIK TAVERNELLO bianco"
+                        "Vino bianco"
                     ]
                 },
                 {
@@ -3088,11 +3384,11 @@
                         "Farina di riso",
                         "Farina di mais fioretto",
                         "Uova",
-                        "CONSILIA LATTE MICROFILTRATO SENZA LATTOSIO PS 1 L",
+                        "Latte senza lattosio",
                         "Lievito per dolci senza glutine",
                         "Fichi Freschi",
                         "Sciroppo d'acero",
-                        "Panna fresca senza lattosio (per la chantilly)",
+                        "Panna fresca senza lattosio",
                         "Zucchero a velo senza glutine"
                     ]
                 },
@@ -3100,9 +3396,9 @@
                     "title": "Pancakes Morbidi di Grano Saraceno con Miele d'Arancio e Frutti Rossi",
                     "ingredients": [
                         "Farina di grano saraceno",
-                        "MIELE DI ARANCIO SAPORI & IDEE CONAD 500g",
+                        "Miele di arancio",
                         "Uova",
-                        "Latte (o bevanda vegetale senza glutine)",
+                        "Latte",
                         "Lievito per dolci senza glutine",
                         "Frutti di bosco freschi",
                         "Pizzico di sale",
@@ -3115,8 +3411,8 @@
                         "Farina di grano saraceno",
                         "Banana matura schiacciata",
                         "Uovo",
-                        "BEVANDE VEGETALI ALPRO vari tipi 1L (es. mandorla o avena senza glutine)",
-                        "Lievito per dolci (senza glutine)",
+                        "Bevanda vegetale",
+                        "Lievito per dolci",
                         "Sciroppo d'acero",
                         "Frutti di bosco freschi"
                     ]
@@ -3124,7 +3420,7 @@
                 {
                     "title": "Porridge Cremoso di Riso e Cocco con Frutta Esotica",
                     "ingredients": [
-                        "Riso per risotti (o fiocchi di riso)",
+                        "Riso per risotti",
                         "VEMONDO Bevanda di cocco e riso bio",
                         "Acqua",
                         "Zucchero di canna o sciroppo d'agave",
@@ -3138,7 +3434,7 @@
                     "ingredients": [
                         "Patate",
                         "Uova",
-                        "SALMONE SELVAGGIO D'ALASKA SOCKEYE ICELANDER affumicato 100g",
+                        "Salmone affumicato",
                         "Cipollotto fresco",
                         "Olio extra vergine d'oliva",
                         "Sale, pepe",
@@ -3150,7 +3446,7 @@
                     "ingredients": [
                         "Fiocchi di grano saraceno",
                         "Patate dolci cotte a vapore",
-                        "THÈ DETEINATO CONAD limone/pesca 25cl",
+                        "Tè deteinato",
                         "Latte di riso",
                         "Cannella in polvere"
                     ]
@@ -3159,8 +3455,8 @@
                     "title": "Crema di Riso ai Fichi Neri e Sciroppo di Aranciata Zero",
                     "ingredients": [
                         "Farina di Riso",
-                        "FICHI NERI",
-                        "BIBITE ZERO ZUCCHERI CONAD aranciata",
+                        "Fichi",
+                        "Aranciata",
                         "Mellin Omogeneizzato alla mela",
                         "Acqua"
                     ]
@@ -3168,22 +3464,22 @@
                 {
                     "title": "Porridge Cremoso di Mais al Cacao con Anguria e Scaglie di Mandorle",
                     "ingredients": [
-                        "Farina di mais (polenta istantanea) 80g",
+                        "Farina di mais 80g",
                         "Cacao amaro in polvere 1 cucchiaio",
-                        "Angurie nere midi Kokomero 100g (a cubetti)",
-                        "Latte (o bevanda vegetale) 300ml",
+                        "Angurie nere midi Kokomero 100g",
+                        "Latte 300ml",
                         "Miele o sciroppo d'agave 1 cucchiaio",
-                        "Scaglie di mandorle (per guarnire) 1 cucchiaio",
+                        "Scaglie di mandorle 1 cucchiaio",
                         "Pizzico di sale"
                     ]
                 },
                 {
                     "title": "Porridge di Grano Saraceno con Frutta Fresca e Sciroppo al Martini Rosso",
                     "ingredients": [
-                        "Grano Saraceno (fiocchi o chicchi)",
-                        "Latte (o bevanda vegetale)",
-                        "VERMOUTH MARTINI rosso (ridotto a sciroppo con un po' di zucchero)",
-                        "Frutta fresca di stagione (es. pere, fichi)",
+                        "Grano Saraceno",
+                        "Latte",
+                        "Vermouth rosso",
+                        "Frutta fresca di stagione",
                         "Noci tritate",
                         "Cannella in polvere"
                     ]
@@ -3191,14 +3487,37 @@
                 {
                     "title": "Porridge Crema di Riso e Mais con Alpro, Frutta e Semi",
                     "ingredients": [
-                        "Farina di riso (30g)",
-                        "Farina di mais (o semolino di mais fine, 30g)",
-                        "BEVANDE VEGETALI ALPRO (tipo avena o mandorla, 250ml)",
-                        "Acqua (100ml)",
-                        "Miele o sciroppo d'agave (1 cucchiaio)",
-                        "Frutta fresca (banana a rondelle, frutti di bosco, qb)",
-                        "Semi di chia o lino (1 cucchiaino)"
+                        "Farina di riso",
+                        "Farina di mais",
+                        "Bevanda vegetale",
+                        "Acqua",
+                        "Miele o sciroppo d'agave",
+                        "Frutta fresca",
+                        "Semi di chia o lino"
                     ]
+                },
+                {
+                    "title": "Crepes sottili di grano saraceno e marmellata",
+                    "ingredients": [
+                        "Farina di grano saraceno",
+                        "Latte intero",
+                        "Uova",
+                        "Burro",
+                        "Marmellata di fragole",
+                        "Zucchero a velo"
+                    ],
+                    "added": "2026-12-14"
+                },
+                {
+                    "title": "Crema tiepida di farina di riso e frutti rossi",
+                    "ingredients": [
+                        "Farina di riso finissima",
+                        "Latte intero",
+                        "Miele millefiori",
+                        "Scorza di limone",
+                        "Lamponi freschi"
+                    ],
+                    "added": "2026-12-14"
                 }
             ],
             "pranzo": [
@@ -3206,8 +3525,8 @@
                     "title": "Pizza di budo",
                     "ingredients": [
                         "Farina",
-                        "acqua",
-                        "olio"
+                        "Acqua",
+                        "Olio"
                     ],
                     "isCustom": true
                 },
@@ -3215,12 +3534,12 @@
                     "title": "Tortino di Patate e Platessa con Cuore Cremoso al Formaggio Spalmabile ed Erbe",
                     "ingredients": [
                         "Patate",
-                        "Filetti di Platessa del Pacifico Conad (cotti a vapore e sfaldati)",
+                        "Filetti di Platessa del Pacifico Conad",
                         "Formaggio Spalmabile Conad Alimentum",
                         "Erba cipollina",
                         "Aneto",
                         "Uova",
-                        "Pangrattato senza glutine (es. di mais o riso)",
+                        "Pangrattato senza glutine",
                         "Olio EVO",
                         "Sale",
                         "Pepe"
@@ -3229,14 +3548,14 @@
                 {
                     "title": "Primavera Sarda: Risotto Cremoso agli Asparagi e Granspeck Croccante",
                     "ingredients": [
-                        "Riso Carnaroli (o Arborio)",
-                        "KING'S GRANSPECK CON FESA all'etto (tagliato a listarelle e reso croccante)",
+                        "Riso Carnaroli",
+                        "Speck",
                         "Asparagi freschi",
                         "Cipolla bianca",
-                        "Brodo vegetale (preparato con Acqua Bio Sorgente Monte Cimone 1,5L)",
-                        "Vino bianco secco (verificare sia senza glutine)",
+                        "Brodo vegetale",
+                        "Vino bianco secco",
                         "Olio Extra Vergine di Oliva Sapori & Dintorni Conad 1L",
-                        "Parmigiano Reggiano DOP (o Grana Padano) grattugiato",
+                        "Parmigiano Reggiano DOP grattugiato",
                         "Sale",
                         "Pepe nero"
                     ]
@@ -3244,7 +3563,7 @@
                 {
                     "title": "Insalata di Riso Tricolore con Mozzarella, Olive e Pomodorini",
                     "ingredients": [
-                        "Riso Basmati o Carnaroli (consentito)",
+                        "Riso Basmati o Carnaroli",
                         "Mozzarella Nuvoletta Solea 400g",
                         "Ficacci Olive Dolci Giganti 225g",
                         "Buoni Sapori Ciliegine Vaschetta 250g",
@@ -3260,14 +3579,14 @@
                         "Riso Basmati",
                         "Mais Valfrutta",
                         "Ortoetruria pomodori secchi",
-                        "PIANTA BASILICO",
-                        "pomodorini ciliegino",
-                        "cetrioli",
-                        "olive denocciolate",
-                        "olio extra vergine d'oliva",
-                        "aceto di mele",
-                        "sale",
-                        "pepe"
+                        "Basilico",
+                        "Pomodorini ciliegino",
+                        "Cetrioli",
+                        "Olive denocciolate",
+                        "Olio extra vergine d'oliva",
+                        "Aceto di mele",
+                        "Sale",
+                        "Pepe"
                     ]
                 },
                 {
@@ -3283,9 +3602,9 @@
                     "title": "Risotto al Vermentino con Pisellini Primavera e petali di Fiordicotto",
                     "ingredients": [
                         "Riso",
-                        "VINO MANCINI VERMENTINO GALLURA DOCG",
+                        "Vermentino",
                         "Pisellini Primavera Findus",
-                        "FIORUCCI FIORDICOTTO",
+                        "Prosciutto cotto",
                         "Parmigiano Reggiano"
                     ]
                 },
@@ -3293,9 +3612,9 @@
                     "title": "Risotto ai Frutti di Mare e Peperoni Arrostiti",
                     "ingredients": [
                         "Riso Carnaroli",
-                        "OCEAN SEA Sugo pronto per pasta e risotti",
-                        "PEPERONI MISTI",
-                        "SANT'ANNA ACQUA SPORT 750 ml (per brodo)"
+                        "Sugo ai frutti di mare",
+                        "Peperoni",
+                        "Acqua naturale"
                     ]
                 },
                 {
@@ -3304,11 +3623,11 @@
                         "Patate",
                         "Findus Filetti di Platessa",
                         "Orogel Zucchine Grigliate",
-                        "CONSILIA LATTE MICROFILTRATO SENZA LATTOSIO PS 1 L",
+                        "Latte senza lattosio",
                         "Uova",
                         "Prezzemolo fresco",
                         "Erba cipollina",
-                        "Formaggio a pasta filata senza lattosio (opzionale)",
+                        "Formaggio a pasta filata senza lattosio",
                         "Olio extra vergine d'oliva",
                         "Sale e pepe"
                     ]
@@ -3317,14 +3636,14 @@
                     "title": "Risotto Cremoso ai Funghi Porcini e Burrata con Crumble di Bacon Croccante",
                     "ingredients": [
                         "Riso Carnaroli",
-                        "CONSERVE COSTANZA funghi varie ricette (porcini sott'olio)",
+                        "Funghi porcini sott'olio",
                         "Nonno Nanni Burrata",
-                        "Brodo vegetale (senza glutine)",
+                        "Brodo vegetale",
                         "Cipolla bianca",
-                        "Vino bianco secco (senza glutine)",
+                        "Vino bianco secco",
                         "Beretta Bacon Cotto",
                         "OLIDÌ Olio spray per friggitrice ad aria",
-                        "Parmigiano Reggiano DOP (senza glutine)",
+                        "Parmigiano Reggiano DOP",
                         "Prezzemolo fresco",
                         "Sale",
                         "Pepe"
@@ -3333,13 +3652,13 @@
                 {
                     "title": "Risotto Cremoso al Mais e Pollo con Croccante di Patatine al Rosmarino",
                     "ingredients": [
-                        "Riso Carnaroli (o altro riso per risotti, naturalmente senza glutine)",
-                        "Hamburger classico di pollo 200g (tagliato a cubetti)",
-                        "PATATINE CONAD classiche/rustiche 6x25g (sbriciolate come topping)",
-                        "Mais in grani (fresco o in scatola)",
-                        "Brodo vegetale (assicurarsi sia senza glutine)",
+                        "Riso Carnaroli",
+                        "Hamburger classico di pollo 200g",
+                        "Patatine",
+                        "Mais in grani",
+                        "Brodo vegetale",
                         "Cipolla",
-                        "Vino bianco secco (senza glutine)",
+                        "Vino bianco secco",
                         "Rosmarino fresco",
                         "Olio extra vergine d'oliva",
                         "Sale",
@@ -3349,12 +3668,12 @@
                 {
                     "title": "Risotto del Contadino con Zucca, Funghi e Rosmarino Croccante",
                     "ingredients": [
-                        "Riso Carnaroli (senza glutine)",
-                        "RISOTTO KNORR ai funghi porcini (base, senza glutine)",
-                        "Zucca Delica (a cubetti)",
+                        "Riso Carnaroli",
+                        "Preparato per risotto ai funghi",
+                        "Zucca Delica",
                         "Brodo vegetale",
-                        "Vino bianco secco (senza glutine)",
-                        "Parmigiano Reggiano grattugiato (senza glutine)",
+                        "Vino bianco secco",
+                        "Parmigiano Reggiano grattugiato",
                         "Burro",
                         "Olio extra vergine d'oliva",
                         "Rosmarino fresco"
@@ -3363,14 +3682,14 @@
                 {
                     "title": "Frittelle di Mais e Kabanos su Crema Morbida di Patate",
                     "ingredients": [
-                        "Mais Valfrutta (160g, scolato)",
-                        "Alpenfeststyle Kabanos salamini affumicati (100g, tritati finemente)",
-                        "Patate (400g, per la crema)",
-                        "Farina di mais (50g, per le frittelle)",
-                        "Uovo (1, per legare le frittelle)",
-                        "Dado Knorr classico (1/2 cubetto, per la crema)",
-                        "Latte (100ml, per la crema)",
-                        "Burro (20g, per la crema)",
+                        "Mais Valfrutta",
+                        "Alpenfeststyle Kabanos salamini affumicati",
+                        "Patate",
+                        "Farina di mais",
+                        "Uovo",
+                        "Dado Knorr classico",
+                        "Latte",
+                        "Burro",
                         "Olio per friggere",
                         "Sale",
                         "Pepe"
@@ -3380,8 +3699,8 @@
                     "title": "Risotto cremoso alla passata di pomodoro con julienne croccante di Bresaola",
                     "ingredients": [
                         "Riso Carnaroli",
-                        "PASSATA DI POMODORO CONAD classica 700g",
-                        "BRESAOLA DELLA VALTELLINA IGP RIGAMONTI punta d'anca 70g",
+                        "Passata di pomodoro",
+                        "Bresaola",
                         "Brodo vegetale di patate e carote",
                         "Parmigiano Reggiano DOP",
                         "Olio extravergine d'oliva"
@@ -3391,8 +3710,8 @@
                     "title": "Sformato di Grano Saraceno, Fagiolini e Antichi Maestri",
                     "ingredients": [
                         "Grano Saraceno in chicchi",
-                        "FAGIOLINI BOBY",
-                        "ANTICHI MAESTRI Formaggio grattugiato italiano",
+                        "Fagiolini",
+                        "Formaggio grattugiato",
                         "Uova",
                         "Olio extravergine d'oliva"
                     ]
@@ -3400,38 +3719,38 @@
                 {
                     "title": "Insalata di Orata, Patate e Pomodori Secchi con Dressing al Pesto Rosso e Mais",
                     "ingredients": [
-                        "1 Orata eviscerata Gastronomia di Mare (cotta al vapore)",
-                        "500g Chicche di Patate Fresche Sapori & Idee Conad (bollite e tagliate a tocchetti)",
+                        "1 Orata eviscerata Gastronomia di Mare",
+                        "500g Chicche di Patate Fresche Sapori & Idee Conad",
                         "50g Pomodori Secchi di Calabria Sapori & Dintorni Conad in olio d'oliva",
                         "90g Pesto di Pomodoro Mutti rosso",
-                        "150g mais dolce (in scatola o fresco)",
+                        "150g mais dolce",
                         "50g olive nere denocciolate",
-                        "1/2 cipolla rossa (finemente affettata)",
-                        "prezzemolo fresco tritato q.b.",
+                        "1/2 cipolla rossa",
+                        "Prezzemolo fresco tritato",
                         "3 cucchiai olio extra vergine d'oliva",
                         "1 cucchiaio aceto di mele",
-                        "sale e pepe q.b."
+                        "Sale e pepe"
                     ]
                 },
                 {
                     "title": "Gnocchi di Patate al Mais con Bresaola Croccante e Fonduta di Emmental alla Salvia",
                     "ingredients": [
                         "Patate Bologna DOP 500g",
-                        "Farina di mais fine 150g (per gnocchi)",
+                        "Farina di mais fine 150g",
                         "Bresaola Rigamonti Blu 80g",
                         "Formaggio a fette emmental president/galbanone 70g",
                         "Latte intero 100ml",
                         "Burro 30g",
                         "Salvia fresca 5-6 foglie",
-                        "Sale e Pepe nero q.b."
+                        "Sale e Pepe nero"
                     ]
                 },
                 {
                     "title": "Patate Ripiene al Patè Toscano e Birra 11 Paralleli, Profumo di Rosmarino",
                     "ingredients": [
                         "Patate grandi",
-                        "PATÈ PER CROSTINO TOSCANO SAPORI & IDEE CONAD con fegatini",
-                        "BIRRA 11 PARALLELI bionda classica (per sfumare il ripieno)",
+                        "Patè di fegatini",
+                        "BIRRA 11 PARALLELI bionda classica",
                         "Olio Classico SAGRA extra vergine di oliva",
                         "Cipolla",
                         "Rosmarino fresco",
@@ -3442,18 +3761,18 @@
                 {
                     "title": "Insalata Tiepida di Patate Nuove e Mais con Treccione Affumicato e Dressing all'Alpro",
                     "ingredients": [
-                        "Patate nuove (300g)",
-                        "Mais (chicchi, 150g)",
-                        "Treccione Valvo affumicato (80g, tagliato a cubetti)",
-                        "Pomodorini ciliegino (100g, tagliati a metà)",
-                        "Rucola (50g)",
-                        "BEVANDE VEGETALI ALPRO (tipo avena o soia, 70ml, per il dressing)",
-                        "Senape di Digione (1 cucchiaino, assicurarsi senza glutine)",
-                        "Aceto di mele (1 cucchiaio)",
-                        "Olio EVO (qb)",
-                        "Erba cipollina (qb)",
-                        "Sale (qb)",
-                        "Pepe nero (qb)"
+                        "Patate nuove",
+                        "Mais",
+                        "Treccione Valvo affumicato",
+                        "Pomodorini ciliegino",
+                        "Rucola",
+                        "Bevanda vegetale",
+                        "Senape di Digione",
+                        "Aceto di mele",
+                        "Olio EVO",
+                        "Erba cipollina",
+                        "Sale",
+                        "Pepe nero"
                     ]
                 },
                 {
@@ -3461,14 +3780,41 @@
                     "ingredients": [
                         "Chicchi di Grano Saraceno",
                         "Kebab di pollo 300g",
-                        "BOCCONCINI DI MOZZARELLA DI BUFALA CAMPANA SAPORI & DINTORNI CONAD 270g",
-                        "POMODORI SECCHI DI CALABRIA SAPORI & DINTORNI CONAD in olio d'oliva 270g",
+                        "Mozzarella di bufala",
+                        "Pomodori secchi sott'olio",
                         "Rucola fresca",
                         "Olio extra vergine d'oliva",
                         "Succo di limone",
                         "Sale",
                         "Pepe nero"
                     ]
+                },
+                {
+                    "title": "Fusilli di farina di mais con crema di piselli e pancetta",
+                    "ingredients": [
+                        "Fusilli di farina di mais",
+                        "Piselli novelli",
+                        "Pancetta affumicata a dadini",
+                        "Cipolla bianca",
+                        "Olio extravergine d'oliva",
+                        "Parmigiano reggiano grattugiato",
+                        "Pepe nero"
+                    ],
+                    "added": "2026-12-14"
+                },
+                {
+                    "title": "Gnocchi di patate al sugo fresco di pomodoro e basilico",
+                    "ingredients": [
+                        "Patate a pasta gialla",
+                        "Farina di riso",
+                        "Tuorlo d'uovo",
+                        "Passata di pomodoro",
+                        "Aglio fresco",
+                        "Olio extravergine d'oliva",
+                        "Basilico fresco",
+                        "Parmigiano reggiano grattugiato"
+                    ],
+                    "added": "2026-12-14"
                 }
             ],
             "cena": [
@@ -3476,8 +3822,8 @@
                     "title": "Pizza di budo",
                     "ingredients": [
                         "Farina",
-                        "acqua",
-                        "olio"
+                        "Acqua",
+                        "Olio"
                     ],
                     "isCustom": true
                 },
@@ -3486,14 +3832,14 @@
                     "ingredients": [
                         "Farina di mais per polenta",
                         "Acqua/brodo vegetale",
-                        "Pallina di Suprema La Mortadella Fiorucci (tritata grossolanamente)",
-                        "Funghi porcini (o misti)",
+                        "Pallina di Suprema La Mortadella Fiorucci",
+                        "Funghi porcini",
                         "Passata di pomodoro",
                         "Cipolla",
                         "Carota",
                         "Sedano",
                         "Montefalco Sagrantino DOCG Miracolo Rosso Benedetti&Grigi",
-                        "Parmigiano Reggiano (facoltativo)",
+                        "Parmigiano Reggiano",
                         "Olio EVO",
                         "Sale",
                         "Pepe"
@@ -3502,29 +3848,29 @@
                 {
                     "title": "Montanaro Senza Glutine: Burger di Maiale e Patate con Tapenade di Olive Nere",
                     "ingredients": [
-                        "MACINATO SUINO al kg",
+                        "Carne macinata di maiale",
                         "Patate bollite e schiacciate",
                         "Uovo medio",
                         "Cipolla tritata finemente",
                         "Prezzemolo fresco",
                         "Sale",
                         "Pepe nero",
-                        "Olio Extra Vergine di Oliva Sapori & Dintorni Conad 1L (per la cottura)",
-                        "Olive in Salamoia Sapori & Dintorni Conad di Itrana/Bella di Cerignola/Nocellara di Sicilia intere 290g (per la tapenade)",
+                        "Olio Extra Vergine di Oliva Sapori & Dintorni Conad 1L",
+                        "Olive in Salamoia Sapori & Dintorni Conad di Itrana/Bella di Cerignola/Nocellara di Sicilia intere 290g",
                         "Mais dolce in scatola",
                         "Pomodorini datterini",
                         "Lattuga fresca",
-                        "Acqua Bio Sorgente Monte Cimone 1,5L (per bere)"
+                        "Acqua Bio Sorgente Monte Cimone 1,5L"
                     ]
                 },
                 {
                     "title": "Polpette di Patate e Grano Saraceno con Cuore Filante di Mozzarella",
                     "ingredients": [
-                        "Patate (consentito)",
-                        "Farina di Grano Saraceno (consentito)",
+                        "Patate",
+                        "Farina di Grano Saraceno",
                         "Mozzarella Nuvoletta Solea 400g",
-                        "Uovo (esterno)",
-                        "Pangrattato di riso o mais (esterno, consentito)",
+                        "Uovo",
+                        "Pangrattato di riso o mais",
                         "Prezzemolo fresco",
                         "Sale, Pepe"
                     ]
@@ -3533,17 +3879,17 @@
                     "title": "Pastorella di Patate e Vitella con Cuore Cremoso di Besciamella e Formaggio Exquisa",
                     "ingredients": [
                         "Patate",
-                        "Fettine scelte di vitella (macinata)",
-                        "PARMALAT BESCIAMELLA CHEF 200 ml",
-                        "EXQUISA FORMAGGIO SENZA LATTOSIO 175 g",
-                        "carote",
-                        "sedano",
-                        "cipolla",
-                        "brodo vegetale",
-                        "olio d'oliva",
-                        "sale",
-                        "pepe",
-                        "noce moscata"
+                        "Fettine scelte di vitella",
+                        "Besciamella",
+                        "Formaggio spalmabile senza lattosio",
+                        "Carote",
+                        "Sedano",
+                        "Cipolla",
+                        "Brodo vegetale",
+                        "Olio d'oliva",
+                        "Sale",
+                        "Pepe",
+                        "Noce moscata"
                     ]
                 },
                 {
@@ -3552,15 +3898,15 @@
                         "Patate",
                         "Orogel Spinaci Pronti",
                         "Ambrosi Mozzarella",
-                        "VALLE' NATURALMENTE MARGARINA 250 g"
+                        "Margarina"
                     ]
                 },
                 {
                     "title": "Gnocchi di Patate al Taleggio e riduzione di Tavernello Rosso",
                     "ingredients": [
                         "Patate",
-                        "TALEGGIO CADEMARTORI",
-                        "VINO IN BRIK TAVERNELLO rosso",
+                        "Taleggio",
+                        "Vino rosso",
                         "Fecola di patate",
                         "Cloroma Latte Intero"
                     ]
@@ -3569,8 +3915,8 @@
                     "title": "Millefoglie di Patate e Suino al Tonno Piccante",
                     "ingredients": [
                         "Patate",
-                        "FETTINE SUINO",
-                        "RIO MARE TONNO OLIO EXTRA VERGINE DI OLIVA - PICCANTE 3 X 65 g",
+                        "Fettine di maiale",
+                        "Tonno sott'olio piccante",
                         "Rosmarino"
                     ]
                 },
@@ -3578,12 +3924,12 @@
                     "title": "Risotto Cremoso al Grano Saraceno con Salmone Affumicato, Asparagi e Profumo di Limone",
                     "ingredients": [
                         "Grano saraceno decorticato",
-                        "CONSILIA SALMONE AFF. SCOZ. 100g",
+                        "Salmone affumicato",
                         "Asparagi freschi",
                         "Cipolla",
-                        "Vino bianco (senza solfiti aggiunti)",
+                        "Vino bianco",
                         "Brodo vegetale",
-                        "CONSILIA LATTE MICROFILTRATO SENZA LATTOSIO PS 1 L",
+                        "Latte senza lattosio",
                         "Scorza di limone biologico",
                         "Aneto fresco",
                         "Olio extra vergine d'oliva",
@@ -3596,9 +3942,9 @@
                         "Patate a pasta bianca",
                         "Farina di grano saraceno",
                         "Fecola di patate",
-                        "CONSERVE COSTANZA carciofi a metà 200g",
-                        "CONSERVE COSTANZA olive varie ricette",
-                        "Pomodorini confit (fatti in casa)",
+                        "Carciofi sott'olio",
+                        "Olive sott'olio",
+                        "Pomodorini confit",
                         "Aglio",
                         "Peperoncino fresco",
                         "Prezzemolo",
@@ -3610,12 +3956,12 @@
                 {
                     "title": "Salmone al Forno con Patate Novelle e Grigliati Meditarranei Aromatizzati",
                     "ingredients": [
-                        "SASHIMI DI SALMONE SAPORI & IDEE CONAD limone e pepe rosa 100g",
+                        "Salmone",
                         "Patate novelle",
-                        "I GRIGLIATI SOTTOLIO CONAD (es. peperoni e zucchine)",
+                        "Verdure grigliate sott'olio",
                         "Olio extra vergine d'oliva",
                         "Succo di limone",
-                        "Aglio (spicchi)",
+                        "Aglio",
                         "Timo fresco",
                         "Sale",
                         "Pepe"
@@ -3631,19 +3977,19 @@
                         "Aglio fresco",
                         "Basilico fresco",
                         "Olio extra vergine d'oliva",
-                        "Ricotta salata (grattugiata)",
+                        "Ricotta salata",
                         "Sale e pepe nero"
                     ]
                 },
                 {
                     "title": "Risotto Cremoso ai Funghi Porcini e Squacquerone",
                     "ingredients": [
-                        "Riso Carnaroli (320g)",
-                        "Funghi Costanza (200g, scolati)",
-                        "Dado Knorr vegetale (1 cubetto)",
-                        "Squacquerone di Romagna DOP Sapori & Dintorni Conad (100g)",
-                        "Cipolla (1/2, tritata)",
-                        "Vino bianco secco (50ml, per sfumare)",
+                        "Riso Carnaroli",
+                        "Funghi Costanza",
+                        "Dado Knorr vegetale",
+                        "Squacquerone di Romagna DOP Sapori & Dintorni Conad",
+                        "Cipolla",
+                        "Vino bianco secco",
                         "Olio d'oliva",
                         "Sale",
                         "Pepe",
@@ -3654,9 +4000,9 @@
                     "title": "Bocconcini di coppa croccante in panatura di cornetti di mais e soia su vellutata di patate",
                     "ingredients": [
                         "Tagliata di coppa di suino marinata",
-                        "SNACK DAY Cornetti di mais e arachidi",
+                        "Snack al mais e arachidi",
                         "Patate",
-                        "SALSA DI SOIA SAPORI & IDEE CONAD classica/meno sale 150ml",
+                        "Salsa di soia",
                         "Farina di mais bramata per spolvero",
                         "Rosmarino"
                     ]
@@ -3665,9 +4011,9 @@
                     "title": "Gateau di Patate Bianco al Müller Thurgau e Olive",
                     "ingredients": [
                         "Patate",
-                        "VINO MULLER THURGAU TRENTINO DOC COSTALTA",
-                        "OLIVE VERDI RIPIENE LO MONACO LI CASTRI",
-                        "ANTICHI MAESTRI Formaggio grattugiato italiano",
+                        "Muller Thurgau",
+                        "Olive verdi ripiene",
+                        "Formaggio grattugiato",
                         "Latte"
                     ]
                 },
@@ -3676,34 +4022,34 @@
                     "ingredients": [
                         "200g farina di grano saraceno",
                         "2 uova",
-                        "200ml acqua (o brodo vegetale)",
-                        "100g verdure miste grattugiate (es. zucchine, carote)",
+                        "200ml acqua",
+                        "100g verdure miste grattugiate",
                         "90g Pesto di Pomodoro Mutti verde",
                         "50g Gelato Senza Zuccheri Aggiunti Piacersi Conad pistacchio",
-                        "olio extra vergine d'oliva q.b.",
-                        "sale e pepe q.b.",
-                        "erba cipollina fresca per guarnire"
+                        "Olio extra vergine d'oliva",
+                        "Sale e pepe",
+                        "Erba cipollina fresca per guarnire"
                     ]
                 },
                 {
                     "title": "Risotto di Grano Saraceno con Burger di Lenticchie e Carote Saltate",
                     "ingredients": [
                         "Grano Saraceno in chicchi 200g",
-                        "VEMONDO Crunchy burger con lenticchie e spinaci 2 pezzi (sbriciolati)",
-                        "Carote 150g (a julienne)",
+                        "VEMONDO Crunchy burger con lenticchie e spinaci 2 pezzi",
+                        "Carote 150g",
                         "Brodo vegetale 700ml",
-                        "Cipolla 1/2 (tritata)",
-                        "Vino bianco secco (senza glutine) 50ml",
-                        "Olio Extra Vergine d'Oliva q.b.",
-                        "Prezzemolo fresco tritato q.b.",
-                        "Sale e Pepe nero q.b."
+                        "Cipolla 1/2",
+                        "Vino bianco secco 50ml",
+                        "Olio Extra Vergine d'Oliva",
+                        "Prezzemolo fresco tritato",
+                        "Sale e Pepe nero"
                     ]
                 },
                 {
                     "title": "Risotto Cremoso al Salmone Affumicato, Limone e Crodino Classico",
                     "ingredients": [
-                        "Riso Carnaroli (o altro riso per risotti)",
-                        "SASHIMI DI SALMONE SAPORI & IDEE CONAD limone e pepe rosa (leggermente scottato o affumicato)",
+                        "Riso Carnaroli",
+                        "Salmone",
                         "Crodino classico",
                         "Olio Classico SAGRA extra vergine di oliva",
                         "Brodo vegetale",
@@ -3716,16 +4062,16 @@
                 {
                     "title": "Risotto Cremoso al Grano Saraceno con Asparagi, Philadelphia e Pecorino",
                     "ingredients": [
-                        "Grano saraceno (200g)",
-                        "Asparagi (250g)",
-                        "Brodo vegetale (700ml)",
-                        "Cipolla (1/2, tritata)",
-                        "PHILADELPHIA Light (80g)",
-                        "PECORINO DOLCE SARDO SAPORI & DINTORNI CONAD (60g, grattugiato)",
-                        "Olio EVO (qb)",
-                        "Vino bianco secco (50ml, assicurarsi senza glutine, facoltativo)",
-                        "Sale (qb)",
-                        "Pepe nero (qb)"
+                        "Grano saraceno",
+                        "Asparagi",
+                        "Brodo vegetale",
+                        "Cipolla",
+                        "PHILADELPHIA Light",
+                        "Pecorino sardo",
+                        "Olio EVO",
+                        "Vino bianco secco",
+                        "Sale",
+                        "Pepe nero"
                     ]
                 },
                 {
@@ -3733,7 +4079,7 @@
                     "ingredients": [
                         "Kebab di pollo 300g",
                         "Patate Bologna DOP",
-                        "CORTE ALLE MURA Chianti DOCG Riserva",
+                        "Vino rosso",
                         "Rosmarino fresco",
                         "Aglio",
                         "Olio extra vergine d'oliva",
@@ -3741,6 +4087,32 @@
                         "Pepe nero",
                         "Spiedini di legno"
                     ]
+                },
+                {
+                    "title": "Polenta morbida di mais con funghi trifolati e taleggio",
+                    "ingredients": [
+                        "Farina di mais per polenta",
+                        "Funghi champignon freschi",
+                        "Formaggio taleggio",
+                        "Burro",
+                        "Aglio fresco",
+                        "Prezzemolo fresco",
+                        "Olio extravergine d'oliva"
+                    ],
+                    "added": "2026-12-14"
+                },
+                {
+                    "title": "Sformato dorato di patate prosciutto cotto e mozzarella",
+                    "ingredients": [
+                        "Patate a pasta gialla",
+                        "Prosciutto cotto a fette",
+                        "Mozzarella fiordilatte",
+                        "Uova",
+                        "Parmigiano reggiano grattugiato",
+                        "Burro",
+                        "Noce moscata"
+                    ],
+                    "added": "2026-12-14"
                 }
             ],
             "merenda": [
@@ -3748,8 +4120,8 @@
                     "title": "Pizza di budo",
                     "ingredients": [
                         "Farina",
-                        "acqua",
-                        "olio"
+                        "Acqua",
+                        "Olio"
                     ],
                     "isCustom": true
                 },
@@ -3757,10 +4129,10 @@
                     "title": "Risotto Dolce al Grano Saraceno con Crema al Cioccolato Lindt e Cuore Lindor Sciolto",
                     "ingredients": [
                         "Grano saraceno decorticato",
-                        "Latte (o bevanda vegetale)",
+                        "Latte",
                         "Zucchero di canna",
                         "Cacao amaro in polvere",
-                        "Tavoletta di Cioccolato Lindt (fondente)",
+                        "Tavoletta di Cioccolato Lindt",
                         "Cioccolatini Cuore Lindor Lindt",
                         "Scorza d'arancia grattugiata",
                         "Un pizzico di sale"
@@ -3779,7 +4151,7 @@
                     "title": "Spiedini di Würstel e Patatine Croccanti con Salsa allo Yogurt e Mais Affumicato",
                     "ingredients": [
                         "Wuberoni Würstel 38 Servelade",
-                        "PATA PATATINA CLASSICA 400 g",
+                        "Patatine",
                         "Mais dolce in scatola",
                         "Yogurt greco naturale",
                         "Paprika affumicata",
@@ -3793,28 +4165,28 @@
                 {
                     "title": "Gallette di Mais con Crema Leggera di Carciofi al Tonno e Erbe Aromatiche",
                     "ingredients": [
-                        "Gallette di mais (100% mais, senza glutine)",
-                        "TONNO MARE APERTO al naturale",
-                        "CONSERVE COSTANZA carciofi a metà",
-                        "Yogurt greco naturale (senza lattosio se necessario)",
+                        "Gallette di mais",
+                        "Tonno al naturale",
+                        "Carciofi sott'olio",
+                        "Yogurt greco naturale",
                         "Succo di limone",
                         "Menta fresca tritata",
                         "Prezzemolo fresco tritato",
-                        "Peperoncino in polvere (opzionale)",
+                        "Peperoncino in polvere",
                         "Sale e pepe nero"
                     ]
                 },
                 {
                     "title": "Insalata Fresca di Grano Saraceno con Sashimi di Salmone e Pomodori Secchi",
                     "ingredients": [
-                        "Grano Saraceno (150g, cotto)",
-                        "Sashimi di Salmone Sapori & Idee Conad limone e pepe rosa (100g, a cubetti)",
-                        "Pomodori Secchi di Calabria Sapori & Dintorni Conad (50g, a striscioline)",
-                        "Cetrioli (1/2, a cubetti)",
-                        "Olive verdi o nere Costanza (30g, snocciolate e tagliate)",
+                        "Grano Saraceno",
+                        "Sashimi di Salmone Sapori & Idee Conad limone e pepe rosa",
+                        "Pomodori Secchi di Calabria Sapori & Dintorni Conad",
+                        "Cetrioli",
+                        "Olive verdi o nere Costanza",
                         "Olio d'oliva extra vergine",
-                        "Succo di limone (1 cucchiaio)",
-                        "Menta fresca (tritata)",
+                        "Succo di limone",
+                        "Menta fresca",
                         "Sale",
                         "Pepe"
                     ]
@@ -3822,12 +4194,12 @@
                 {
                     "title": "Spiedini di Frutta Fresca con M&M's Croccanti e Dip allo Yogurt e Succhi di Frutta",
                     "ingredients": [
-                        "2 Nettarine a polpa gialla (a spicchi)",
-                        "2 Susine di Vignola nere Sapori & Dintorni Conad (a spicchi)",
-                        "50g M&M's crispy (verificare l'etichetta per la certificazione senza glutine)",
+                        "2 Nettarine a polpa gialla",
+                        "2 Susine di Vignola nere Sapori & Dintorni Conad",
+                        "50g M&M's crispy",
                         "100g Gelato Senza Zuccheri Aggiunti Piacersi Conad yogurt",
-                        "100ml Succhi Pfanner (gusto frutti rossi)",
-                        "foglie di menta fresca per decorare"
+                        "100ml Succhi Pfanner",
+                        "Foglie di menta fresca per decorare"
                     ]
                 },
                 {
@@ -3842,6 +4214,27 @@
                         "Miele",
                         "Olio extra vergine d'oliva"
                     ]
+                },
+                {
+                    "title": "Gallette di riso croccanti con formaggio fresco e miele",
+                    "ingredients": [
+                        "Gallette di riso soffiato",
+                        "Formaggio spalmabile fresco",
+                        "Miele millefiori",
+                        "Granella di mandorle"
+                    ],
+                    "added": "2026-12-14"
+                },
+                {
+                    "title": "Bastoncini di patate al forno alla paprika e rosmarino",
+                    "ingredients": [
+                        "Patate a pasta gialla",
+                        "Paprika dolce in polvere",
+                        "Rosmarino fresco",
+                        "Olio extravergine d'oliva",
+                        "Farina di riso"
+                    ],
+                    "added": "2026-12-14"
                 }
             ]
         }
