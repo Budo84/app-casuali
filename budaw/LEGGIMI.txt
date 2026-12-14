@@ -1,0 +1,41 @@
+BUDAW - versione installabile
+=============================
+
+Questa cartella contiene Budaw pronto da mettere online e installare come app
+(con icona) su Mac e iPad. Non serve nessun programma: bastano il browser e un
+account gratuito su Netlify.
+
+1. METTERLO ONLINE (una volta sola, dal Mac)
+   - Estrai lo zip: ottieni la cartella "Budaw".
+   - Apri https://app.netlify.com/drop
+   - Trascina la cartella "Budaw" nel riquadro.
+   - Dopo pochi secondi ricevi un indirizzo che finisce con .netlify.app
+   - IMPORTANTE: crea l'account gratuito (o accedi) quando te lo propone,
+     per "reclamare" il sito. Se non lo fai, il sito viene cancellato
+     dopo circa un'ora.
+   - Nelle impostazioni del sito puoi cambiare il nome, ad esempio
+     budaw-tuonome.netlify.app
+
+2. INSTALLARLO SU IPAD
+   - Apri l'indirizzo con Safari.
+   - Tocca Condividi -> "Aggiungi alla schermata Home" -> Aggiungi.
+   - Apri Budaw dall'icona: si apre a tutto schermo, come un'app.
+   - La prima volta che registri ti chiede il permesso per il microfono.
+
+3. INSTALLARLO SU MAC
+   - Chrome o Edge: apri l'indirizzo e clicca l'icona "Installa" nella barra
+     dell'indirizzo (oppure menu -> Trasmetti, salva e condividi -> Installa).
+   - Safari: menu File -> "Aggiungi al Dock".
+
+4. AGGIORNARE BUDAW
+   - Quando ricevi una nuova versione, su Netlify apri il tuo sito,
+     vai su "Deploys" e trascina la nuova cartella nel riquadro in fondo.
+   - Le app installate si aggiornano da sole alla successiva apertura
+     con internet attivo.
+
+NOTE
+   - Dopo la prima apertura Budaw funziona anche senza internet.
+   - I progetti NON restano nel browser: usa "Salva progetto" e scegli dove
+     metterli (su iPad: "Salva su File" -> Google Drive o iCloud).
+   - lame.min.js e' il codificatore MP3 lamejs (licenza LGPL, vedi
+     LICENSE-lamejs.txt).
