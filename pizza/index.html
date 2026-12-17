@@ -454,6 +454,8 @@ async function loadAll() {
   await DB.open();
   cene = (await DB.allCene()).map(cleanCena);
   impasti = (await DB.allImpasti()).map(cleanImpasto);
+  const fixedPeople = unifyPeople();
+  if (fixedPeople.length) await DB.putCene(fixedPeople);
   pizzas = (await DB.all()).map(clean);
   if (!pizzas.length) {
     // 1) prova a recuperare i dati della versione precedente
@@ -575,7 +577,8 @@ function cleanCena(c) {
   return {
     id: String(c.id || uid()), date: /^\d{4}-\d{2}-\d{2}$/.test(c.date) ? c.date : today(),
     title: String(c.title || '').trim(),
-    guests: [...new Set((c.guests || []).map(g => String(g).trim()).filter(Boolean))],
+    guests: (c.guests || []).map(g => String(g).replace(/\s+/g, ' ').trim()).filter(Boolean)
+      .filter((g, i, a) => a.findIndex(x => personKey(x) === personKey(g)) === i),
     pizzas: [...new Set((c.pizzas || []).map(String))],
     pizzaNames: c.pizzaNames && typeof c.pizzaNames === 'object' ? c.pizzaNames : {},
     other: String(c.other || ''), notes: String(c.notes || ''),
@@ -584,11 +587,37 @@ function cleanCena(c) {
 }
 const fmtDate = d => new Date(d + 'T12:00').toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
 const pizzaNameOf = (c, id) => (pizzas.find(p => p.id === id) || {}).name || c.pizzaNames[id] || '(pizza eliminata)';
-const sameName = (a, b) => a.toLowerCase().trim() === b.toLowerCase().trim();
+// "fabio", "Fabio" e " FABIO " sono la stessa persona (anche gli accenti e gli spazi doppi non contano)
+const personKey = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+const sameName = (a, b) => personKey(a) === personKey(b);
+// "fabio rossi" → "Fabio Rossi" (le iniziali maiuscole le mettiamo noi)
+const nicePerson = s => String(s || '').replace(/\s+/g, ' ').trim().split(' ').map(w => w ? w[0].toLocaleUpperCase('it-IT') + w.slice(1) : w).join(' ');
+// se la persona esiste già, usa il nome come è già scritto
+function canonicalPerson(name) {
+  const k = personKey(name);
+  for (const c of cene) { const g = c.guests.find(x => personKey(x) === k); if (g) return g; }
+  return nicePerson(name);
+}
+// sistema anche le cene salvate in passato: stessa persona → stesso nome, niente doppioni nella stessa cena
+function unifyPeople() {
+  const byKey = {}, changed = [];
+  cene.forEach(c => c.guests.forEach(g => {
+    const k = personKey(g);
+    // la prima scrittura trovata, con l'iniziale maiuscola se era tutta minuscola
+    if (!byKey[k]) byKey[k] = g[0] === g[0].toLocaleUpperCase('it-IT') ? g.replace(/\s+/g, ' ').trim() : nicePerson(g);
+  }));
+  cene.forEach(c => {
+    const fixed = [], seen = new Set();
+    c.guests.forEach(g => { const k = personKey(g); if (!seen.has(k)) { seen.add(k); fixed.push(byKey[k]); } });
+    if (JSON.stringify(fixed) !== JSON.stringify(c.guests)) { c.guests = fixed; changed.push(c); }
+  });
+  return changed;
+}
 // persone già incontrate nelle cene, dalle più frequenti
 function knownPeople() {
   const n = {};
   cene.forEach(c => c.guests.forEach(g => { const k = Object.keys(n).find(x => sameName(x, g)) || g; n[k] = (n[k] || 0) + 1; }));
+  // (dopo unifyPeople ogni persona ha un solo modo di essere scritta)
   return Object.keys(n).sort((a, b) => n[b] - n[a] || a.localeCompare(b, 'it'));
 }
 // chi tra gli ospiti ha già mangiato questa pizza, e quando l'ultima volta
@@ -772,11 +801,13 @@ const flourW = im => {   // W della miscela (media pesata), se tutte le farine h
 };
 const flourLabel = im => im.flours.filter(f => f.brand || f.w).map(f => `${f.brand || 'farina'}${f.w ? ' W' + f.w : ''}${im.flours.length > 1 ? ' ' + fmtN(f.pct) + '%' : ''}`).join(' + ');
 
-// IL CALCOLO: peso totale = panetti × peso (+ scarto); farina = totale / (1 + idratazione + sale + lievito + olio)
+// IL CALCOLO: peso impasto = panetti × peso (+ scarto) = farina + acqua (+ olio).
+// Sale e lievito non entrano nel peso: si calcolano dopo, in percentuale sulla farina.
+// farina = peso impasto / (1 + idratazione + olio)
 function calcola(im, balls, weight, scarto) {
   const total = balls * weight * (1 + (scarto || 0) / 100);
   const h = im.hydration / 100, s = im.salt / 100, y = im.yeast / 100, o = im.oil / 100;
-  const flour = total / (1 + h + s + y + o);
+  const flour = total / (1 + h + o);
   const sumPct = im.flours.reduce((a, f) => a + f.pct, 0) || 100;
   return {
     total, flour, water: flour * h, salt: flour * s, yeast: flour * y, oil: flour * o,
@@ -853,8 +884,8 @@ function renderCalc() {
     ${row('🧂', 'Sale', r.salt, `${fmtN(curImp.salt, 1)}%`)}
     ${row('🦠', esc(curImp.yeastType), r.yeast, `${fmtN(curImp.yeast, 2)}%${yeastAlt ? ' · ' + yeastAlt : ''}`)}
     ${curImp.oil ? row('🫒', 'Olio', r.oil, `${fmtN(curImp.oil, 1)}%`) : ''}
-    <div class="krow tot"><span>Totale impasto</span><b>${fmtG(r.total)} g</b></div>
-    <p class="help">${balls} panetti da ${fmtN(weight)} g${scarto ? ' + 3% di scarto' : ''}. Percentuali calcolate sul peso della farina.</p>`;
+    <div class="krow tot"><span>Totale impasto<small>farina + acqua${curImp.oil ? ' + olio' : ''}</small></span><b>${fmtG(r.total)} g</b></div>
+    <p class="help">${balls} panetti da ${fmtN(weight)} g${scarto ? ' + 3% di scarto' : ''}. Il peso dei panetti è dato da farina e acqua${curImp.oil ? ' e olio' : ''}: sale e lievito si aggiungono a parte, in percentuale sulla farina.</p>`;
 }
 function shareImpasto() {
   const { balls, weight, scarto } = calcInputs(), im = curImp, r = calcola(im, balls, weight, scarto);
@@ -1107,6 +1138,7 @@ async function importBackup(file) {
       const i = cene.findIndex(x => x.id === c.id);
       if (i >= 0) cene[i] = c; else { cene.push(c); cAdded++; }
     });
+    unifyPeople();
     await DB.putCene(cene);
     let iAdded = 0;
     (Array.isArray(d.impasti) ? d.impasti : []).map(cleanImpasto).forEach(x => {
@@ -1244,7 +1276,8 @@ document.addEventListener('change', async e => {
 function addGuest() {
   const v = $('cNewGuest').value.trim();
   if (!v) return;
-  if (!cd.guests.some(g => sameName(g, v))) cd.guests.push(v);
+  if (cd.guests.some(g => sameName(g, v))) toast(`${canonicalPerson(v)} c'è già`);
+  else cd.guests.push(canonicalPerson(v));
   $('cNewGuest').value = '';
   renderCenaGuests(); renderCenaSel(); renderPicker();
 }
