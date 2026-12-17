@@ -111,6 +111,45 @@
         .prop-row { display:flex; gap:10px; align-items:center; justify-content:space-between; padding:6px 0; border-top:1px dashed #bae6fd; }
         .prop-row button { margin:0; padding:6px 12px; white-space:nowrap; }
         .hours-ok { color:#166534; font-weight:bold; } .hours-over { color:#dc2626; font-weight:bold; }
+
+        /* CONVERTITORE DA IMMAGINE */
+        .imp-help { font-size:13px; color:#64748b; margin:4px 0 10px; line-height:1.5; }
+        .imp-row { display:flex; gap:15px; flex-wrap:wrap; align-items:flex-end; }
+        .imp-details { margin-top:12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:10px 14px; }
+        .imp-details summary { cursor:pointer; font-weight:bold; color:#475569; }
+        #img-thumbs { display:flex; gap:10px; flex-wrap:wrap; }
+        #img-thumbs a { display:block; border:1px solid #cbd5e1; border-radius:6px; overflow:hidden; background:#fff; }
+        #img-thumbs img { display:block; max-height:140px; max-width:260px; }
+        .imp-box { margin-top:20px; border:1px solid #e2e8f0; border-radius:8px; padding:15px; background:#fff; }
+        .imp-box h4 { margin:0 0 8px; color:#5b21b6; }
+        .imp-days { display:flex; gap:6px; flex-wrap:wrap; margin:10px 0; }
+        .imp-days button { background:#e2e8f0; color:#475569; padding:7px 14px; }
+        .imp-days button.on { background:#8b5cf6; color:#fff; }
+        .imp-days button .bad { background:#dc2626; color:#fff; border-radius:999px; padding:0 6px; margin-left:4px; font-size:11px; }
+        .imp-scroll { overflow-x:auto; border:1px solid #e2e8f0; border-radius:6px; }
+        table.imp-grid { border-collapse:collapse; font-size:12px; }
+        table.imp-grid th, table.imp-grid td { border:1px solid #e2e8f0; padding:2px; text-align:center; }
+        table.imp-grid th { background:#f5f3ff; position:sticky; top:0; }
+        table.imp-grid td.imp-time { background:#f8fafc; white-space:nowrap; position:sticky; left:0; z-index:1; }
+        table.imp-grid input[type="text"] { margin:0; padding:4px 5px; font-size:12px; width:92px; background:#fff; border-radius:3px; }
+        table.imp-grid input.imp-t { width:52px; }
+        table.imp-grid input.imp-ty { width:82px; color:#b45309; }
+        table.imp-grid input.imp-cls { font-weight:bold; text-align:center; background:#ede9fe; }
+        table.imp-grid input.conflict { background:#fee2e2 !important; border-color:#dc2626 !important; color:#991b1b; font-weight:bold; }
+        table.imp-grid input.missing { background:#fef3c7 !important; border-color:#f59e0b !important; }
+        table.imp-grid button { padding:2px 7px; margin:0; font-size:12px; background:#f1f5f9; color:#dc2626; }
+        .imp-tools { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+        .imp-tools button { padding:7px 12px; font-size:13px; background:#64748b; }
+        .imp-names { width:100%; border-collapse:collapse; font-size:13px; }
+        .imp-names td, .imp-names th { border-bottom:1px solid #e2e8f0; padding:5px 6px; text-align:left; }
+        .imp-names input[type="text"] { margin:0; padding:5px; }
+        .imp-names button { padding:5px 10px; font-size:12px; margin:0; }
+        .imp-tag { display:inline-block; font-size:11px; font-weight:bold; border-radius:4px; padding:1px 6px; }
+        .imp-tag.old { background:#dcfce7; color:#166534; } .imp-tag.new { background:#e0f2fe; color:#075985; }
+        .imp-warn { background:#fffbeb; border:1px solid #fcd34d; border-radius:6px; padding:8px 12px; font-size:13px; margin-top:8px; }
+        .imp-err { background:#fef2f2; border:1px solid #fca5a5; border-radius:6px; padding:8px 12px; font-size:13px; margin-top:8px; color:#991b1b; }
+        .imp-ok { background:#f0fdf4; border:1px solid #86efac; border-radius:6px; padding:8px 12px; font-size:13px; margin-top:8px; }
+        @media print { #img-import { display:none !important; } }
     </style>
 </head>
 <body>
@@ -299,6 +338,53 @@
 
     <div id="tab-db" class="tab-content">
         <h2>Importazione ed Esportazione Database</h2>
+
+        <div class="card" id="img-import" style="border-top: 4px solid #8b5cf6; margin-bottom:30px;">
+            <h3 style="margin-top:0;">📷 Da immagine o Excel a orario (convertitore)</h3>
+            <p class="imp-help">Carica il <b>file Excel</b> del tabellone (letto direttamente, senza IA) oppure la <b>foto, lo screenshot o il PDF</b> (letti con l'intelligenza artificiale: Claude, Gemini o Ollama sul tuo computer). Tu controlli e correggi la griglia qui sotto, poi la <b>importi nell'app</b> oppure <b>scarichi il file JSON</b>. Un ordine di scuola alla volta.</p>
+            <div class="imp-row">
+                <div style="flex:1; min-width:200px;"><label><b>1. Ordine di scuola</b></label><select id="img-level"></select></div>
+                <div style="flex:2; min-width:260px;"><label><b>2. File Excel, immagine o PDF</b> (anche più foto dello stesso tabellone)</label><input type="file" id="img-file" accept="image/*,application/pdf,.xlsx,.xls,.xlsm,.ods,.csv" multiple onchange="imgPreview()"></div>
+            </div>
+            <div id="img-thumbs"></div>
+            <div id="img-xls-box" class="imp-details" style="display:none; border-color:#86efac; background:#f0fdf4;"></div>
+            <details id="img-ai-box" class="imp-details">
+                <summary>⚙️ Servizio che legge le immagini: <span id="img-ai-summary"></span></summary>
+                <div class="imp-row">
+                    <div style="flex:1; min-width:160px;"><label>Servizio</label><select id="img-provider" onchange="imgProviderChanged()"><option value="anthropic">Claude (Anthropic)</option><option value="gemini">Gemini (Google)</option><option value="ollama">Ollama (sul tuo computer, gratis)</option></select></div>
+                    <div style="flex:1; min-width:160px;"><label>Modello</label><input type="text" id="img-model" list="img-model-list" onchange="imgSaveAI()"><datalist id="img-model-list"></datalist></div>
+                    <div style="flex:2; min-width:220px;" id="img-key-wrap"><label>Chiave API</label><input type="password" id="img-key" placeholder="incolla qui la tua chiave" onchange="imgSaveAI()" autocomplete="off"></div>
+                    <div style="flex:2; min-width:220px; display:none;" class="img-oll"><label>Indirizzo di Ollama</label><input type="text" id="img-ollama-url" value="http://localhost:11434" onchange="imgSaveAI()"></div>
+                </div>
+                <div class="img-oll" style="display:none;">
+                    <button class="primary" onclick="imgOllamaCheck()" style="padding:7px 14px;">🔌 Verifica collegamento a Ollama</button> <span id="img-ollama-status" style="font-size:13px;"></span>
+                    <details style="margin-top:10px;" id="img-ollama-guide"><summary style="font-weight:bold; color:#475569; cursor:pointer;">📘 Come installare Ollama (una volta sola)</summary><div id="img-ollama-steps" style="font-size:13px; line-height:1.6;"></div></details>
+                </div>
+                <label style="font-weight:normal; cursor:pointer;" id="img-remember-wrap"><input type="checkbox" id="img-remember" checked onchange="imgSaveAI()" style="width:auto;"> Ricorda la chiave su questo dispositivo (resta solo in questo browser e non finisce nei backup)</label>
+                <label style="font-weight:normal; cursor:pointer; display:block; margin-top:6px;"><input type="checkbox" id="img-use-names" checked style="width:auto;"> Suggerisci all'IA i nomi dei docenti già presenti nell'app (aiuta a scrivere i nomi sempre uguali)</label>
+                <label style="display:block; margin-top:8px;">Indicazioni in più per la lettura (facoltativo)</label>
+                <input type="text" id="img-hints" placeholder="es. ROS-BIA significa ROSSI/BIANCHI; la colonna 3^D non c'è più">
+                <p class="imp-help">La chiave si crea su <b>console.anthropic.com</b> (Claude) o su <b>aistudio.google.com</b> (Gemini). Ogni lettura costa pochi centesimi ed è addebitata sul tuo account (Gemini ha anche un piano gratuito, ma lì Google può usare i dati inviati per migliorare i suoi prodotti). L'immagine viene inviata solo al servizio scelto. Con <b>Ollama</b> la lettura avviene sul tuo computer: gratis e senza inviare nulla, ma più lenta e con qualche errore in più.</p>
+            </details>
+            <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:12px;">
+                <button onclick="imgReadAI()" id="img-read-btn" style="background:#8b5cf6;">🤖 3. Leggi il file</button>
+                <span id="img-status" style="font-size:14px;"></span>
+            </div>
+            <details class="imp-details">
+                <summary>Non hai una chiave? Usa una chat (Claude, Gemini, ChatGPT) e incolla qui la risposta</summary>
+                <ol style="font-size:14px; line-height:1.6;">
+                    <li><button class="primary" onclick="imgCopyPrompt()" style="padding:6px 12px;">📋 Copia le istruzioni</button> <span id="img-copy-ok" style="color:#166534;"></span></li>
+                    <li>Apri la chat, allega la foto dell'orario e incolla le istruzioni.</li>
+                    <li>Copia tutta la risposta e incollala qui:</li>
+                </ol>
+                <textarea id="img-paste" rows="5" style="width:100%; box-sizing:border-box; font-family:monospace; font-size:12px;" placeholder='{ "classi": [...], "giorni": { "Lunedì": [...] } }'></textarea>
+                <button onclick="imgLoadPasted()" style="margin-top:6px;">Carica la risposta</button>
+                <p class="imp-help" style="margin-top:12px;">Oppure riapri una griglia salvata in precedenza (.json):</p>
+                <input type="file" id="img-grid-file" accept=".json,application/json" onchange="imgLoadGridFile()">
+            </details>
+            <div id="img-editor"></div>
+        </div>
+
         <div class="grid-2" style="margin-bottom:30px;">
             <div class="card" style="border-top: 4px solid #10b981;">
                 <h3>📊 Importa da Excel</h3>
@@ -382,13 +468,15 @@
         const subBadge = sub => sub.reason === 'spostamento' ? '[SPOSTATO]' : '[SOST]';
         // impegno del docente in una fascia: lezione propria (orario settimanale) o supplenza in quella data
         function teacherBusyAt(teacherId, slot, dateVal, ignoreLessonId) {
-            // le sue lezioni che in quella data sono già coperte da altri (assente o spostato) non lo impegnano
-            const lesson = db.lessons.find(l => l.teacherId === teacherId && l.id !== ignoreLessonId && slotsOverlap(slotById(l.timeslotId), slot) && !(dateVal && subOn(l.id, dateVal)));
-            if (lesson) return { type: 'lesson', lesson };
+            // prima le supplenze: se in quell'ora copre già un'altra classe non è disponibile,
+            // anche se nella sua classe era in compresenza (altrimenti finirebbe in due classi insieme)
             if (dateVal) {
                 const sub = db.substitutions.find(s => s.subTeacherId === teacherId && s.date === dateVal && slotsOverlap(slotById(lessonById(s.lessonId)?.timeslotId), slot));
                 if (sub) return { type: 'sub', lesson: lessonById(sub.lessonId) };
             }
+            // le sue lezioni che in quella data sono già coperte da altri (assente o spostato) non lo impegnano
+            const lesson = db.lessons.find(l => l.teacherId === teacherId && l.id !== ignoreLessonId && slotsOverlap(slotById(l.timeslotId), slot) && !(dateVal && subOn(l.id, dateVal)));
+            if (lesson) return { type: 'lesson', lesson };
             return null;
         }
         // minuti di lezione in orario per un docente (per il confronto col monte ore)
@@ -471,19 +559,19 @@
                 interPeriod: document.getElementById('interactive-period')?.value
             };
 
-            const levelOpts = db.levels.map(l => `<option value="${l.id}">${l.name}</option>`).join('');
+            const levelOpts = db.levels.map(l => `<option value="${l.id}">${esc(l.name)}</option>`).join('');
             
             const sortedTeachers = db.teachers.slice().sort((a, b) => a.name.localeCompare(b.name));
             const teacherOpts = `<option value="">-- Seleziona Docente --</option>` + sortedTeachers.map(t => {
                 const tLevels = [...new Set(t.assignments.map(a => db.classes.find(c => c.id === a.classId)?.levelId))];
                 const levelNames = tLevels.map(lid => db.levels.find(l => l.id === lid)?.name.replace('Scuola ', '')).filter(Boolean).join(', ');
                 const info = levelNames ? ` [${levelNames}]` : '';
-                return `<option value="${t.id}">${t.name}${info}</option>`;
+                return `<option value="${t.id}">${esc(t.name + info)}</option>`;
             }).join('');
 
             const classOpts = `<option value="">-- Seleziona Classe --</option>` + db.classes.map(c => {
                 const lvl = db.levels.find(l => l.id === c.levelId);
-                return `<option value="${c.id}">${c.name} (${lvl ? lvl.name : 'Sconosciuto'})</option>`;
+                return `<option value="${c.id}">${esc(c.name)} (${esc(lvl ? lvl.name : 'Sconosciuto')})</option>`;
             }).join('');
 
             document.getElementById('c-level').innerHTML = levelOpts;
@@ -857,7 +945,7 @@
             eligibleTeachers.sort((a,b) => a.name.localeCompare(b.name));
             const hoursById = {}; eligibleTeachers.forEach(t => hoursById[t.id] = fmtHours(teacherMinutes(t.id)));
             
-            if(eligibleTeachers.length===0) return container.innerHTML = `<p style="color:red; font-weight:bold;">Nessun docente assegnato a ${cls.name}. Vai nella Tab 2 per abilitarli.</p>`;
+            if(eligibleTeachers.length===0) return container.innerHTML = `<p style="color:red; font-weight:bold;">Nessun docente assegnato a ${esc(cls.name)}. Vai nella Tab 2 per abilitarli.</p>`;
 
             let html = `<table class="timetable-composer"><tr><th style="width:140px;">Orario</th>`;
             const days = ['Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì']; 
@@ -1241,11 +1329,11 @@
                 if(daySlots.length === 0) return;
 
                 html += `<h3 style="color:#5b21b6; border-bottom:2px solid #5b21b6; padding-bottom:5px;">${day} (${currentDate})</h3><table class="timetable-composer"><tr><th style="width:120px; background:#8b5cf6;">Orario</th>`;
-                levelClasses.forEach(c => html += `<th style="background:#8b5cf6;">${c.name}</th>`); html += `</tr>`;
+                levelClasses.forEach(c => html += `<th style="background:#8b5cf6;">${esc(c.name)}</th>`); html += `</tr>`;
 
                 daySlots.forEach(slot => {
                     let cssClass = slot.type !== 'Lezione' ? 'slot-break' : '';
-                    html += `<tr><td class="${cssClass}"><b>${slot.start}-${slot.end}</b><br><small>${slot.type.toUpperCase()}</small></td>`;
+                    html += `<tr><td class="${cssClass}"><b>${slot.start}-${slot.end}</b><br><small>${esc(slot.type.toUpperCase())}</small></td>`;
 
                     levelClasses.forEach(cls => {
                         const cellLessons = db.lessons.filter(l => l.classId === cls.id && l.timeslotId === slot.id);
@@ -1259,7 +1347,7 @@
                                 if(sub) {
                                     cellContent += `<div class="co-teaching-box cell-interactive sub-active" onclick="openCellModal('${lesson.id}', '${currentDate}')" title="${esc(sub.note || '')}"><span class="badge">${subBadge(sub)}</span><br><del>${esc(teacher.name)}</del><br><b>${esc(subName(sub))}</b><br><span class="badge">${esc(subject.name)}</span></div>`;
                                 } else {
-                                    cellContent += `<div class="co-teaching-box cell-interactive" onclick="openCellModal('${lesson.id}', '${currentDate}')" title="Clicca per gestire"><b>${teacher.name}</b><br><span class="badge">${subject.name}</span></div>`;
+                                    cellContent += `<div class="co-teaching-box cell-interactive" onclick="openCellModal('${lesson.id}', '${currentDate}')" title="Clicca per gestire"><b>${esc(teacher.name)}</b><br><span class="badge">${esc(subject.name)}</span></div>`;
                                 }
                             });
                             html += `<td class="${cssClass}">${cellContent}</td>`;
@@ -1279,7 +1367,7 @@
             const days = getInteractiveDays();
             if(days.length === 0) return container.innerHTML = "<p>Seleziona un giorno feriale.</p>";
 
-            let html = `<h2 style="color:#5b21b6; text-align:center;">Orario Classe ${cls.name}</h2><table class="timetable-composer"><tr><th style="width:120px; background:#8b5cf6;">Orario</th>`;
+            let html = `<h2 style="color:#5b21b6; text-align:center;">Orario Classe ${esc(cls.name)}</h2><table class="timetable-composer"><tr><th style="width:120px; background:#8b5cf6;">Orario</th>`;
             days.forEach(d => html += `<th style="background:#8b5cf6;">${d}<br><small>${weekDates[d]}</small></th>`); html += `</tr>`;
 
             uniqueTimes.forEach(timeKey => {
@@ -1302,7 +1390,7 @@
                                 if(sub) {
                                     cellContent += `<div class="co-teaching-box cell-interactive sub-active" onclick="openCellModal('${lesson.id}', '${currentDate}')" title="${esc(sub.note || '')}"><span class="badge">${subBadge(sub)}</span><br><del>${esc(teacher.name)}</del><br><b>${esc(subName(sub))}</b><br><span class="badge">${esc(subject.name)}</span></div>`;
                                 } else {
-                                    cellContent += `<div class="co-teaching-box cell-interactive" onclick="openCellModal('${lesson.id}', '${currentDate}')"><b>${teacher.name}</b><br><span class="badge">${subject.name}</span></div>`;
+                                    cellContent += `<div class="co-teaching-box cell-interactive" onclick="openCellModal('${lesson.id}', '${currentDate}')"><b>${esc(teacher.name)}</b><br><span class="badge">${esc(subject.name)}</span></div>`;
                                 }
                             }); html += `<td class="${cssClass}">${cellContent}</td>`;
                         }
@@ -1321,7 +1409,7 @@
             const days = getInteractiveDays();
             if(days.length === 0) return container.innerHTML = "<p>Seleziona un giorno feriale.</p>";
 
-            let html = `<h2 style="color:#5b21b6; text-align:center;">Orario Docente: ${teacher?.name}</h2>`;
+            let html = `<h2 style="color:#5b21b6; text-align:center;">Orario Docente: ${esc(teacher?.name)}</h2>`;
             html += `<table class="timetable-composer"><tr><th style="width:120px; background:#8b5cf6;">Fascia</th>`;
             days.forEach(d => html += `<th style="background:#8b5cf6;">${d}<br><small>${weekDates[d]}</small></th>`);
             html += `</tr>`;
@@ -1362,7 +1450,7 @@
                         if(sub) {
                             cellHtml += `<div class="co-teaching-box cell-interactive sub-active" onclick="openCellModal('${l.id}', '${currentDate}')">${timeStr}<span class="badge">${sub.reason === 'spostamento' ? '[SPOSTATO]' : '[ASSENTE]'}</span><br><del>${esc(cls.name)}</del><br><b>${esc(subName(sub))}</b><br><span class="badge">${esc(subj.name)}</span></div>`;
                         } else {
-                            cellHtml += `<div class="co-teaching-box cell-interactive" onclick="openCellModal('${l.id}', '${currentDate}')">${timeStr}<b>${cls.name}</b><br><span class="badge">${subj.name}</span></div>`;
+                            cellHtml += `<div class="co-teaching-box cell-interactive" onclick="openCellModal('${l.id}', '${currentDate}')">${timeStr}<b>${esc(cls.name)}</b><br><span class="badge">${esc(subj.name)}</span></div>`;
                         }
                     });
 
@@ -1375,7 +1463,7 @@
                         
                         hasContentInRow = true; hasLessons = true;
                         let timeStr = `<div style="font-size:10px; color:#166534;">${ts.start}-${ts.end}</div>`;
-                        cellHtml += `<div class="co-teaching-box cell-interactive" onclick="openCellModal('${l.id}', '${currentDate}')" style="background:#dcfce7; border: 1px solid #166534;">${timeStr}<b style="color:#166534;">${cls.name}</b><br><span class="badge" style="background:#bbf7d0;">${subj.name}</span><br><small style="color:#166534; font-weight:bold;">${s.moved ? 'ORA SPOSTATA' : (s.reason === 'spostamento' ? 'COPERTURA' : 'SUPPLENZA')}</small></div>`;
+                        cellHtml += `<div class="co-teaching-box cell-interactive" onclick="openCellModal('${l.id}', '${currentDate}')" style="background:#dcfce7; border: 1px solid #166534;">${timeStr}<b style="color:#166534;">${esc(cls.name)}</b><br><span class="badge" style="background:#bbf7d0;">${esc(subj.name)}</span><br><small style="color:#166534; font-weight:bold;">${s.moved ? 'ORA SPOSTATA' : (s.reason === 'spostamento' ? 'COPERTURA' : 'SUPPLENZA')}</small></div>`;
                     });
 
                     if(!cellHtml) cellHtml = `<span style="color:#ccc;">---</span>`;
@@ -1563,6 +1651,920 @@
 
         updateUI();
         if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+    </script>
+    <script>
+        // ==========================================
+        // CONVERTITORE: DA IMMAGINE DEL TABELLONE A DATI DELL'APP
+        // ==========================================
+        // Griglia di lavoro: { levelId, classes:[nomi], days:{ 'Lunedì': [ {start,end,type,cells:[...]} ] }, notes }
+        let imp = null;
+        let impDay = 'Lunedì';
+        const IMP_DRAFT = 'orario_img_draft', IMP_AI = 'orario_img_ai', IMP_UNDO = 'school_db_before_import';
+        const IMP_MODELS = {
+            anthropic: { def: 'claude-sonnet-5-5', list: ['claude-sonnet-5-5', 'claude-opus-5-5', 'claude-haiku-5-5'] },
+            gemini: { def: 'gemini-flash-latest', list: ['gemini-flash-latest', 'gemini-pro-latest', 'gemini-3.7-flash', 'gemini-3.1-pro-preview'] },
+            ollama: { def: 'qwen3-vl:8b-instruct', list: ['qwen3-vl:8b-instruct', 'qwen3-vl:4b-instruct'] }
+        };
+        const impNorm = s => String(s ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
+        const impSplit = cell => String(cell ?? '').split('/').map(x => x.trim().replace(/\s+/g, ' ')).filter(Boolean);
+        const impIsExcel = f => /\.(xlsx|xlsm|xls|ods|csv)$/i.test(f.name) || /spreadsheet|ms-excel|text\/csv/.test(f.type);
+
+        // ---------- impostazioni del servizio IA ----------
+        let impAI = {}, impProv = 'anthropic';   // impProv = servizio di cui sono mostrati i campi
+        function imgLoadAI() {
+            try { impAI = JSON.parse(localStorage.getItem(IMP_AI) || '{}'); } catch (e) { impAI = {}; }
+            if (impAI.key && !impAI.keys) impAI.keys = { [impAI.provider || 'anthropic']: impAI.key };   // impostazioni della versione precedente
+            impAI.keys = impAI.keys || {}; impAI.models = impAI.models || {};
+            if (impAI.model && !impAI.models[impAI.provider]) impAI.models[impAI.provider || 'anthropic'] = impAI.model;
+            const p = impAI.provider || 'anthropic';
+            document.getElementById('img-provider').value = p;
+            document.getElementById('img-remember').checked = impAI.remember !== false;
+            document.getElementById('img-ollama-url').value = impAI.ollamaUrl || 'http://localhost:11434';
+            imgShowProvider();
+            if (p !== 'ollama' && !impAI.keys[p]) document.getElementById('img-ai-box').open = true;
+        }
+        // mostra modello, chiave o indirizzo del servizio scelto
+        function imgShowProvider() {
+            const p = impProv = document.getElementById('img-provider').value;
+            document.getElementById('img-model-list').innerHTML = IMP_MODELS[p].list.map(m => `<option value="${m}"></option>`).join('');
+            document.getElementById('img-model').value = impAI.models?.[p] || IMP_MODELS[p].def;
+            document.getElementById('img-key').value = impAI.keys?.[p] || '';
+            const oll = p === 'ollama';
+            document.getElementById('img-key-wrap').style.display = oll ? 'none' : '';
+            document.getElementById('img-remember-wrap').style.display = oll ? 'none' : '';
+            document.querySelectorAll('.img-oll').forEach(e => e.style.display = oll ? '' : 'none');
+            if (oll) imgOllamaSteps();
+            imgAISummary();
+        }
+        function imgProviderChanged() { imgSaveAI(impProv); imgShowProvider(); imgSaveAI(); }
+        function imgSaveAI(fieldsOf) {
+            const p = fieldsOf || impProv, remember = document.getElementById('img-remember').checked;
+            impAI.provider = document.getElementById('img-provider').value; impAI.remember = remember;
+            impAI.models = impAI.models || {}; impAI.keys = impAI.keys || {};
+            const m = document.getElementById('img-model').value.trim(); if (m) impAI.models[p] = m;
+            if (p !== 'ollama') impAI.keys[p] = document.getElementById('img-key').value.trim();
+            impAI.ollamaUrl = document.getElementById('img-ollama-url').value.trim().replace(/\/+$/, '') || 'http://localhost:11434';
+            const saved = { ...impAI, keys: remember ? impAI.keys : {} }; delete saved.key; delete saved.model;
+            try { localStorage.setItem(IMP_AI, JSON.stringify(saved)); } catch (e) {}
+            imgAISummary();
+            if (p === 'ollama') imgOllamaSteps();
+        }
+        function imgAISummary() {
+            const p = document.getElementById('img-provider').value, k = document.getElementById('img-key').value.trim();
+            document.getElementById('img-ai-summary').innerHTML = p === 'ollama' ? 'Ollama – sul tuo computer'
+                : `${p === 'gemini' ? 'Gemini' : 'Claude'} – ${k ? '<span style="color:#166534">chiave inserita</span>' : '<span style="color:#dc2626">manca la chiave</span>'}`;
+        }
+
+        // ---------- Ollama (sul computer dell'utente) ----------
+        function imgOllamaSteps() {
+            const origin = (location.origin && location.origin !== 'null' && !location.origin.startsWith('file')) ? location.origin : '*';
+            const model = document.getElementById('img-model').value.trim() || IMP_MODELS.ollama.def;
+            document.getElementById('img-ollama-steps').innerHTML = `<ol style="margin:6px 0; padding-left:20px;">
+                <li>Scarica e installa Ollama da <b>ollama.com</b>, poi aprilo (compare l'icona del lama in alto, nella barra dei menu).</li>
+                <li>Apri il <b>Terminale</b> (Applicazioni → Utility) e scarica il modello che legge le immagini (circa 6 GB, una volta sola):<br><code>ollama pull ${esc(model)}</code></li>
+                <li>Sempre nel Terminale, permetti a questa pagina di usare Ollama:<br><code>launchctl setenv OLLAMA_ORIGINS "${esc(origin)}"</code><br>
+                    <small>Su Windows: Impostazioni → Sistema → Informazioni → Impostazioni di sistema avanzate → Variabili d'ambiente → Nuova: nome <code>OLLAMA_ORIGINS</code>, valore <code>${esc(origin)}</code>.</small></li>
+                <li><b>Chiudi e riapri Ollama</b> (dal menu del lama: Quit Ollama), poi premi qui <b>🔌 Verifica collegamento</b>.</li>
+            </ol>
+            <p style="margin:4px 0; color:#64748b;">Il comando del punto 3 va ripetuto dopo ogni riavvio del Mac. Se il browser chiede di "accedere ai dispositivi della rete locale", rispondi Consenti. Funziona meglio con Chrome o Edge. Serve un Mac con almeno 16 GB di memoria per il modello da 8B; con 8 GB usa <code>qwen3-vl:4b-instruct</code> (più veloce, meno preciso). Per un tabellone grande conviene dividere la foto in due metà.</p>`;
+        }
+        async function imgOllamaCheck() {
+            imgSaveAI();
+            const st = document.getElementById('img-ollama-status'), url = impAI.ollamaUrl;
+            st.innerHTML = '⏳ Controllo…';
+            try {
+                const res = await fetch(url + '/api/tags');
+                if (!res.ok) throw new Error('risposta ' + res.status);
+                const names = ((await res.json()).models || []).map(m => m.name);
+                const vision = names.filter(n => /vl|vision|llava|gemma3|minicpm|moondream|granite.*vision|mistral-small3/i.test(n));
+                document.getElementById('img-model-list').innerHTML = [...new Set([...vision, ...names, ...IMP_MODELS.ollama.list])].map(m => `<option value="${esc(m)}"></option>`).join('');
+                const cur = document.getElementById('img-model').value.trim();
+                if (!names.length) st.innerHTML = `<span style="color:#b45309;">Ollama risponde, ma non ha ancora modelli: esegui <code>ollama pull ${esc(cur)}</code> nel Terminale.</span>`;
+                else if (!names.includes(cur) && !names.includes(cur + ':latest')) st.innerHTML = `<span style="color:#b45309;">Ollama risponde, ma il modello <b>${esc(cur)}</b> non è installato. Installati: ${esc(names.join(', '))}. Scegline uno che legge immagini o esegui <code>ollama pull ${esc(cur)}</code>.</span>`;
+                else st.innerHTML = `<span style="color:#166534;">✅ Collegato. Modello <b>${esc(cur)}</b> pronto.</span>`;
+            } catch (e) {
+                st.innerHTML = `<span style="color:#dc2626;">❌ Non riesco a parlare con Ollama su ${esc(url)}. Controlla che sia aperto e di aver fatto il punto 3 della guida (poi riavvia Ollama).</span>`;
+                document.getElementById('img-ollama-guide').open = true;
+            }
+        }
+        async function imgCallOllama(parts, prompt, model, onProgress) {
+            if (parts.some(p => p.mime === 'application/pdf')) throw new Error('Ollama non legge i PDF: fai uno screenshot della pagina e carica l\'immagine.');
+            const url = impAI.ollamaUrl || 'http://localhost:11434';
+            let res;
+            try {
+                res = await fetch(url + '/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' },
+                    body: JSON.stringify({ model, stream: true, format: 'json', options: { temperature: 0, num_ctx: 24576, num_predict: 14000 },
+                        messages: [{ role: 'user', content: prompt, images: parts.map(p => p.data) }] }) });
+            } catch (e) { throw new Error(`Ollama non raggiungibile su ${url}: controlla che sia aperto e configurato (⚙️ → guida "Come installare Ollama").`); }
+            if (!res.ok) {
+                let msg = ''; try { msg = (await res.json()).error || ''; } catch (e) {}
+                if (res.status === 404 || /not found/i.test(msg)) throw new Error(`Ollama: il modello "${model}" non è installato. Nel Terminale: ollama pull ${model}`);
+                if (res.status === 403) throw new Error('Ollama ha rifiutato la richiesta di questa pagina: fai il punto 3 della guida (OLLAMA_ORIGINS) e riavvia Ollama.');
+                throw new Error(`Ollama: errore ${res.status}. ${msg}`);
+            }
+            // risposta a pezzi: mostra l'avanzamento
+            const reader = res.body.getReader(), dec = new TextDecoder();
+            let buf = '', out = '', done = false, reason = '';
+            while (!done) {
+                const r = await reader.read(); if (r.done) break;
+                buf += dec.decode(r.value, { stream: true });
+                let i;
+                while ((i = buf.indexOf('\n')) >= 0) {
+                    const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+                    if (!line) continue;
+                    const j = JSON.parse(line);
+                    if (j.error) throw new Error('Ollama: ' + j.error);
+                    out += j.message?.content || '';
+                    if (j.done) { done = true; reason = j.done_reason; }
+                }
+                onProgress && onProgress(out.length);
+            }
+            if (reason === 'length') throw new Error('Il tabellone è troppo grande per il modello locale: dividi la foto in due metà (es. metà classi per volta) e importale una dopo l\'altra.');
+            if (!out.trim()) throw new Error('Ollama non ha restituito testo: forse il modello scelto non legge le immagini (usa qwen3-vl).');
+            return out;
+        }
+
+        // ---------- file scelti ----------
+        function imgPreview() {
+            const box = document.getElementById('img-thumbs'); box.innerHTML = '';
+            const files = [...document.getElementById('img-file').files];
+            files.filter(f => !impIsExcel(f)).forEach(f => {
+                const url = URL.createObjectURL(f);
+                box.innerHTML += f.type === 'application/pdf'
+                    ? `<a href="${url}" target="_blank" style="padding:20px;">📄 ${esc(f.name)}</a>`
+                    : `<a href="${url}" target="_blank" title="Apri a tutto schermo"><img src="${url}" alt="${esc(f.name)}"></a>`;
+            });
+            const xb = document.getElementById('img-xls-box');
+            const xf = files.find(impIsExcel);
+            impXlsWb = null; xb.style.display = xf ? '' : 'none'; xb.innerHTML = '';
+            const btn = document.getElementById('img-read-btn');
+            btn.textContent = xf ? '📊 3. Leggi il file Excel (senza IA)' : '🤖 3. Leggi il file';
+            btn.style.background = xf ? '#217346' : '#8b5cf6';
+            if (xf) imgXlsOpen(xf);
+        }
+        // riduce le foto molto grandi (le tabelle restano leggibili) e le converte in base64
+        function imgFileToPart(file, MAX = 2400) {
+            return new Promise((resolve, reject) => {
+                const r = new FileReader();
+                r.onerror = () => reject(new Error('Non riesco a leggere ' + file.name));
+                if (file.type === 'application/pdf') {
+                    r.onload = () => resolve({ mime: 'application/pdf', data: String(r.result).split(',')[1] });
+                    return r.readAsDataURL(file);
+                }
+                r.onload = () => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const k = Math.min(1, MAX / Math.max(img.width, img.height));
+                        const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+                        const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+                        resolve({ mime: 'image/jpeg', data: c.toDataURL('image/jpeg', 0.92).split(',')[1] });
+                    };
+                    img.onerror = () => reject(new Error(file.name + ' non è un\'immagine leggibile (usa JPG, PNG o PDF).'));
+                    img.src = r.result;
+                };
+                r.readAsDataURL(file);
+            });
+        }
+
+        // ---------- istruzioni per l'IA ----------
+        function imgPrompt() {
+            const lvl = db.levels.find(l => l.id === document.getElementById('img-level').value);
+            const lvlName = lvl ? lvl.name : '';
+            let extra = '';
+            if (document.getElementById('img-use-names')?.checked) {
+                const names = [...new Set(db.teachers.map(t => t.name))].sort((a, b) => a.localeCompare(b));
+                if (names.length) extra += `\n10. Docenti già registrati nell'app: ${names.join(', ')}. Se una sigla o un cognome nell'immagine corrisponde CHIARAMENTE a uno di questi, usa quel nome esatto; altrimenti scrivi quello che leggi.`;
+            }
+            const hints = document.getElementById('img-hints')?.value.trim();
+            if (hints) extra += `\n11. Indicazioni della scuola: ${hints}`;
+            return `Sei un assistente che trascrive orari scolastici. Nell'immagine c'è il tabellone orario settimanale di una scuola${lvlName ? ` (${lvlName})` : ''}. Trascrivilo FEDELMENTE, senza inventare nulla.
+
+Rispondi SOLO con questo JSON, senza altro testo:
+{
+  "classi": ["1A", "1B", "1C"],
+  "giorni": {
+    "Lunedì": [
+      {"inizio": "08:00", "fine": "09:00", "tipo": "Lezione", "celle": ["ROSSI", "BIANCHI/VERDI", ""]}
+    ],
+    "Martedì": []
+  },
+  "note": "dubbi o parti poco leggibili"
+}
+
+Regole:
+1. "classi": i nomi delle classi nell'ordine delle colonne, scritti come nell'immagine.
+2. Per ogni giorno metti una voce per ogni fascia oraria (riga), in ordine di orario. "celle" deve avere ESATTAMENTE un elemento per ogni classe, nello stesso ordine di "classi".
+3. Nelle celle scrivi il docente come appare (stesse lettere). Se nella stessa cella ci sono più docenti (compresenza: scritti con /, -, +, & oppure su più righe) uniscili con "/" (es. "ROSSI/BIANCHI").
+4. Cella vuota, barrata o senza docente: "". Se c'è un'attività invece di un docente (es. NUOTO, USCITA) scrivila com'è.
+5. "inizio" e "fine" nel formato HH:MM. Se l'orario non è scritto nell'immagine usa null.
+6. "tipo": "Lezione" per le ore normali; per ricreazione, intervallo, mensa, pranzo, doposcuola usa quel nome (es. "Ricreazione", "Pranzo").
+7. Se il tabellone è al contrario (classi sulle righe, ore sulle colonne) riorganizzalo comunque in questo formato.
+8. Giorni da Lunedì a Venerdì; includi solo quelli presenti. Se ci sono più immagini sono parti dello stesso tabellone: uniscile.
+9. Se un nome è poco leggibile scrivi la lettura più probabile e segnalalo in "note".${extra}`;
+        }
+        function imgCopyPrompt() {
+            const text = imgPrompt(), ok = document.getElementById('img-copy-ok');
+            const done = () => { ok.textContent = '✓ Copiate! Ora incollale nella chat insieme alla foto.'; setTimeout(() => ok.textContent = '', 6000); };
+            if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, () => fallback());
+            else fallback();
+            function fallback() {
+                const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+                document.body.appendChild(ta); ta.select();
+                try { document.execCommand('copy'); done(); } catch (e) { prompt('Copia questo testo (Ctrl+C / Cmd+C):', text); }
+                document.body.removeChild(ta);
+            }
+        }
+
+        // ---------- lettura con l'IA ----------
+        async function imgReadAI() {
+            const files = [...document.getElementById('img-file').files];
+            const status = document.getElementById('img-status'), btn = document.getElementById('img-read-btn');
+            if (!document.getElementById('img-level').value) return alert('Scegli prima l\'ordine di scuola.');
+            if (!files.length) return alert('Scegli prima il file dell\'orario (punto 2).');
+            if (files.some(impIsExcel)) {
+                if (files.length > 1) return alert('Con un file Excel scegli solo quel file (le foto vanno lette a parte).');
+                if (imp && !confirm('C\'è già una griglia in lavorazione: verrà sostituita. Continuo?')) return;
+                return imgXlsRead();
+            }
+            const provider = document.getElementById('img-provider').value;
+            const model = document.getElementById('img-model').value.trim() || IMP_MODELS[provider].def;
+            const key = document.getElementById('img-key').value.trim();
+            if (provider !== 'ollama' && !key) { document.getElementById('img-ai-box').open = true; return alert('Inserisci la chiave API nelle impostazioni del servizio (⚙️), scegli Ollama, oppure usa "Non hai una chiave?" più sotto.'); }
+            if (imp && !confirm('C\'è già una griglia in lavorazione: verrà sostituita dalla nuova lettura. Continuo?')) return;
+            imgSaveAI();
+            btn.disabled = true; btn.style.opacity = .6;
+            const t0 = Date.now(); let got = 0;
+            const slow = provider === 'ollama' ? 'sul tuo computer può richiedere diversi minuti' : 'un tabellone grande può richiedere 1-2 minuti';
+            const tick = setInterval(() => status.innerHTML = `⏳ Lettura in corso… ${Math.round((Date.now() - t0) / 1000)} s${got ? ` · ${got} caratteri ricevuti` : ''} (${slow})`, 1000);
+            status.innerHTML = '⏳ Preparo le immagini…';
+            try {
+                const parts = await Promise.all(files.map(f => imgFileToPart(f, provider === 'ollama' ? 1800 : 2400)));
+                const prompt = imgPrompt();
+                const text = provider === 'gemini' ? await imgCallGemini(parts, prompt, model, key)
+                    : provider === 'ollama' ? await imgCallOllama(parts, prompt, model, n => got = n)
+                    : await imgCallClaude(parts, prompt, model, key);
+                const data = imgParseAnswer(text);
+                imgSetGrid(data, document.getElementById('img-level').value);
+                status.innerHTML = `<span style="color:#166534;">✅ Letto in ${Math.round((Date.now() - t0) / 1000)} s. Controlla la griglia qui sotto e correggi dove serve.</span>`;
+            } catch (e) {
+                console.error(e);
+                status.innerHTML = `<span style="color:#dc2626;">❌ ${esc(e.message || e)}</span>`;
+            } finally { clearInterval(tick); btn.disabled = false; btn.style.opacity = 1; }
+        }
+        async function imgHttpError(res, who) {
+            let msg = ''; try { const j = await res.json(); msg = j.error?.message || JSON.stringify(j); } catch (e) {}
+            if (res.status === 401 || res.status === 403 || /api key|api_key|x-api-key|authentication/i.test(msg)) return new Error(`${who}: chiave API non valida o senza permessi. (${msg})`);
+            if (res.status === 404) return new Error(`${who}: modello non trovato. Prova un altro modello dall'elenco. (${msg})`);
+            if (res.status === 429) return new Error(`${who}: troppe richieste o credito esaurito. Riprova tra poco. (${msg})`);
+            return new Error(`${who}: errore ${res.status}. ${msg}`);
+        }
+        async function imgCallClaude(parts, prompt, model, key) {
+            const content = parts.map(p => p.mime === 'application/pdf'
+                ? { type: 'document', source: { type: 'base64', media_type: p.mime, data: p.data } }
+                : { type: 'image', source: { type: 'base64', media_type: p.mime, data: p.data } });
+            content.push({ type: 'text', text: prompt });
+            let res;
+            try {
+                res = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST',
+                    headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+                    body: JSON.stringify({ model, max_tokens: 32000, messages: [{ role: 'user', content }] }) });
+            } catch (e) { throw new Error('Claude non raggiungibile: controlla la connessione a internet.'); }
+            if (!res.ok) throw await imgHttpError(res, 'Claude');
+            const j = await res.json();
+            if (j.stop_reason === 'max_tokens') throw new Error('Il tabellone è troppo grande per una sola lettura: dividi la foto in due parti (es. metà classi per volta) e importale una dopo l\'altra.');
+            return (j.content || []).filter(c => c.type === 'text').map(c => c.text).join('');
+        }
+        async function imgCallGemini(parts, prompt, model, key) {
+            const p = parts.map(x => ({ inline_data: { mime_type: x.mime, data: x.data } }));
+            p.push({ text: prompt });
+            let res;
+            try {
+                res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`, { method: 'POST',
+                    headers: { 'content-type': 'application/json' },
+                    body: JSON.stringify({ contents: [{ role: 'user', parts: p }], generationConfig: { responseMimeType: 'application/json', temperature: 0, maxOutputTokens: 32768 } }) });
+            } catch (e) { throw new Error('Gemini non raggiungibile: controlla la connessione a internet.'); }
+            if (!res.ok) throw await imgHttpError(res, 'Gemini');
+            const j = await res.json();
+            const cand = j.candidates?.[0];
+            if (!cand) throw new Error('Gemini non ha risposto' + (j.promptFeedback?.blockReason ? ` (bloccato: ${j.promptFeedback.blockReason})` : '') + '.');
+            if (cand.finishReason === 'MAX_TOKENS') throw new Error('Il tabellone è troppo grande per una sola lettura: dividi la foto in due parti e importale una dopo l\'altra.');
+            return (cand.content?.parts || []).filter(x => x.text && !x.thought).map(x => x.text).join('');
+        }
+
+
+        // ==========================================
+        // LETTURA DIRETTA DI UN FILE EXCEL (senza IA)
+        // ==========================================
+        let impXlsWb = null, impXlsName = '';
+        const X_DAY = /^(lunedi|martedi|mercoledi|giovedi|venerdi|sabato|lun|mar|mer|gio|ven|sab)(?=[\s.\-:_\/]|\d|$)/;
+        const X_DAYS = { lun: 'Lunedì', mar: 'Martedì', mer: 'Mercoledì', gio: 'Giovedì', ven: 'Venerdì', sab: 'Sabato' };
+        const X_RANGE = /(\d{1,2})\s*[:.,]\s*(\d{2})\s*(am|pm)?\s*(?:[-–—]|alle|a)\s*(\d{1,2})\s*[:.,]\s*(\d{2})\s*(am|pm)?/i;
+        const X_TIME = /^\s*(\d{1,2})\s*[:.,]\s*(\d{2})(?::\d{2})?\s*(am|pm)?\s*$/i;
+        const X_HOUR = /^\s*(\d{1,2})\s*(?:ª|°|\^|a(?=\s*ora)|a$)?\s*(?:[oO][rR][aA])?\s*$/;   // "3", "3ª ora", "3a" (non "3A", che è una classe)
+        const X_BREAK = /ricreaz|intervall|mensa|pranzo|refezione|pausa/i;
+        const X_CLASS = /^\s*([1-5])\s*[\^°ª]?\s*([A-Za-z]{1,2})\b/;
+        const xNorm = v => String(v ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+        function xDay(v) { const m = xNorm(v).match(X_DAY); return m ? X_DAYS[m[1].slice(0, 3)] : null; }
+        function xHM(h, m, ap) { h = +h; m = +m; if (ap && /pm/i.test(ap) && h < 12) h += 12; if (ap && /am/i.test(ap) && h === 12) h = 0; return h < 24 && m < 60 ? `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}` : ''; }
+        // tipo di etichetta oraria: "8:00-9:00", "8:00", "1ª ora"
+        function xTime(v) {
+            const s = String(v ?? '');
+            let m = s.match(X_RANGE); if (m) return { kind: 'range', start: xHM(m[1], m[2], m[3] || m[6]), end: xHM(m[4], m[5], m[6]) };
+            m = s.match(X_TIME); if (m) return { kind: 'time', start: xHM(m[1], m[2], m[3]) };
+            m = s.match(X_HOUR); if (m && +m[1] >= 1 && +m[1] <= 12) return { kind: 'hour', n: +m[1] };
+            return null;
+        }
+        function imgXlsOpen(file) {
+            const xb = document.getElementById('img-xls-box');
+            if (typeof XLSX === 'undefined') { xb.innerHTML = '❌ La libreria Excel non è stata caricata: serve la connessione a internet la prima volta.'; return; }
+            const r = new FileReader();
+            r.onload = () => {
+                try {
+                    impXlsWb = file.name.toLowerCase().endsWith('.csv') ? XLSX.read(r.result, { type: 'string' }) : XLSX.read(new Uint8Array(r.result), { type: 'array' });
+                    impXlsName = file.name;
+                    const sheets = impXlsWb.SheetNames;
+                    const best = sheets.slice().sort((a, b) => (impXlsWb.Sheets[b]['!ref'] ? XLSX.utils.decode_range(impXlsWb.Sheets[b]['!ref']).e.r : 0) - (impXlsWb.Sheets[a]['!ref'] ? XLSX.utils.decode_range(impXlsWb.Sheets[a]['!ref']).e.r : 0))[0];
+                    xb.innerHTML = `<b>📊 ${esc(file.name)}</b> – verrà letto direttamente, senza IA e senza inviare nulla.
+                        <div class="imp-row" style="margin-top:8px;">
+                            <div style="flex:1; min-width:180px;"><label>Foglio</label><select id="img-xls-sheet" onchange="imgXlsPreview()">${sheets.map(n => `<option ${n === best ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div>
+                            <div style="flex:2; min-width:260px; font-size:13px;">
+                                <label style="font-weight:normal; cursor:pointer; display:block;"><input type="checkbox" id="img-xls-strip" checked style="width:auto;"> Togli le materie tra parentesi, es. "ROSSI (Matematica)" → ROSSI</label>
+                                <label style="font-weight:normal; cursor:pointer; display:block;"><input type="checkbox" id="img-xls-byteacher" style="width:auto;"> Orario per docente: nelle caselle ci sono le <b>classi</b> e i docenti sono sulle righe o colonne</label>
+                            </div>
+                        </div><div id="img-xls-prev" style="overflow:auto; max-height:220px; margin-top:6px;"></div>`;
+                    imgXlsPreview();
+                } catch (e) { console.error(e); xb.innerHTML = '❌ Non riesco ad aprire il file Excel: ' + esc(e.message); impXlsWb = null; }
+            };
+            if (file.name.toLowerCase().endsWith('.csv')) r.readAsText(file); else r.readAsArrayBuffer(file);
+        }
+        // foglio → tabella di testo, con le celle unite riempite (es. il giorno unito su più righe)
+        function xAoa(ws) {
+            if (!ws || !ws['!ref']) return [];
+            const rg = XLSX.utils.decode_range(ws['!ref']);
+            const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '', blankrows: true }).map(r => r.map(c => String(c ?? '').replace(/\r/g, '').trim()));
+            const W = rg.e.c - rg.s.c + 1;
+            while (aoa.length < rg.e.r - rg.s.r + 1) aoa.push([]);
+            aoa.forEach(r => { while (r.length < W) r.push(''); });
+            (ws['!merges'] || []).forEach(m => {
+                const v = aoa[m.s.r - rg.s.r]?.[m.s.c - rg.s.c] ?? '';
+                for (let r = m.s.r; r <= m.e.r; r++) for (let c = m.s.c; c <= m.e.c; c++) if (aoa[r - rg.s.r]) aoa[r - rg.s.r][c - rg.s.c] = v;
+            });
+            return aoa;
+        }
+        function imgXlsPreview() {
+            if (!impXlsWb) return;
+            const aoa = xAoa(impXlsWb.Sheets[document.getElementById('img-xls-sheet').value]);
+            let parsed = null; try { parsed = xParse(aoa); } catch (e) {}
+            if (parsed) document.getElementById('img-xls-byteacher').checked = parsed.looksByTeacher;
+            document.getElementById('img-xls-prev').innerHTML = `<table class="imp-grid">${aoa.slice(0, 7).map(r => `<tr>${r.slice(0, 12).map(c => `<td style="padding:3px 6px; max-width:110px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;">${esc(c)}</td>`).join('')}</tr>`).join('')}</table>
+                <small style="color:#64748b;">Anteprima delle prime righe del foglio.${parsed?.looksByTeacher ? ' Sembra un orario per docente: ho spuntato l\'opzione qui sopra.' : ''}</small>`;
+        }
+        // riconosce la disposizione del foglio e restituisce { heads, slots:[{day,start,end,type,vals:[]}] }
+        function xParse(aoa) {
+            const H = aoa.length, W = H ? aoa[0].length : 0;
+            if (!H) throw new Error('Il foglio è vuoto.');
+            const filled = r => aoa[r].filter(c => c).length;
+            // 1) disposizione orizzontale: una riga con più giorni (Lun 1, Lun 2, … Mar 1 …)
+            const dayRow = aoa.findIndex(r => new Set(r.map(xDay).filter(Boolean)).size >= 2);
+            let res = dayRow >= 0 ? xParseHorizontal(aoa, dayRow) : xParseVertical(aoa);
+            // orario per docente? nelle caselle ci sono soprattutto classi (1A, 3^B…)
+            const toks = res.slots.flatMap(s => s.vals).flatMap(v => xTokens(v, true)).filter(Boolean);
+            const cls = toks.filter(t => X_CLASS.test(t)).length;
+            const headsCls = res.heads.filter(h => X_CLASS.test(h)).length;
+            res.looksByTeacher = toks.length > 5 && cls / toks.length > 0.6 && headsCls / Math.max(1, res.heads.length) < 0.3;
+            return res;
+        }
+        function xParseVertical(aoa) {
+            const H = aoa.length, W = aoa[0].length;
+            // colonna degli orari
+            let timeCol = -1, best = 0;
+            for (let c = 0; c < W; c++) {
+                let sc = 0; for (let r = 0; r < H; r++) { const t = xTime(aoa[r][c]); if (t) sc += t.kind === 'hour' ? 1 : 2; }
+                if (sc > best) { best = sc; timeCol = c; }
+            }
+            if (timeCol < 0 || best < 3) throw new Error('Non trovo la colonna con gli orari o il numero delle ore.');
+            // orari su due colonne (inizio | fine)?
+            let endCol = -1;
+            const singles = c => aoa.filter(r => xTime(r[c])?.kind === 'time').length;
+            if (singles(timeCol) >= 3 && timeCol + 1 < W && singles(timeCol + 1) >= 3) endCol = timeCol + 1;
+            // colonna dei giorni
+            let dayCol = -1, bestD = 0;
+            for (let c = 0; c < W; c++) { if (c === timeCol || c === endCol) continue; const n = aoa.filter(r => xDay(r[c])).length; if (n > bestD) { bestD = n; dayCol = c; } }
+            const special = new Set([timeCol, endCol, dayCol].filter(c => c >= 0));
+            const firstData = aoa.findIndex(r => xTime(r[timeCol]));
+            let headerRow = -1;
+            for (let r = firstData - 1; r >= 0; r--) {
+                const n = aoa[r].filter((c, i) => c && !special.has(i)).length;
+                if (n >= 2) { headerRow = r; break; }
+            }
+            if (headerRow < 0) throw new Error('Non trovo la riga con i nomi delle classi sopra gli orari.');
+            const headCols = aoa[headerRow].map((c, i) => (c && !special.has(i) && !xDay(c)) ? i : -1).filter(i => i >= 0);
+            const heads = headCols.map(i => aoa[headerRow][i]);
+            const anyDay = aoa.some(r => r.some(c => xDay(c)));
+            const slots = []; let day = null, autoIdx = 0, prevKey = null;
+            for (let r = 0; r <= headerRow; r++) { const f = aoa[r].find(c => c); if (f && xDay(f)) day = xDay(f); if (dayCol >= 0 && xDay(aoa[r][dayCol])) day = xDay(aoa[r][dayCol]); }   // titolo del primo giorno sopra l'intestazione
+            for (let r = headerRow + 1; r < aoa.length; r++) {
+                const row = aoa[r], first = row.find(c => c) || '';
+                if (dayCol >= 0 && xDay(row[dayCol])) day = xDay(row[dayCol]);
+                const t = xTime(row[timeCol]);
+                if (!t) { if (xDay(first)) day = xDay(first); continue; }   // riga titolo del giorno o intestazione ripetuta
+                let start = t.start || '', end = t.end || '';
+                if (endCol >= 0) end = xTime(row[endCol])?.start || '';
+                const key = t.kind === 'hour' ? t.n : start ? toMin(start) : null;
+                if (!anyDay) { if (prevKey !== null && key !== null && key <= prevKey) autoIdx++; day = DAYS[autoIdx] || 'Sabato'; }
+                prevKey = key;
+                if (!day) continue;
+                const vals = headCols.map(i => row[i]);
+                let type = X_BREAK.test(row[timeCol]) ? row[timeCol].match(X_BREAK)[0] : 'Lezione';
+                const nonEmpty = vals.filter(v => v), uniq = [...new Set(nonEmpty.map(xNorm))];
+                if (nonEmpty.length && uniq.length === 1 && X_BREAK.test(uniq[0])) { type = nonEmpty[0]; vals.fill(''); }
+                slots.push({ day, start, end, type: impType(type.replace(/^\w/, c => c.toUpperCase())), vals });
+            }
+            return { heads, slots, layout: 'righe = ore, colonne = ' + (heads.length ? 'classi' : '?') };
+        }
+        function xParseHorizontal(aoa, dayRow) {
+            const H = aoa.length, W = aoa[0].length;
+            // giorno di ogni colonna (le celle vuote dopo un giorno appartengono a quel giorno)
+            const dayAt = []; let cur = null;
+            for (let c = 0; c < W; c++) { const d = xDay(aoa[dayRow][c]); if (d) cur = d; dayAt[c] = cur; }
+            const dayCols = dayAt.map((d, c) => d ? c : -1).filter(c => c >= 0);
+            // riga con le ore (la stessa dei giorni, es. "LUN 1", oppure una delle due sotto)
+            let hourRow = dayRow, bestH = -1;
+            for (let r = dayRow; r <= Math.min(H - 1, dayRow + 2); r++) {
+                const n = dayCols.filter(c => xTime(r === dayRow ? xNorm(aoa[r][c]).replace(X_DAY, '') : aoa[r][c])).length;
+                if (n > bestH) { bestH = n; hourRow = r; }
+            }
+            const label = c => hourRow === dayRow ? xNorm(aoa[dayRow][c]).replace(X_DAY, '').replace(/^[\s.\-:_\/]+/, '') : aoa[hourRow][c];
+            const labelCols = [...Array(dayCols[0] || 0).keys()];
+            const startRow = Math.max(dayRow, hourRow) + 1;
+            // colonna con i nomi (classi o docenti): quella a sinistra dei giorni più piena
+            let entCol = labelCols.length ? labelCols[0] : -1, bestE = -1;
+            labelCols.forEach(c => { const n = aoa.slice(startRow).filter(r => r[c] && !xTime(r[c])).length; if (n > bestE) { bestE = n; entCol = c; } });
+            if (entCol < 0) throw new Error('Non trovo la colonna con i nomi delle classi a sinistra dei giorni.');
+            const rows = aoa.slice(startRow).filter(r => r[entCol] && !xDay(r[entCol]) && dayCols.some(c => r[c]));
+            // foglio di una sola classe: giorni in colonna e ore in riga
+            if (rows.length && rows.filter(r => xTime(r[entCol])).length / rows.length > 0.6) {
+                const byDay = {}; DAYS.concat('Sabato').forEach(d => byDay[d] = []);
+                const slots = [];
+                rows.forEach(r => { const t = xTime(r[entCol]); dayCols.forEach(c => { if (aoa[dayRow][c] && xDay(aoa[dayRow][c])) slots.push({ day: dayAt[c], start: t?.start || '', end: t?.end || '', type: X_BREAK.test(r[entCol]) ? 'Ricreazione' : 'Lezione', vals: [r[c]] }); }); });
+                return { heads: [document.getElementById('img-xls-sheet')?.value || 'Classe'], slots, layout: 'una sola classe' };
+            }
+            const heads = rows.map(r => r[entCol]);
+            const slots = dayCols.map(c => {
+                const t = xTime(label(c)) || {};
+                const vals = rows.map(r => r[c]);
+                const ne = vals.filter(v => v), uq = [...new Set(ne.map(xNorm))];
+                let type = 'Lezione';
+                if ((ne.length && uq.length === 1 && X_BREAK.test(uq[0])) || X_BREAK.test(label(c))) { type = impType((label(c).match(X_BREAK) || ne[0].match(X_BREAK) || ['Ricreazione'])[0]); vals.fill(''); }
+                return { day: dayAt[c], start: t.start || '', end: t.end || '', type, vals };
+            });
+            return { heads, slots, layout: 'righe = ' + (heads.length ? 'classi/docenti' : '?') + ', colonne = giorni e ore' };
+        }
+        // testo di una casella → nomi (compresenze separate da a capo, /, +, ; o virgola)
+        function xTokens(v, keepParens) {
+            let s = String(v ?? '').replace(/\[[^\]]*\]/g, ' ');
+            if (!keepParens && document.getElementById('img-xls-strip')?.checked !== false) s = s.replace(/\([^)]*\)/g, ' ');
+            return s.split(/\n|\/|\+|;|,|&/).map(x => x.trim().replace(/\s+/g, ' ').replace(/^[-–—.\s]+$/, '')).filter(Boolean);
+        }
+        function imgXlsRead() {
+            const status = document.getElementById('img-status');
+            if (!impXlsWb) return alert('Il file Excel non è ancora stato aperto: aspetta un attimo o sceglilo di nuovo.');
+            try {
+                const sheet = document.getElementById('img-xls-sheet').value;
+                const p = xParse(xAoa(impXlsWb.Sheets[sheet]));
+                const byTeacher = document.getElementById('img-xls-byteacher').checked;
+                const notes = [`Letto da Excel: ${impXlsName}, foglio "${sheet}" (${p.layout}).`];
+                let classes, cellsOf;
+                if (!byTeacher) {
+                    classes = p.heads;
+                    cellsOf = s => s.vals.map(v => [...new Set(xTokens(v))].join('/'));
+                } else {
+                    // orario per docente: si capovolge (le classi diventano colonne, i docenti il contenuto)
+                    const set = new Map(); let ignored = new Set();
+                    p.slots.forEach(s => s.vals.forEach(v => xTokens(v).forEach(t => { const m = t.match(X_CLASS); if (m) { const k = (m[1] + m[2]).toUpperCase(); if (!set.has(k)) set.set(k, t.match(/^\s*\S+(\s*sec\w*)?/i)[0].trim()); } else ignored.add(t); })));
+                    const keys = [...set.keys()].sort((a, b) => a.localeCompare(b, 'it', { numeric: true }));
+                    classes = keys.map(k => set.get(k));
+                    cellsOf = s => keys.map(k => p.heads.filter((h, i) => xTokens(s.vals[i]).some(t => { const m = t.match(X_CLASS); return m && (m[1] + m[2]).toUpperCase() === k; })).join('/'));
+                    notes.push(`Orario per docente capovolto: ${p.heads.length} docenti, ${classes.length} classi.` + (ignored.size ? ` Voci senza classe ignorate: ${[...ignored].slice(0, 12).join(', ')}${ignored.size > 12 ? '…' : ''}.` : ''));
+                }
+                if (!classes.length) throw new Error('Non trovo i nomi delle classi.');
+                const giorni = {};
+                p.slots.forEach(s => { (giorni[s.day] = giorni[s.day] || []).push({ inizio: s.start, fine: s.end, tipo: s.type, celle: cellsOf(s) }); });
+                if (p.slots.some(s => !s.start || !s.end)) notes.push('Alcune ore non hanno l\'orario scritto nel file: completale (caselle gialle) o usa "Prendi gli orari dall\'app".');
+                imgSetGrid({ classi: classes, giorni, note: notes.join(' ') }, document.getElementById('img-level').value);
+                status.innerHTML = `<span style="color:#166534;">✅ File Excel letto. Controlla la griglia qui sotto.</span>`;
+            } catch (e) {
+                console.error(e);
+                status.innerHTML = `<span style="color:#dc2626;">❌ ${esc(e.message)} Se il foglio ha una disposizione particolare, prova a salvarne un'immagine e a leggerla con l'IA.</span>`;
+            }
+        }
+        // completa gli orari mancanti con le fasce che l'app ha già per quell'ordine (1ª riga = 1ª fascia del giorno…)
+        function imgTimesFromApp() {
+            let n = 0;
+            DAYS.forEach(d => {
+                const app = db.timeslots.filter(ts => ts.levelId === imp.levelId && ts.day === d).sort((a, b) => toMin(a.start) - toMin(b.start));
+                imp.days[d].forEach((r, i) => { if ((!r.start || !r.end) && app[i]) { r.start = app[i].start; r.end = app[i].end; if (r.type === 'Lezione') r.type = app[i].type; n++; } });
+            });
+            imgSaveDraft(); imgRender();
+            alert(n ? `Completate ${n} fasce con gli orari già presenti nell'app. Controllale.` : 'Nell\'app non ci sono fasce per questo ordine da cui prendere gli orari: scrivili a mano (basta un giorno, poi "Copia gli orari").');
+        }
+
+        // ---------- dalla risposta alla griglia ----------
+        function imgParseAnswer(text) {
+            let t = String(text || '').trim().replace(/^```(?:json)?/i, '').replace(/```\s*$/, '');
+            const a = t.indexOf('{'), b = t.lastIndexOf('}');
+            if (a < 0 || b <= a) throw new Error('La risposta non contiene una tabella leggibile (manca il JSON). Riprova, o incolla la risposta corretta.');
+            try { return JSON.parse(t.slice(a, b + 1)); }
+            catch (e) { throw new Error('La risposta non è un JSON valido (forse è stata tagliata). Riprova o dividi la foto in parti più piccole.'); }
+        }
+        function impDayName(s) {
+            const x = String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+            const map = [['lun', 'Lunedì'], ['mon', 'Lunedì'], ['mar', 'Martedì'], ['tue', 'Martedì'], ['mer', 'Mercoledì'], ['wed', 'Mercoledì'], ['gio', 'Giovedì'], ['thu', 'Giovedì'], ['ven', 'Venerdì'], ['fri', 'Venerdì'], ['sab', 'Sabato'], ['sat', 'Sabato']];
+            return (map.find(([k]) => x.startsWith(k)) || [])[1] || null;
+        }
+        function impTime(v) {
+            const m = String(v ?? '').match(/(\d{1,2})\s*[:.,hH]\s*(\d{2})/) || String(v ?? '').match(/^\s*(\d{1,2})(\d{2})\s*$/) || String(v ?? '').match(/^\s*(\d{1,2})\s*$/);
+            if (!m) return '';
+            const h = +m[1], mi = +(m[2] || 0);
+            return h < 24 && mi < 60 ? `${String(h).padStart(2, '0')}:${String(mi).padStart(2, '0')}` : '';
+        }
+        function impType(v) {
+            const s = String(v || '').trim();
+            if (!s || /^lez/i.test(s)) return 'Lezione';
+            return (s.length > 3 && s === s.toUpperCase()) ? s.charAt(0) + s.slice(1).toLowerCase() : s.charAt(0).toUpperCase() + s.slice(1);
+        }
+        function impCell(v) {
+            if (Array.isArray(v)) v = v.join('/');
+            if (v && typeof v === 'object') v = v.docente || v.docenti || v.nome || '';
+            return [...new Set(impSplit(v))].join('/');
+        }
+        // accetta la risposta dell'IA (o una griglia salvata) e la porta nel formato di lavoro
+        function imgSetGrid(data, levelId) {
+            if (!data || typeof data !== 'object') throw new Error('Dati non validi.');
+            const classes = (data.classi || data.classes || []).map(c => String(c ?? '').trim());
+            const rawDays = data.giorni || data.days || {};
+            if (!classes.length) throw new Error('Nella risposta non ci sono le classi.');
+            const days = {}, skipped = [];
+            Object.entries(rawDays).forEach(([k, rows]) => {
+                const d = impDayName(k);
+                if (!d || !DAYS.includes(d)) { skipped.push(k); return; }
+                days[d] = (days[d] || []).concat((rows || []).map(r => {
+                    let start = impTime(r.inizio ?? r.start), end = impTime(r.fine ?? r.end);
+                    const both = String(r.inizio ?? r.start ?? r.orario ?? '').match(/(\d{1,2}[:.,]\d{2}).*?(\d{1,2}[:.,]\d{2})/);
+                    if (both && (!end || start === end)) { start = impTime(both[1]); end = impTime(both[2]); }
+                    const cells = (r.celle || r.cells || []).map(impCell);
+                    while (cells.length < classes.length) cells.push('');
+                    return { start, end, type: impType(r.tipo ?? r.type), cells: cells.slice(0, classes.length) };
+                }));
+            });
+            DAYS.forEach(d => { if (!days[d]) days[d] = []; days[d].sort((a, b) => (a.start && b.start) ? toMin(a.start) - toMin(b.start) : 0); });
+            imp = { levelId: levelId || data.levelId || document.getElementById('img-level').value, classes, days, notes: [data.note, data.notes].filter(Boolean).join(' ') };
+            if (skipped.length) imp.notes = (imp.notes ? imp.notes + ' — ' : '') + `Ignorati (l'app gestisce solo Lunedì–Venerdì): ${skipped.join(', ')}.`;
+            if (imp.levelId) document.getElementById('img-level').value = imp.levelId;
+            impDay = DAYS.find(d => imp.days[d].length) || 'Lunedì';
+            imgSaveDraft(); imgRender();
+            document.getElementById('img-editor').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        function imgLoadPasted() {
+            try { imgSetGrid(imgParseAnswer(document.getElementById('img-paste').value), document.getElementById('img-level').value); document.getElementById('img-paste').value = ''; }
+            catch (e) { alert('❌ ' + e.message); }
+        }
+        function imgLoadGridFile() {
+            const inp = document.getElementById('img-grid-file'), f = inp.files[0]; if (!f) return;
+            const r = new FileReader();
+            r.onload = () => {
+                try {
+                    const d = JSON.parse(r.result);
+                    if (d.lessons && d.timeslots) { alert('Questo è un backup completo dell\'app: caricalo con "Carica Backup JSON" qui sotto.'); return; }
+                    imgSetGrid(d, d.levelId || document.getElementById('img-level').value);
+                } catch (e) { alert('❌ File non valido: ' + e.message); }
+                inp.value = '';
+            };
+            r.readAsText(f);
+        }
+        function imgSaveDraft() { try { if (imp) localStorage.setItem(IMP_DRAFT, JSON.stringify(imp)); else localStorage.removeItem(IMP_DRAFT); } catch (e) {} }
+        let impSaveTimer = null;
+        const imgSaveDraftSoon = () => { clearTimeout(impSaveTimer); impSaveTimer = setTimeout(imgSaveDraft, 400); };
+
+        // ---------- controlli ----------
+        // stesso docente in due classi nella stessa fascia (riga) di un giorno
+        function impRowConflicts(row) {
+            const seen = {}, bad = new Set();
+            row.cells.forEach((c, i) => impSplit(c).forEach(n => { const k = impNorm(n); if (k in seen) { bad.add(i); bad.add(seen[k]); } else seen[k] = i; }));
+            return bad;
+        }
+        function impProblems() {
+            const errors = [], warns = [];
+            const cn = imp.classes.map(impNorm);
+            if (cn.some(c => !c)) errors.push('Ci sono classi senza nome.');
+            if (new Set(cn).size !== cn.length) errors.push('Ci sono due classi con lo stesso nome.');
+            const conflicts = {};
+            DAYS.forEach(d => {
+                let n = 0;
+                imp.days[d].forEach((r, i) => {
+                    if (!r.start || !r.end) errors.push(`${d}, riga ${i + 1}: manca l'orario di inizio o di fine.`);
+                    else if (toMin(r.end) <= toMin(r.start)) errors.push(`${d}, riga ${i + 1}: la fine (${r.end}) non è dopo l'inizio (${r.start}).`);
+                    const prev = imp.days[d][i - 1];
+                    if (prev && prev.start && prev.end && r.start && toMin(r.start) < toMin(prev.end)) warns.push(`${d}: le righe ${i} e ${i + 1} si sovrappongono (${prev.start}-${prev.end} e ${r.start}-${r.end}).`);
+                    n += impRowConflicts(r).size ? 1 : 0;
+                });
+                conflicts[d] = n;
+                if (n) warns.push(`${d}: in ${n} fasce lo stesso docente è in due classi insieme (caselle rosse).`);
+            });
+            return { errors, warns, conflicts };
+        }
+
+        // ---------- editor ----------
+        function imgRender() {
+            const box = document.getElementById('img-editor');
+            if (!imp) { box.innerHTML = imgUndoHtml(); return; }
+            const lvl = db.levels.find(l => l.id === imp.levelId);
+            const pr = impProblems();
+            const totCells = DAYS.reduce((s, d) => s + imp.days[d].length, 0) * imp.classes.length;
+            const filled = DAYS.reduce((s, d) => s + imp.days[d].reduce((x, r) => x + r.cells.filter(c => c).length, 0), 0);
+            let h = `<div class="imp-box"><h4>4. Controlla e correggi la griglia — ${esc(lvl ? lvl.name : 'ordine non scelto')}</h4>
+                <p class="imp-help">${imp.classes.length} classi · ${DAYS.map(d => `${d.slice(0, 3)} ${imp.days[d].length} fasce`).join(' · ')} · ${filled} caselle compilate su ${totCells}.
+                Confronta con la foto (cliccala sopra per ingrandirla). Compresenza: scrivi i nomi separati da <b>/</b> (es. ROSSI/BIANCHI). Le caselle <span style="background:#fee2e2; color:#991b1b; padding:0 4px;">rosse</span> hanno lo stesso docente in due classi nella stessa ora.</p>`;
+            if (imp.notes) h += `<div class="imp-warn">📝 <b>Note della lettura:</b> ${esc(imp.notes)}</div>`;
+            h += `<div class="imp-days">` + DAYS.map(d => `<button class="${d === impDay ? 'on' : ''}" onclick="impDay='${d}'; imgRender()">${d}${pr.conflicts[d] ? `<span class="bad">${pr.conflicts[d]}</span>` : ''}</button>`).join('') + `</div>`;
+            h += `<div class="imp-scroll"><table class="imp-grid" id="imp-grid"><tr><th class="imp-time">Inizio</th><th>Fine</th><th>Tipo</th>` +
+                imp.classes.map((c, i) => `<th><input type="text" class="imp-cls ${c.trim() ? '' : 'missing'}" value="${esc(c)}" onchange="imp.classes[${i}]=this.value.trim(); imgSaveDraft(); imgRender()" title="Nome della classe"><br><button title="Elimina la colonna" onclick="imgDelClass(${i})">✕</button></th>`).join('') + `<th></th></tr>`;
+            imp.days[impDay].forEach((r, ri) => {
+                const bad = impRowConflicts(r);
+                h += `<tr><td class="imp-time"><input type="text" class="imp-t ${r.start ? '' : 'missing'}" value="${esc(r.start)}" placeholder="08:00" onchange="imgSetTime(${ri},'start',this)"></td>
+                    <td><input type="text" class="imp-t ${r.end ? '' : 'missing'}" value="${esc(r.end)}" placeholder="09:00" onchange="imgSetTime(${ri},'end',this)"></td>
+                    <td><input type="text" class="imp-ty" list="type-suggestions" value="${esc(r.type)}" onchange="imp.days[impDay][${ri}].type=impType(this.value); this.value=imp.days[impDay][${ri}].type; imgSaveDraft()"></td>` +
+                    r.cells.map((c, ci) => `<td><input type="text" data-r="${ri}" data-c="${ci}" class="${bad.has(ci) ? 'conflict' : ''}" value="${esc(c)}" title="${esc(imp.classes[ci] + ': ' + c)}" oninput="imgCellInput(this)" onchange="imgCellChange(this)"></td>`).join('') +
+                    `<td><button title="Elimina la riga" onclick="imgDelRow(${ri})">✕</button></td></tr>`;
+            });
+            if (!imp.days[impDay].length) h += `<tr><td colspan="${imp.classes.length + 4}" style="padding:12px; color:#64748b;">Nessuna fascia per ${impDay}.</td></tr>`;
+            h += `</table></div>
+                <div class="imp-tools">
+                    <button onclick="imgAddRow()">➕ Fascia in ${impDay}</button>
+                    <button onclick="imgAddClass()">➕ Classe (colonna)</button>
+                    <button onclick="imgCopyTimes()">🕒 Copia gli orari di ${impDay} sugli altri giorni</button>
+                    ${DAYS.some(d => imp.days[d].some(r => !r.start || !r.end)) ? `<button onclick="imgTimesFromApp()" style="background:#f59e0b;">🕒 Prendi gli orari mancanti dall'app</button>` : ''}
+                    <button onclick="imgSaveGridFile()" style="background:#0ea5e9;">💾 Salva la griglia (per riprenderla dopo)</button>
+                    <button onclick="imgClear()" style="background:#ef4444;">🗑 Svuota</button>
+                </div></div>`;
+            h += imgNamesHtml();
+            h += `<div class="imp-box"><h4>6. Importa</h4>`;
+            if (pr.errors.length) h += `<div class="imp-err"><b>Da sistemare prima di importare:</b><ul style="margin:4px 0;">${pr.errors.slice(0, 12).map(e => `<li>${esc(e)}</li>`).join('')}${pr.errors.length > 12 ? `<li>…e altri ${pr.errors.length - 12}</li>` : ''}</ul></div>`;
+            if (pr.warns.length) h += `<div class="imp-warn"><b>Da controllare:</b><ul style="margin:4px 0;">${pr.warns.map(e => `<li>${esc(e)}</li>`).join('')}</ul></div>`;
+            const hasData = db.classes.length || db.lessons.length;
+            h += `<div style="margin:12px 0; font-size:14px; line-height:1.8;">
+                    <label style="cursor:pointer;"><input type="radio" name="imp-mode" value="merge" ${hasData ? 'checked' : ''} style="width:auto;"> <b>Aggiorna solo ${esc(lvl ? lvl.name : 'questo ordine')}</b> nell'app: classi, fasce e lezioni di questo ordine vengono sostituite; gli altri ordini, i docenti e le loro impostazioni restano.</label><br>
+                    <label style="cursor:pointer;"><input type="radio" name="imp-mode" value="new" ${hasData ? '' : 'checked'} style="width:auto;"> <b>Database nuovo</b> con solo questo orario.</label>
+                </div>
+                <div class="imp-tools">
+                    <button onclick="imgApply()" style="background:#10b981; font-size:15px; padding:10px 18px;" ${pr.errors.length ? 'disabled title="Prima correggi gli errori indicati sopra"' : ''}>✅ Importa nell'app</button>
+                    <button onclick="imgDownloadDB()" style="background:#f59e0b; font-size:15px; padding:10px 18px;" ${pr.errors.length ? 'disabled' : ''}>📥 Scarica il JSON per l'app</button>
+                </div>
+                <p class="imp-help">I docenti nuovi vengono creati con giorno libero "Nessuno", monte ore pari alle ore trovate e materia "Materia NOME": li sistemi poi nelle schede 1 e 2. Prima di importare l'app salva una copia dei dati attuali, che puoi ripristinare.</p>
+                <div id="img-result"></div></div>`;
+            box.innerHTML = h + imgUndoHtml();
+        }
+        function imgUndoHtml() {
+            return localStorage.getItem(IMP_UNDO) ? `<div class="imp-tools" style="margin-top:12px;"><button onclick="imgUndo()" style="background:#475569;">↩️ Annulla l'ultima importazione (ripristina i dati di prima)</button></div>` : '';
+        }
+        function imgCellInput(el) {
+            imp.days[impDay][+el.dataset.r].cells[+el.dataset.c] = el.value;
+            imgSaveDraftSoon();
+        }
+        function imgCellChange(el) {
+            const r = +el.dataset.r, row = imp.days[impDay][r];
+            row.cells[+el.dataset.c] = impCell(el.value); el.value = row.cells[+el.dataset.c];
+            const bad = impRowConflicts(row);
+            document.querySelectorAll(`#imp-grid input[data-r="${r}"]`).forEach(i => i.classList.toggle('conflict', bad.has(+i.dataset.c)));
+            imgSaveDraft();
+            const nb = document.getElementById('imp-names-box'); if (nb) nb.outerHTML = imgNamesHtml();
+        }
+        function imgSetTime(ri, field, el) {
+            const v = impTime(el.value); imp.days[impDay][ri][field] = v; el.value = v; el.classList.toggle('missing', !v);
+            if (field === 'start') imp.days[impDay].sort((a, b) => (a.start && b.start) ? toMin(a.start) - toMin(b.start) : 0);
+            imgSaveDraft(); imgRender();
+        }
+        function imgAddRow() {
+            const rows = imp.days[impDay], last = rows[rows.length - 1];
+            const start = last?.end || '08:00', end = addMinutes(start, 60);
+            rows.push({ start, end, type: 'Lezione', cells: imp.classes.map(() => '') });
+            imgSaveDraft(); imgRender();
+        }
+        function imgDelRow(ri) {
+            const r = imp.days[impDay][ri];
+            if (r.cells.some(c => c) && !confirm(`Eliminare la fascia ${r.start || ''}-${r.end || ''} di ${impDay}?`)) return;
+            imp.days[impDay].splice(ri, 1); imgSaveDraft(); imgRender();
+        }
+        function imgAddClass() {
+            const n = prompt('Nome della nuova classe (colonna):'); if (!n || !n.trim()) return;
+            imp.classes.push(n.trim()); DAYS.forEach(d => imp.days[d].forEach(r => r.cells.push('')));
+            imgSaveDraft(); imgRender();
+        }
+        function imgDelClass(i) {
+            if (!confirm(`Eliminare la colonna "${imp.classes[i]}" in tutti i giorni?`)) return;
+            imp.classes.splice(i, 1); DAYS.forEach(d => imp.days[d].forEach(r => r.cells.splice(i, 1)));
+            imgSaveDraft(); imgRender();
+        }
+        function imgCopyTimes() {
+            const src = imp.days[impDay];
+            if (!confirm(`Gli orari (inizio, fine, tipo) delle fasce di ${impDay} vengono copiati sulle righe corrispondenti degli altri giorni (1ª riga sulla 1ª, 2ª sulla 2ª…). I docenti non cambiano. Continuo?`)) return;
+            DAYS.forEach(d => { if (d !== impDay) imp.days[d].forEach((r, i) => { if (src[i]) { r.start = src[i].start; r.end = src[i].end; r.type = src[i].type; } }); });
+            imgSaveDraft(); imgRender();
+        }
+        function imgClear() { if (!confirm('Svuotare la griglia in lavorazione?')) return; imp = null; imgSaveDraft(); imgRender(); }
+        function imgSaveGridFile() {
+            const lvl = db.levels.find(l => l.id === imp.levelId);
+            const out = { levelId: imp.levelId, classi: imp.classes, giorni: Object.fromEntries(DAYS.map(d => [d, imp.days[d].map(r => ({ inizio: r.start, fine: r.end, tipo: r.type, celle: r.cells }))])), note: imp.notes || '' };
+            impDownload(out, `Griglia_${(lvl?.name || 'orario').replace(/[^\w-]+/g, '_')}_${getLocalYYYYMMDD()}.json`);
+        }
+        function impDownload(obj, name) {
+            const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' }));
+            a.download = name; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        }
+
+        // ---------- nomi dei docenti ----------
+        function impNameStats() {
+            const m = new Map();
+            DAYS.forEach(d => imp.days[d].forEach(r => r.cells.forEach(c => impSplit(c).forEach(n => {
+                const k = impNorm(n); if (!m.has(k)) m.set(k, { name: n, count: 0 }); m.get(k).count++;
+            }))));
+            return [...m.values()].sort((a, b) => a.name.localeCompare(b.name));
+        }
+        function imgNamesHtml() {
+            const stats = impNameStats();
+            const appNames = db.teachers.map(t => t.name);
+            const known = new Set(appNames.map(impNorm));
+            const others = [...new Set([...appNames, ...stats.map(s => s.name)])].sort((a, b) => a.localeCompare(b));
+            let h = `<div class="imp-box" id="imp-names-box"><h4>5. Nomi dei docenti trovati (${stats.length})</h4>
+                <p class="imp-help">Correggi qui un nome e premi <b>Rinomina</b>: cambia in tutta la griglia. Se scrivi un nome già presente (dell'app o della griglia) i due vengono uniti. <b>Togli</b> toglie quel nome da tutte le caselle (es. attività come "nuoto").
+                <span class="imp-tag old">nell'app</span> = verrà collegato al docente che hai già; <span class="imp-tag new">nuovo</span> = verrà creato.</p>
+                <datalist id="imp-name-list">${others.map(n => `<option value="${esc(n)}"></option>`).join('')}</datalist>
+                <div style="max-height:360px; overflow-y:auto;"><table class="imp-names"><tr><th>Nome</th><th>Ore</th><th></th><th>Nuovo nome</th><th></th></tr>`;
+            stats.forEach((s, i) => {
+                const isOld = known.has(impNorm(s.name));
+                const sim = isOld ? [] : appNames.filter(a => { const x = impNorm(a), y = impNorm(s.name); return x !== y && y.length >= 3 && (x.startsWith(y) || y.startsWith(x) || x.split(' ')[0] === y.split(' ')[0]); }).slice(0, 3);
+                h += `<tr><td><b>${esc(s.name)}</b>${sim.length ? `<br><small style="color:#b45309;">forse: ${sim.map(x => `<a href="#" onclick="document.getElementById('imp-n-${i}').value=this.textContent; return false;">${esc(x)}</a>`).join(', ')}</small>` : ''}</td>
+                    <td>${s.count}</td><td><span class="imp-tag ${isOld ? 'old' : 'new'}">${isOld ? 'nell\'app' : 'nuovo'}</span></td>
+                    <td><input type="text" id="imp-n-${i}" list="imp-name-list" value="${esc(s.name)}" data-orig="${esc(s.name)}"></td>
+                    <td style="white-space:nowrap;"><button class="primary" onclick="imgRename(${i})">Rinomina</button> <button class="danger" onclick="imgRemoveName(${i})">Togli</button></td></tr>`;
+            });
+            return h + `</table></div></div>`;
+        }
+        function impReplaceName(orig, repl) {
+            const k = impNorm(orig);
+            DAYS.forEach(d => imp.days[d].forEach(r => { r.cells = r.cells.map(c => {
+                const parts = impSplit(c), out = [];
+                parts.forEach(n => { const v = impNorm(n) === k ? repl : n; if (v && !out.some(o => impNorm(o) === impNorm(v))) out.push(v); });
+                return out.join('/');
+            }); }));
+        }
+        function imgRename(i) {
+            const inp = document.getElementById('imp-n-' + i), orig = inp.dataset.orig, nv = inp.value.trim().replace(/\s+/g, ' ').replace(/\//g, '-');
+            if (!nv) return imgRemoveName(i);
+            if (nv === orig) return;
+            impReplaceName(orig, nv); imgSaveDraft(); imgRender();
+        }
+        function imgRemoveName(i) {
+            const orig = document.getElementById('imp-n-' + i).dataset.orig;
+            if (!confirm(`Togliere "${orig}" da tutte le caselle della griglia?`)) return;
+            impReplaceName(orig, ''); imgSaveDraft(); imgRender();
+        }
+
+        // ---------- costruzione del database ----------
+        function imgBuildDB(mode) {
+            const nd = mode === 'new' ? normalizeDB(null) : JSON.parse(JSON.stringify(db));
+            if (mode === 'new') nd.settings = JSON.parse(JSON.stringify(db.settings || nd.settings));
+            const levelId = imp.levelId;
+            if (!nd.levels.some(l => l.id === levelId)) { const src = db.levels.find(l => l.id === levelId); nd.levels.push(src ? { ...src } : { id: levelId, name: levelId }); }
+            const rep = { classesNew: 0, classesKept: 0, classesRemoved: [], slots: 0, lessons: 0, teachersNew: [], teachersLinked: 0, subsRemoved: 0, clashes: [] };
+
+            // classi: stesse classi (per nome) mantengono il loro id e le assegnazioni
+            const oldClasses = nd.classes.filter(c => c.levelId === levelId);
+            const classIds = imp.classes.map(name => {
+                const ex = oldClasses.find(c => impNorm(c.name) === impNorm(name));
+                if (ex) { ex.name = name.trim(); rep.classesKept++; return ex.id; }
+                const id = newId('c_'); nd.classes.push({ id, levelId, name: name.trim() }); rep.classesNew++; return id;
+            });
+            const removedCls = oldClasses.filter(c => !classIds.includes(c.id));
+            rep.classesRemoved = removedCls.map(c => c.name);
+            const removedClsIds = new Set(removedCls.map(c => c.id));
+            nd.classes = nd.classes.filter(c => !removedClsIds.has(c.id));
+            nd.teachers.forEach(t => t.assignments = t.assignments.filter(a => !removedClsIds.has(a.classId)));
+
+            // fasce e lezioni di questo ordine: sostituite
+            const oldSlotIds = new Set(nd.timeslots.filter(ts => ts.levelId === levelId).map(ts => ts.id));
+            const goneLessons = new Set(nd.lessons.filter(l => oldSlotIds.has(l.timeslotId) || removedClsIds.has(l.classId)).map(l => l.id));
+            nd.lessons = nd.lessons.filter(l => !goneLessons.has(l.id));
+            const subsBefore = nd.substitutions.length;
+            nd.substitutions = nd.substitutions.filter(s => !goneLessons.has(s.lessonId));
+            rep.subsRemoved = subsBefore - nd.substitutions.length;
+            nd.timeslots = nd.timeslots.filter(ts => !oldSlotIds.has(ts.id));
+
+            const teacherByName = new Map(nd.teachers.map(t => [impNorm(t.name), t]));
+            const linked = new Set();
+            const teacherFor = name => {
+                let t = teacherByName.get(impNorm(name));
+                if (!t) { t = { id: newId('t_'), name, assignments: [], dayOff: 'Nessuno', maxHours: 0, _new: true }; nd.teachers.push(t); teacherByName.set(impNorm(name), t); rep.teachersNew.push(name); }
+                else if (!t._new) linked.add(t.id);
+                return t;
+            };
+            const subjectFor = (t, classId) => {
+                const a = t.assignments.find(x => x.classId === classId && nd.subjects.some(s => s.id === x.subjectId));
+                if (a) return a.subjectId;
+                const sname = 'Materia ' + t.name;
+                let s = nd.subjects.find(x => impNorm(x.name) === impNorm(sname));
+                if (!s) { s = { id: newId('s_'), name: sname }; nd.subjects.push(s); }
+                t.assignments.push({ classId, subjectId: s.id });
+                return s.id;
+            };
+            DAYS.forEach(day => imp.days[day].forEach(r => {
+                const ts = { id: newId('ts_'), levelId, day, type: r.type || 'Lezione', start: r.start, end: r.end };
+                nd.timeslots.push(ts); rep.slots++;
+                r.cells.forEach((cell, ci) => impSplit(cell).forEach(name => {
+                    const t = teacherFor(name);
+                    if (nd.lessons.some(l => l.teacherId === t.id && l.classId === classIds[ci] && l.timeslotId === ts.id)) return;
+                    nd.lessons.push({ id: newId('l_'), classId: classIds[ci], teacherId: t.id, subjectId: subjectFor(t, classIds[ci]), timeslotId: ts.id });
+                    rep.lessons++;
+                }));
+            }));
+            nd.timeslots.sort((a, b) => a.start.localeCompare(b.start));
+            rep.teachersLinked = linked.size;
+
+            // monte ore dei docenti nuovi = ore trovate (si può cambiare dopo)
+            const slotOf = new Map(nd.timeslots.map(ts => [ts.id, ts]));
+            nd.teachers.forEach(t => {
+                if (!t._new) return;
+                const mins = nd.lessons.filter(l => l.teacherId === t.id).reduce((s, l) => { const ts = slotOf.get(l.timeslotId); return s + (ts ? toMin(ts.end) - toMin(ts.start) : 0); }, 0);
+                t.maxHours = Math.max(1, Math.ceil(mins / 60)); delete t._new;
+            });
+
+            // docenti in due posti nella stessa ora (anche tra ordini diversi)
+            const byTeacher = new Map();
+            nd.lessons.forEach(l => { if (!byTeacher.has(l.teacherId)) byTeacher.set(l.teacherId, []); byTeacher.get(l.teacherId).push(l); });
+            const clsName = id => nd.classes.find(c => c.id === id)?.name || '?';
+            byTeacher.forEach((ls, tid) => {
+                for (let i = 0; i < ls.length; i++) for (let j = i + 1; j < ls.length; j++) {
+                    const a = slotOf.get(ls[i].timeslotId), b = slotOf.get(ls[j].timeslotId);
+                    if (ls[i].classId !== ls[j].classId && slotsOverlap(a, b) && (a.levelId === levelId || b.levelId === levelId))
+                        rep.clashes.push(`${nd.teachers.find(t => t.id === tid)?.name}: ${a.day} ${a.start}-${a.end} in ${clsName(ls[i].classId)} e ${b.start}-${b.end} in ${clsName(ls[j].classId)}`);
+                }
+            });
+            return { nd: normalizeDB(nd), rep };
+        }
+        function impMode() { return document.querySelector('input[name="imp-mode"]:checked')?.value || 'merge'; }
+        function imgReportHtml(rep, applied) {
+            const lvl = db.levels.find(l => l.id === imp.levelId);
+            let h = `<div class="imp-ok"><b>${applied ? '✅ Importato!' : '📥 File creato.'}</b> ${esc(lvl?.name || '')}: ${imp.classes.length} classi, ${rep.slots} fasce, ${rep.lessons} ore di lezione.
+                Docenti: ${rep.teachersLinked} collegati a quelli già presenti, ${rep.teachersNew.length} nuovi${rep.teachersNew.length ? ` (${esc(rep.teachersNew.slice(0, 40).join(', '))}${rep.teachersNew.length > 40 ? '…' : ''})` : ''}.`;
+            if (rep.classesRemoved.length) h += `<br>Classi tolte perché non presenti nella griglia: ${esc(rep.classesRemoved.join(', '))}.`;
+            if (rep.subsRemoved) h += `<br>Supplenze tolte (riferite al vecchio orario): ${rep.subsRemoved}.`;
+            if (applied) h += `<br>Ora puoi controllare tutto in <b>5. Monitor & Stampa</b> e impostare giorni liberi e monte ore in <b>2. Assegnazioni</b>.`;
+            h += `</div>`;
+            if (rep.clashes.length) h += `<div class="imp-warn"><b>⚠️ Docenti in due classi nella stessa ora (${rep.clashes.length})</b> – controlla se sono letture sbagliate:<ul style="margin:4px 0;">${rep.clashes.slice(0, 15).map(c => `<li>${esc(c)}</li>`).join('')}${rep.clashes.length > 15 ? `<li>…e altri ${rep.clashes.length - 15}</li>` : ''}</ul></div>`;
+            return h;
+        }
+        function imgApply() {
+            if (impProblems().errors.length) return alert('Prima correggi gli errori indicati.');
+            const mode = impMode(), lvl = db.levels.find(l => l.id === imp.levelId);
+            const willLose = mode === 'new' ? 'TUTTI i dati attuali dell\'app (classi, docenti, orari, supplenze)' : `l'orario attuale di ${lvl?.name || 'questo ordine'} (fasce e lezioni) e le supplenze collegate`;
+            if (!confirm(`Importo la griglia nell'app?\nQuesto sostituisce ${willLose}.\nI dati di adesso restano salvati: potrai tornare indietro con "Annulla l'ultima importazione".`)) return;
+            const { nd, rep } = imgBuildDB(mode);
+            try { localStorage.setItem(IMP_UNDO, JSON.stringify(db)); }
+            catch (e) { if (!confirm('Non c\'è spazio per salvare la copia di sicurezza: esporta prima un backup. Importo lo stesso?')) return; }
+            db = nd; currentTeacherId = null; updateUI();
+            imgRender();
+            document.getElementById('img-result').innerHTML = imgReportHtml(rep, true);
+        }
+        function imgDownloadDB() {
+            if (impProblems().errors.length) return alert('Prima correggi gli errori indicati.');
+            const { nd, rep } = imgBuildDB(impMode());
+            const lvl = db.levels.find(l => l.id === imp.levelId);
+            impDownload(nd, `Orario_${(lvl?.name || 'scuola').replace(/[^\w-]+/g, '_')}_da_immagine_${getLocalYYYYMMDD()}.json`);
+            document.getElementById('img-result').innerHTML = imgReportHtml(rep, false) + `<p class="imp-help">Per usarlo: <b>Carica Backup JSON</b> qui sotto (su questo o su un altro dispositivo).</p>`;
+        }
+        function imgUndo() {
+            const raw = localStorage.getItem(IMP_UNDO); if (!raw) return;
+            if (!confirm('Ripristinare i dati com\'erano prima dell\'ultima importazione? Le modifiche fatte dopo andranno perse.')) return;
+            try { db = normalizeDB(JSON.parse(raw)); } catch (e) { return alert('Copia illeggibile.'); }
+            localStorage.removeItem(IMP_UNDO); currentTeacherId = null; updateUI(); imgRender();
+            alert('✅ Dati ripristinati.');
+        }
+
+        // ---------- avvio ----------
+        function imgFillLevels() {
+            const sel = document.getElementById('img-level'); if (!sel) return;
+            const v = sel.value || imp?.levelId || (db.levels.find(l => /prim/i.test(l.name)) || db.levels[0])?.id;
+            sel.innerHTML = db.levels.map(l => `<option value="${l.id}">${esc(l.name)}</option>`).join('');
+            if (v && db.levels.some(l => l.id === v)) sel.value = v;
+        }
+        (function imgInit() {
+            imgFillLevels(); imgLoadAI();
+            document.getElementById('img-level').addEventListener('change', e => { if (imp) { imp.levelId = e.target.value; imgSaveDraft(); imgRender(); } });
+            try { const d = localStorage.getItem(IMP_DRAFT); if (d) { imp = JSON.parse(d); DAYS.forEach(x => imp.days[x] = imp.days[x] || []); impDay = DAYS.find(x => imp.days[x].length) || 'Lunedì'; } } catch (e) { imp = null; }
+            imgRender();
+            const origUpdate = updateUI;
+            updateUI = function () { origUpdate(); imgFillLevels(); };
+        })();
     </script>
 </body>
 </html>

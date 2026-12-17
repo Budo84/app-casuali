@@ -53,10 +53,24 @@ La plancia di comando per visualizzare l'orario finito e fare modifiche "al volo
 * **Stampa PDF:** Premi "Stampa questa vista" per ottenere una versione ottimizzata A4 Orizzontale, perfetta per il registro o la bacheca.
 
 ### 6. Dati & Excel
-Strumenti essenziali per la sicurezza e l'esportazione dei dati.
+Strumenti essenziali per la sicurezza e l'esportazione dei dati, più il convertitore da immagine (vedi sotto).
 * **Esporta/Importa Backup JSON:** Salva l'intero database sul tuo PC o ripristinalo. *(Usalo come salvataggio a fine giornata!)*
 * **Esporta in Excel:** Esporta tabelle `.xlsx` eleganti e leggibili dell'intero Tabellone, della singola classe o del singolo docente.
 * **Importa da Excel:** Scarica il template, compilalo e caricalo per popolare l'app massivamente senza digitare a mano materie, classi e docenti.
+
+### 📷 Da immagine o Excel a orario (nella scheda "Dati & Excel")
+Trasforma il tabellone in dati dell'app, un ordine di scuola alla volta.
+1. Scegli l'**ordine di scuola** e carica il file: **Excel** (.xlsx, .xls, .ods, .csv) oppure **foto, screenshot o PDF**.
+2. Premi **Leggi il file**:
+   * **Excel → letto direttamente, senza IA**, gratis e senza inviare nulla. Riconosce da solo le disposizioni più comuni: ore sulle righe e classi sulle colonne (con colonna del giorno, titoli "LUNEDÌ" sopra ogni blocco, oppure inizio/fine in due colonne); classi sulle righe e giorni+ore sulle colonne; **orario per docente** (nelle caselle le classi: si spunta l'opzione e l'app lo capovolge). Legge anche l'Excel "Tabellone per Ordine" esportato dall'app. Le materie tra parentesi, es. "ROSSI (Matematica)", vengono tolte. Se nel file ci sono solo i numeri delle ore, usa **🕒 Prendi gli orari mancanti dall'app** oppure scrivi gli orari di un giorno e **Copia gli orari** sugli altri.
+   * **Immagine/PDF → letta con l'IA** scelta nelle impostazioni ⚙️:
+     * **Claude** o **Gemini** con la tua chiave API (pochi centesimi a lettura; Gemini ha anche un piano gratuito, ma lì Google può usare i dati inviati).
+     * **Ollama**, sul tuo computer: gratis e senza inviare nulla, più lento e con qualche errore in più. Nelle impostazioni c'è la guida "Come installare Ollama" (modello consigliato `qwen3-vl:8b-instruct`, Mac con almeno 16 GB; con 8 GB `qwen3-vl:4b-instruct`) e il pulsante **🔌 Verifica collegamento**. Ollama non legge i PDF: usa uno screenshot.
+     * *Senza chiave:* "Copia le istruzioni", incollale in una chat (Claude, Gemini, ChatGPT) con la foto e incolla qui la risposta.
+3. **Controlla la griglia** giorno per giorno: puoi correggere ogni casella, gli orari, aggiungere o togliere fasce e classi. Le caselle **rosse** hanno lo stesso docente in due classi nella stessa ora. Compresenze: nomi separati da `/`.
+4. **Nomi dei docenti:** rinomina (cambia in tutta la griglia, e se scrivi un nome già esistente li unisce) o togli (es. "nuoto"). L'etichetta *nell'app* indica che verrà collegato al docente che hai già.
+5. **Importa nell'app** (sostituisce solo l'ordine scelto, oppure crea un database nuovo) o **Scarica il JSON** da caricare con "Carica Backup JSON". Prima di importare l'app salva i dati attuali: con **↩️ Annulla l'ultima importazione** torni indietro.
+* **💾 Salva la griglia** per riprenderla in seguito. Nella cartella `griglie/` ci sono le griglie di Primaria 2026-2027 e Secondaria trascritte in precedenza (si riaprono da "Non hai una chiave?" → "riapri una griglia salvata").
 
 ---
 
@@ -67,6 +81,7 @@ Strumenti essenziali per la sicurezza e l'esportazione dei dati.
   * *anticipare o posticipare* l'ora di un collega della stessa classe (se in quell'altra ora c'è un compresente non serve nessuno, altrimenti entra un supplente);
   * *a catena*: un docente della classe lascia un'altra classe dove insegna da solo, e lì entra un collega libero.
   Ogni proposta mostra quante ore in più costa. Il pulsante **🧩 Copri tutto in automatico** sceglie per ogni ora scoperta la soluzione più conveniente (supplente diretto o spostamento), mostra il piano e lo applica solo dopo la tua conferma. Gli spostamenti valgono solo per quella data; con "Annulla spostamento" si annullano tutte le ore collegate.
+* **Nessun docente in due classi insieme:** chi è in compresenza e ha già una supplenza in quell'ora non viene più proposto per una seconda classe.
 * **Supplenze distribuite:** accanto a ogni nome c'è quante supplenze ha già fatto nel mese, e i nomi sono ordinati da chi ne ha fatte meno.
 * **Excel per settimana:** gli export mostrano solo le supplenze della settimana scelta (oppure nessuna, togliendo la spunta).
 * **Elenchi modificabili:** si possono eliminare materie e classi (scheda 1) e modificare o eliminare i docenti (scheda 2).
