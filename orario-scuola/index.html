@@ -1663,7 +1663,7 @@
         const IMP_DRAFT = 'orario_img_draft', IMP_AI = 'orario_img_ai', IMP_UNDO = 'school_db_before_import';
         const IMP_MODELS = {
             anthropic: { def: 'claude-sonnet-5-5', list: ['claude-sonnet-5-5', 'claude-opus-5-5', 'claude-haiku-5-5'] },
-            gemini: { def: 'gemini-flash-latest', list: ['gemini-flash-latest', 'gemini-pro-latest', 'gemini-3.7-flash', 'gemini-3.1-pro-preview'] },
+            gemini: { def: 'gemini-4-hydrogen', list: ['gemini-4-hydrogen', 'gemini-flash-lite-latest', 'gemini-4-neon', 'gemini-pro-latest'] },   // hydrogen e flash-lite hanno il piano gratuito; neon e pro sono a pagamento
             ollama: { def: 'qwen3-vl:8b-instruct', list: ['qwen3-vl:8b-instruct', 'qwen3-vl:4b-instruct'] }
         };
         const impNorm = s => String(s ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
@@ -1679,6 +1679,7 @@
             if (impAI.key && !impAI.keys) impAI.keys = { [impAI.provider || 'anthropic']: impAI.key };   // impostazioni della versione precedente
             impAI.keys = impAI.keys || {}; impAI.models = impAI.models || {};
             if (impAI.model && !impAI.models[impAI.provider]) impAI.models[impAI.provider || 'anthropic'] = impAI.model;
+            if (impAI.models.gemini === 'gemini-flash-latest') impAI.models.gemini = IMP_MODELS.gemini.def;   // ora punta a un modello senza piano gratuito
             const p = impAI.provider || 'anthropic';
             document.getElementById('img-provider').value = p;
             document.getElementById('img-remember').checked = impAI.remember !== false;
@@ -1919,7 +1920,11 @@ Regole:
             let msg = ''; try { const j = await res.json(); msg = j.error?.message || JSON.stringify(j); } catch (e) {}
             if (res.status === 401 || res.status === 403 || /api key|api_key|x-api-key|authentication/i.test(msg)) return new Error(`${who}: chiave API non valida o senza permessi. (${msg})`);
             if (res.status === 404) return new Error(`${who}: modello non trovato. Prova un altro modello dall'elenco. (${msg})`);
-            if (res.status === 429) return new Error(`${who}: troppe richieste o credito esaurito. Riprova tra poco. (${msg})`);
+            if (res.status === 429 && /limit:\s*0\b/.test(msg)) {
+                const m = (msg.match(/model:\s*([\w.\-]+)/) || [])[1] || 'scelto';
+                return new Error(`${who}: il modello ${m} non è incluso nel piano gratuito (limite 0), quindi non è un problema di consumo. In ⚙️ scegli un modello gratuito, es. ${IMP_MODELS.gemini.def} o gemini-flash-lite-latest, oppure attiva la fatturazione su aistudio.google.com.`);
+            }
+            if (res.status === 429) return new Error(`${who}: troppe richieste o limite giornaliero raggiunto. Riprova più tardi. (${msg.slice(0, 300)})`);
             return new Error(`${who}: errore ${res.status}. ${msg}`);
         }
         async function imgCallClaude(parts, prompt, model, key) {
