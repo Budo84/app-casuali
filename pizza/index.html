@@ -164,6 +164,8 @@
   .prow .add { flex: none; font-size: 20px; color: var(--green); font-weight: 900; }
   .chk { display: flex; gap: 8px; align-items: center; font-size: 14px; margin-top: 10px; color: var(--muted); font-weight: 600; }
   .chk input { width: 18px; height: 18px; flex: none; }
+  .hidnote { padding: 10px 12px; background: #FFF6E3; border-bottom: 1px solid var(--line); font-size: 13.5px; color: #7A5200; }
+  .hidnote button { color: var(--red); font-weight: 800; text-decoration: underline; padding: 0 2px; }
   .served { font-size: 14px; }
   .served div { padding: 6px 0; border-bottom: 1px dashed var(--line); }
   .served div:last-child { border-bottom: 0; }
@@ -679,7 +681,7 @@ function openCena(c) {
     <span class="lbl">Pizze servite</span>
     <div class="selpz" id="cSel"></div>
     <input class="inp" id="cPizzaQ" type="search" placeholder="Cerca una pizza da aggiungere…" autocomplete="off">
-    <label class="chk"><input type="checkbox" id="cOnlyNew" checked> Prima quelle che queste persone non hanno mai mangiato</label>
+    <label class="chk"><input type="checkbox" id="cOnlyNew" checked> Nascondi le pizze che queste persone hanno già mangiato</label>
     <div class="picker" id="cPicker"></div>
     <label class="lbl" for="cOther">Altro servito (facoltativo)</label>
     <textarea class="inp" id="cOther" rows="2" placeholder="Antipasti, dolci, vino…">${esc(cd.other)}</textarea>
@@ -713,16 +715,21 @@ function renderPicker() {
   const onlyNew = $('cOnlyNew').checked;
   const list = pizzas.filter(p => !q || (p.name + ' ' + p.ingredients.join(' ')).toLowerCase().includes(q))
     .map(p => ({ p, ov: overlap(p.id, cd.guests, cd.id), inSeason: !p.seasons.length || p.seasons.includes(nowSeason()) }));
-  list.sort((a, b) => (onlyNew ? ((a.ov.length > 0) - (b.ov.length > 0)) || (a.ov.length - b.ov.length) : 0)
+  // le pizze già mangiate da qualcuno degli ospiti: nascoste (salvo quelle già scelte), o in fondo se si sceglie di vederle
+  const hidden = onlyNew ? list.filter(x => x.ov.length && !cd.pizzas.includes(x.p.id)) : [];
+  const shown = list.filter(x => !hidden.includes(x));
+  shown.sort((a, b) => ((a.ov.length > 0) - (b.ov.length > 0)) || (a.ov.length - b.ov.length)
     || (b.inSeason - a.inSeason) || (b.p.fav - a.p.fav) || (b.p.rating - a.p.rating) || a.p.name.localeCompare(b.p.name, 'it'));
-  $('cPicker').innerHTML = list.slice(0, 60).map(({ p, ov }) => {
+  const note = hidden.length
+    ? `<div class="hidnote">🚫 ${hidden.length === 1 ? '1 pizza nascosta' : hidden.length + ' pizze nascoste'} perché già mangiat${hidden.length === 1 ? 'a' : 'e'} da ${esc([...new Set(hidden.flatMap(x => x.ov.map(o => o.name)))].join(', '))}${q ? `: ${esc(hidden.slice(0, 3).map(x => x.p.name).join(', '))}${hidden.length > 3 ? '…' : ''}` : ''}. <button data-showall>Mostrale</button></div>` : '';
+  $('cPicker').innerHTML = note + shown.slice(0, 60).map(({ p, ov }) => {
     const sel = cd.pizzas.includes(p.id);
     const info = !cd.guests.length ? `<small>${esc(p.ingredients.filter(i => !BASE_INGS.includes(i)).join(', '))}</small>`
       : ov.length ? `<small class="w">⚠️ Già mangiata da ${esc(overlapText(ov))}</small>` : `<small class="n">✨ Nuova per tutti</small>`;
     return `<button class="prow${sel ? ' sel' : ''}" data-pick="${p.id}">
       <span class="thumb">${p.image ? `<img src="${p.image}" alt="" loading="lazy">` : '🍕'}</span>
       <span class="pn"><b>${esc(p.name)}</b>${info}</span><span class="add">${sel ? '✓' : '+'}</span></button>`;
-  }).join('') || '<p class="help" style="padding:10px">Nessuna pizza trovata.</p>';
+  }).join('') + (shown.length ? '' : `<p class="help" style="padding:10px">${hidden.length ? 'Tutte le pizze trovate le hanno già mangiate.' : 'Nessuna pizza trovata.'}</p>`);
 }
 async function saveCena() {
   readCena();
@@ -1195,10 +1202,16 @@ document.addEventListener('click', async e => {
   if (d.guest != null && cd) {
     const has = cd.guests.find(g => sameName(g, d.guest));
     cd.guests = has ? cd.guests.filter(g => g !== has) : [...cd.guests, d.guest];
+    if (!has) warnSelected(d.guest);
     t.classList.toggle('on'); renderCenaSel(); return renderPicker();
   }
   if (d.addguest != null && cd) return addGuest();
+  if (d.showall != null && cd) { $('cOnlyNew').checked = false; return renderPicker(); }
   if (d.pick && cd) {
+    if (!cd.pizzas.includes(d.pick)) {
+      const ov = overlap(d.pick, cd.guests, cd.id);
+      if (ov.length && !confirm(`${ov.map(o => `${o.name} l'ha già mangiata il ${new Date(o.date + 'T12:00').toLocaleDateString('it-IT')}`).join('\n')}.\n\nLa aggiungo lo stesso?`)) return;
+    }
     cd.pizzas = cd.pizzas.includes(d.pick) ? cd.pizzas.filter(x => x !== d.pick) : [...cd.pizzas, d.pick];
     renderCenaSel(); return renderPicker();
   }
@@ -1273,11 +1286,16 @@ document.addEventListener('change', async e => {
   if (e.target.id === 'importFile' && e.target.files[0]) { await importBackup(e.target.files[0]); e.target.value = ''; }
   if (e.target.id === 'sort') { F.sort = e.target.value; try { localStorage.setItem('pizzeSort', F.sort); } catch (er) {} render(); }
 });
+// se una persona appena aggiunta ha già mangiato una delle pizze scelte, lo dice subito
+function warnSelected(person) {
+  const rep = cd.pizzas.filter(id => overlap(id, [person], cd.id).length).map(id => pizzaNameOf(cd, id));
+  if (rep.length) toast(`⚠️ ${person} ha già mangiato: ${rep.join(', ')}`);
+}
 function addGuest() {
   const v = $('cNewGuest').value.trim();
   if (!v) return;
   if (cd.guests.some(g => sameName(g, v))) toast(`${canonicalPerson(v)} c'è già`);
-  else cd.guests.push(canonicalPerson(v));
+  else { cd.guests.push(canonicalPerson(v)); warnSelected(canonicalPerson(v)); }
   $('cNewGuest').value = '';
   renderCenaGuests(); renderCenaSel(); renderPicker();
 }
