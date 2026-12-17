@@ -146,6 +146,15 @@
   .dcard .dl { font-size: 14px; color: var(--muted); margin-top: 4px; }
   .dcard .dl b { color: var(--ink); font-weight: 700; }
   .guestchips .chip { padding: 7px 12px; }
+  .guestchips .chip .x { margin-left: 7px; font-size: 12px; opacity: .85; }
+  .guestchips .chip.ghost { border-style: dashed; color: var(--muted); background: transparent; }
+  .peoplebox { margin: 4px 0 10px; padding: 10px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; }
+  .prs { display: flex; align-items: center; gap: 6px; padding: 7px 0; border-top: 1px solid var(--line); }
+  .prs > span { flex: 1; min-width: 0; }
+  .prs b { display: block; font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .prs small { color: var(--muted); font-size: 12px; }
+  .prs .mini { flex: none; padding: 7px 10px; border-radius: 10px; background: var(--cream); font-size: 13px; font-weight: 700; }
+  .prs .mini.del { color: var(--red); }
   .addrow { display: flex; gap: 8px; margin-top: 8px; }
   .addrow .inp { flex: 1; min-width: 0; }
   .addrow .btn { width: auto; margin: 0; padding: 10px 14px; font-size: 15px; }
@@ -364,7 +373,7 @@ Base rossa, rughetta, crudo e bufala|Rossa|pomodoro,prosciutto crudo,rughetta,mo
 Base bianca, stracchino, gorgonzola e speck in uscita|Bianca|gorgonzola,stracchino,speck,olio,sale
 Base bianca, carciofi alla romana, pancetta tesa, saba|Bianca|carciofi,pancetta,saba,olio,sale`;
 
-const APP_VERSION = '14 · 18 dicembre 2026';
+const APP_VERSION = '15 · 18 dicembre 2026';
 const SEASONS = ['Primavera', 'Estate', 'Autunno', 'Inverno'];
 const SEASON_ICON = { Primavera: '🌸', Estate: '☀️', Autunno: '🍂', Inverno: '❄️' };
 const BASE_INGS = ['olio', 'sale'];
@@ -676,7 +685,7 @@ function renderCene() {
 let cd = null; // cena in modifica
 const cdDate = () => ($('cDate') && $('cDate').value) || (cd && cd.date) || today();
 function openCena(c) {
-  showEaten = false;
+  showEaten = false; peopleEdit = false;
   cd = c ? JSON.parse(JSON.stringify(c)) : cleanCena({ date: today() });
   cd._new = !c;
   openModal(`
@@ -688,6 +697,7 @@ function openCena(c) {
     <input class="inp" id="cTitle" value="${esc(cd.title)}" placeholder="Es. Compleanno di Anna" autocomplete="off">
     <span class="lbl">Chi c'è</span>
     <div class="chips guestchips" id="cGuests" style="flex-wrap:wrap"></div>
+    <div id="cPeopleEdit"></div>
     <div class="addrow"><input class="inp" id="cNewGuest" placeholder="Aggiungi una persona" autocomplete="off" enterkeyhint="done"><button class="btn" data-addguest>Aggiungi</button></div>
     <span class="lbl">Pizze servite</span>
     <div class="selpz" id="cSel"></div>
@@ -708,12 +718,49 @@ function readCena() {
   cd.other = $('cOther').value.trim();
   cd.notes = $('cNotes').value.trim();
 }
+let peopleEdit = false; // "Gestisci persone" aperto
 function renderCenaGuests() {
   const people = knownPeople();
   cd.guests.forEach(g => { if (!people.some(p => sameName(p, g))) people.unshift(g); });
+  // le persone scelte hanno la ✕: toccandole si tolgono da questa cena
   $('cGuests').innerHTML = people.length
-    ? people.map(p => `<button class="chip${cd.guests.some(g => sameName(g, p)) ? ' on' : ''}" data-guest="${esc(p)}">${esc(p)}</button>`).join('')
+    ? people.map(p => { const on = cd.guests.some(g => sameName(g, p));
+        return `<button class="chip${on ? ' on' : ''}" data-guest="${esc(p)}" aria-label="${on ? 'Togli ' + esc(p) + ' da questa cena' : 'Aggiungi ' + esc(p)}">${esc(p)}${on ? '<span class="x">✕</span>' : ''}</button>`; }).join('')
+      + (knownPeople().length ? `<button class="chip ghost" data-peopleedit>${peopleEdit ? '✓ Fatto' : '✏️ Gestisci persone'}</button>` : '')
     : '<span class="help" style="margin:0">Aggiungi le persone qui sotto: la prossima volta le ritrovi qui.</span>';
+  const known = knownPeople();
+  $('cPeopleEdit').innerHTML = peopleEdit && known.length ? `<div class="peoplebox">
+      <p class="help" style="margin:0 0 6px">Qui correggi o elimini una persona da <b>tutte</b> le cene salvate.</p>
+      ${known.map(p => { const n = cene.filter(c => c.guests.some(g => sameName(g, p))).length;
+        return `<div class="prs"><span><b>${esc(p)}</b><small>${n === 1 ? '1 cena' : n + ' cene'}</small></span>
+          <button class="mini" data-renperson="${esc(p)}">✏️ Rinomina</button><button class="mini del" data-delperson="${esc(p)}">🗑️ Elimina</button></div>`; }).join('')}
+    </div>` : '';
+}
+async function saveGuestsEverywhere(changed) {
+  for (const c of changed) await DB.putCena(c);
+  renderCene(); renderCenaGuests(); renderCenaSel(); renderPicker();
+}
+async function deletePerson(name) {
+  const inCene = cene.filter(c => c.guests.some(g => sameName(g, name)));
+  if (!confirm(`Elimino ${name}?\n\nVerrà tolto da ${inCene.length === 1 ? '1 cena salvata' : inCene.length + ' cene salvate'}. Le pizze di quelle cene restano.`)) return;
+  inCene.forEach(c => { c.guests = c.guests.filter(g => !sameName(g, name)); });
+  cd.guests = cd.guests.filter(g => !sameName(g, name));
+  if (!knownPeople().length) peopleEdit = false;
+  await saveGuestsEverywhere(inCene);
+  toast(`${name} eliminato`);
+}
+async function renamePerson(name) {
+  const v = (prompt(`Nuovo nome per ${name}:`, name) || '').replace(/\s+/g, ' ').trim();
+  if (!v || v === name) return;
+  const other = knownPeople().find(p => sameName(p, v) && !sameName(p, name));
+  const nuovo = other || (v === v.toLocaleLowerCase('it-IT') ? nicePerson(v) : v);
+  if (other && !confirm(`${other} esiste già. Unisco ${name} con ${other}?`)) return;
+  const fix = list => { const out = []; list.forEach(g => { const n = sameName(g, name) ? nuovo : g; if (!out.some(x => sameName(x, n))) out.push(n); }); return out; };
+  const changed = cene.filter(c => c.guests.some(g => sameName(g, name)));
+  changed.forEach(c => { c.guests = fix(c.guests); });
+  cd.guests = fix(cd.guests);
+  await saveGuestsEverywhere(changed);
+  toast(other ? `${name} unito a ${other}` : `Ora si chiama ${nuovo}`);
 }
 function renderCenaSel() {
   $('cSel').innerHTML = cd.pizzas.length ? cd.pizzas.map(id => {
@@ -1221,9 +1268,12 @@ document.addEventListener('click', async e => {
     const has = cd.guests.find(g => sameName(g, d.guest));
     cd.guests = has ? cd.guests.filter(g => g !== has) : [...cd.guests, d.guest];
     if (!has) warnSelected(d.guest);
-    t.classList.toggle('on'); renderCenaSel(); return renderPicker();
+    renderCenaGuests(); renderCenaSel(); return renderPicker();
   }
   if (d.addguest != null && cd) return addGuest();
+  if (d.peopleedit != null && cd) { peopleEdit = !peopleEdit; return renderCenaGuests(); }
+  if (d.delperson && cd) return deletePerson(d.delperson);
+  if (d.renperson && cd) return renamePerson(d.renperson);
   if (d.toggleeaten != null && cd) { showEaten = !showEaten; renderPicker(); if (showEaten) $('cEaten').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   if (d.pick && cd) {
     if (!cd.pizzas.includes(d.pick)) {
