@@ -368,6 +368,7 @@
             </details>
             <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:12px;">
                 <button onclick="imgReadAI()" id="img-read-btn" style="background:#8b5cf6;">🤖 3. Leggi il file</button>
+                <button onclick="imgStop()" id="img-stop-btn" style="background:#ef4444; display:none;">⏹ Interrompi</button>
                 <span id="img-status" style="font-size:14px;"></span>
             </div>
             <details class="imp-details">
@@ -1670,6 +1671,8 @@
         const impIsExcel = f => /\.(xlsx|xlsm|xls|ods|csv)$/i.test(f.name) || /spreadsheet|ms-excel|text\/csv/.test(f.type);
 
         // ---------- impostazioni del servizio IA ----------
+        let impAbort = null;   // per interrompere una lettura in corso
+        function imgStop() { if (impAbort) impAbort.abort(); }
         let impAI = {}, impProv = 'anthropic';   // impProv = servizio di cui sono mostrati i campi
         function imgLoadAI() {
             try { impAI = JSON.parse(localStorage.getItem(IMP_AI) || '{}'); } catch (e) { impAI = {}; }
@@ -1752,10 +1755,10 @@
             const url = impAI.ollamaUrl || 'http://localhost:11434';
             let res;
             try {
-                res = await fetch(url + '/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' },
+                res = await fetch(url + '/api/chat', { method: 'POST', signal: impAbort?.signal, headers: { 'content-type': 'application/json' },
                     body: JSON.stringify({ model, stream: true, format: 'json', options: { temperature: 0, num_ctx: 24576, num_predict: 14000 },
                         messages: [{ role: 'user', content: prompt, images: parts.map(p => p.data) }] }) });
-            } catch (e) { throw new Error(`Ollama non raggiungibile su ${url}: controlla che sia aperto e configurato (⚙️ → guida "Come installare Ollama").`); }
+            } catch (e) { if (e.name === 'AbortError') throw e; throw new Error(`Ollama non raggiungibile su ${url}: controlla che sia aperto e configurato (⚙️ → guida "Come installare Ollama").`); }
             if (!res.ok) {
                 let msg = ''; try { msg = (await res.json()).error || ''; } catch (e) {}
                 if (res.status === 404 || /not found/i.test(msg)) throw new Error(`Ollama: il modello "${model}" non è installato. Nel Terminale: ollama pull ${model}`);
@@ -1893,6 +1896,7 @@ Regole:
             if (imp && !confirm('C\'è già una griglia in lavorazione: verrà sostituita dalla nuova lettura. Continuo?')) return;
             imgSaveAI();
             btn.disabled = true; btn.style.opacity = .6;
+            impAbort = new AbortController(); document.getElementById('img-stop-btn').style.display = '';
             const t0 = Date.now(); let got = 0;
             const slow = provider === 'ollama' ? 'sul tuo computer può richiedere diversi minuti' : 'un tabellone grande può richiedere 1-2 minuti';
             const tick = setInterval(() => status.innerHTML = `⏳ Lettura in corso… ${Math.round((Date.now() - t0) / 1000)} s${got ? ` · ${got} caratteri ricevuti` : ''} (${slow})`, 1000);
@@ -1907,9 +1911,9 @@ Regole:
                 imgSetGrid(data, document.getElementById('img-level').value);
                 status.innerHTML = `<span style="color:#166534;">✅ Letto in ${Math.round((Date.now() - t0) / 1000)} s. Controlla la griglia qui sotto e correggi dove serve.</span>`;
             } catch (e) {
-                console.error(e);
-                status.innerHTML = `<span style="color:#dc2626;">❌ ${esc(e.message || e)}</span>`;
-            } finally { clearInterval(tick); btn.disabled = false; btn.style.opacity = 1; }
+                if (e.name === 'AbortError') status.innerHTML = '<span style="color:#b45309;">⏹ Lettura interrotta. La griglia di prima non è stata toccata.</span>';
+                else { console.error(e); status.innerHTML = `<span style="color:#dc2626;">❌ ${esc(e.message || e)}</span>`; }
+            } finally { clearInterval(tick); btn.disabled = false; btn.style.opacity = 1; impAbort = null; document.getElementById('img-stop-btn').style.display = 'none'; }
         }
         async function imgHttpError(res, who) {
             let msg = ''; try { const j = await res.json(); msg = j.error?.message || JSON.stringify(j); } catch (e) {}
@@ -1925,10 +1929,10 @@ Regole:
             content.push({ type: 'text', text: prompt });
             let res;
             try {
-                res = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST',
+                res = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', signal: impAbort?.signal,
                     headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
                     body: JSON.stringify({ model, max_tokens: 32000, messages: [{ role: 'user', content }] }) });
-            } catch (e) { throw new Error('Claude non raggiungibile: controlla la connessione a internet.'); }
+            } catch (e) { if (e.name === 'AbortError') throw e; throw new Error('Claude non raggiungibile: controlla la connessione a internet.'); }
             if (!res.ok) throw await imgHttpError(res, 'Claude');
             const j = await res.json();
             if (j.stop_reason === 'max_tokens') throw new Error('Il tabellone è troppo grande per una sola lettura: dividi la foto in due parti (es. metà classi per volta) e importale una dopo l\'altra.');
@@ -1939,10 +1943,10 @@ Regole:
             p.push({ text: prompt });
             let res;
             try {
-                res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`, { method: 'POST',
+                res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`, { method: 'POST', signal: impAbort?.signal,
                     headers: { 'content-type': 'application/json' },
                     body: JSON.stringify({ contents: [{ role: 'user', parts: p }], generationConfig: { responseMimeType: 'application/json', temperature: 0, maxOutputTokens: 32768 } }) });
-            } catch (e) { throw new Error('Gemini non raggiungibile: controlla la connessione a internet.'); }
+            } catch (e) { if (e.name === 'AbortError') throw e; throw new Error('Gemini non raggiungibile: controlla la connessione a internet.'); }
             if (!res.ok) throw await imgHttpError(res, 'Gemini');
             const j = await res.json();
             const cand = j.candidates?.[0];
