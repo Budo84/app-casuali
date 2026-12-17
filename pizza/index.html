@@ -35,7 +35,9 @@
   .bar h1 small { font-weight: 600; opacity: .8; font-size: 14px; margin-left: 4px; }
   .hbtn { flex: none; width: 42px; height: 42px; border-radius: 12px; background: rgba(255,255,255,.18); font-size: 20px; color: #fff; }
   .search { max-width: 900px; margin: 10px auto 0; position: relative; }
-  .search input { width: 100%; padding: 12px 40px 12px 14px; border-radius: 12px; border: 0; font-size: 16px; outline: none; }
+  .search input { width: 100%; padding: 12px 40px 12px 14px; border-radius: 12px; border: 0; font-size: 16px; outline: none; background: #fff; color: var(--ink); -webkit-text-fill-color: var(--ink); caret-color: var(--red); -webkit-appearance: none; appearance: none; }
+  input[type=search]::-webkit-search-cancel-button, input[type=search]::-webkit-search-decoration { -webkit-appearance: none; appearance: none; display: none; }
+  .search input::placeholder { color: var(--muted); -webkit-text-fill-color: var(--muted); opacity: 1; }
   .search .clear { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; border-radius: 50%; color: var(--muted); font-size: 18px; }
 
   .tools { max-width: 900px; margin: 0 auto; padding: 10px 14px 0; }
@@ -357,7 +359,7 @@ Base rossa, rughetta, crudo e bufala|Rossa|pomodoro,prosciutto crudo,rughetta,mo
 Base bianca, stracchino, gorgonzola e speck in uscita|Bianca|gorgonzola,stracchino,speck,olio,sale
 Base bianca, carciofi alla romana, pancetta tesa, saba|Bianca|carciofi,pancetta,saba,olio,sale`;
 
-const APP_VERSION = '11 · 17 dicembre 2026';
+const APP_VERSION = '12 · 18 dicembre 2026';
 const SEASONS = ['Primavera', 'Estate', 'Autunno', 'Inverno'];
 const SEASON_ICON = { Primavera: '🌸', Estate: '☀️', Autunno: '🍂', Inverno: '❄️' };
 const BASE_INGS = ['olio', 'sale'];
