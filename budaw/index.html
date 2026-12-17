@@ -108,6 +108,7 @@ input[type=range]{accent-color:var(--acc)}
     <label class="sbtn" style="display:grid;place-items:center;cursor:pointer">Apri<input type="file" id="openP" accept=".json,application/json" class="vh"></label>
   </div>
   <label class="fld wide">Ingresso<select id="inDev"><option value="">Predefinito</option></select></label>
+  <label class="fld wide" title="Se la linea del cursore anticipa o ritarda il suono che senti, correggi qui (millisecondi, anche negativi)">Ritardo cuffie ms<input type="number" id="outAdj" min="-300" max="500" step="10" value="0" inputmode="numeric"></label>
   <label class="fld wide" title="Compensazione latenza di registrazione in millisecondi (vuoto = automatica)">Latenza ms<input type="number" id="lat" min="0" max="500" placeholder="auto" inputmode="numeric"></label>
   </div>
 </header>
@@ -680,7 +681,10 @@ function tick(){
   }
   if(active.length>3000)active=active.slice(-1500);
 }
-function curPos(){if(!playing)return P.pos;let p=S.startPos+Math.max(0,ctx.currentTime-S.startCtx);if(S.loop&&p>=P.loop.end){const L=P.loop.end-P.loop.start;p=P.loop.start+((p-P.loop.end)%L)}return p}
+function outLag(){if(!ctx)return 0;let lag=(ctx.baseLatency||0)+(ctx.outputLatency||0);
+  try{if(ctx.getOutputTimestamp){const ts=ctx.getOutputTimestamp();if(ts.contextTime>0&&ts.performanceTime>0){const heard=ts.contextTime+(performance.now()-ts.performanceTime)/1000;lag=Math.max(lag,ctx.currentTime-heard)}}}catch(e){}
+  return clamp(lag+(P.outAdj||0)/1000,0,.8)}
+function curPos(){if(!playing)return P.pos;let p=S.startPos+Math.max(0,ctx.currentTime-outLag()-S.startCtx);if(S.loop&&p>=P.loop.end){const L=P.loop.end-P.loop.start;p=P.loop.start+((p-P.loop.end)%L)}return p}
 function play(rec=false,useSel=true){
   ensureCtx();if(playing)stop(false);const fromSel=useSel&&!rec&&P.sel&&P.sel.b-P.sel.a>.02;if(fromSel)P.pos=P.sel.a;playing=true;const st=ctx.currentTime+.06;resetEnv();
   S={ctxT:st,pos:P.pos,first:true,startCtx:st,startPos:P.pos,loop:P.loop.on&&!rec&&P.pos<P.loop.end&&P.loop.end-P.loop.start>.05};S.stopAt=fromSel&&!S.loop?P.sel.b:null;
@@ -790,6 +794,7 @@ function draw(){
     g.restore()});
   for(const m of P.markers){const x=Math.round(m.t*P.zoom-P.scrollX)+.5;if(x<0||x>W)continue;g.strokeStyle='#e0a63a';g.globalAlpha=.8;g.setLineDash([3,3]);g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke();g.setLineDash([]);g.globalAlpha=1}
   if(recording){const r=recording,dt=2048/(ctx?.sampleRate||48000);for(const id of r.tracks){const i=P.tracks.findIndex(t=>t.id===id);if(i<0)continue;const x0=r.startPos*P.zoom-P.scrollX,w=r.peaks.length*dt*P.zoom,y=i*TH+4,h=TH-8;g.fillStyle=REC;g.globalAlpha=.18;g.fillRect(x0,y,w,h);g.globalAlpha=1;g.fillRect(x0,y,w,16);g.fillStyle='#fff';g.font='600 12px "IBM Plex Sans",sans-serif';g.fillText('● Registrazione',x0+6,y+12);g.fillStyle=REC;const mid=y+18+(h-20)/2;r.peaks.forEach((m,k)=>{const hh=Math.max(1,Math.min(1,m)*(h-20)/2);g.fillRect(x0+k*dt*P.zoom,mid-hh,Math.max(1,dt*P.zoom),hh*2)})}}
+  if(hoverX!=null&&!drag){g.fillStyle=PAL.ink;g.globalAlpha=.35;g.fillRect(Math.round(hoverX),0,1,H);g.globalAlpha=1}
   const px=curPos()*P.zoom-P.scrollX;g.fillStyle=ACC;g.fillRect(Math.round(px)-1,0,2,H);
   drawRuler();updHS();
 }
@@ -826,6 +831,7 @@ function drawRuler(){
   for(let k=Math.max(0,Math.floor(P.scrollX/P.zoom/bar));k*bar*P.zoom-P.scrollX<W;k++){if(k%every)continue;const x=Math.round(k*bar*P.zoom-P.scrollX)+.5;g.strokeStyle=PAL.line2;g.beginPath();g.moveTo(x,10);g.lineTo(x,H);g.stroke();g.fillStyle=PAL.ink;g.fillText(String(k+1),x+4,23)}
   if(P.sel){const xa=P.sel.a*P.zoom-P.scrollX,xb=P.sel.b*P.zoom-P.scrollX;g.fillStyle=PAL.ink;g.globalAlpha=.18;g.fillRect(xa,8,xb-xa,H-8);g.globalAlpha=1}
   g.font='600 11px "IBM Plex Sans",sans-serif';for(const m of P.markers){const x=Math.round(m.t*P.zoom-P.scrollX);if(x<-120||x>W)continue;g.fillStyle='#e0a63a';g.beginPath();g.moveTo(x,8);g.lineTo(x+9,8);g.lineTo(x+9,15);g.lineTo(x,19);g.fill();g.fillStyle=PAL.ink;g.fillText(m.name,x+12,17)}
+  if(hoverX!=null){const ht=Math.max(0,(hoverX+P.scrollX)/P.zoom),lab=fmtT(ht);g.font='600 11px "JetBrains Mono",monospace';const tw=g.measureText(lab).width+10,bx=clamp(hoverX-tw/2,0,W-tw);g.fillStyle=PAL.ink;g.fillRect(bx,H-17,tw,15);g.fillStyle=PAL.panel;g.fillText(lab,bx+5,H-6)}
   const px=curPos()*P.zoom-P.scrollX;g.fillStyle=ACC;g.beginPath();g.moveTo(px-6,H-9);g.lineTo(px+6,H-9);g.lineTo(px,H);g.fill();
 }
 function songEnd(){let e=0;for(const t of P.tracks)for(const c of t.clips)e=Math.max(e,clipEnd(c));return Math.max(e,P.loop.end)}
@@ -852,7 +858,7 @@ rc.addEventListener('pointerdown',e=>{if(recording)return;const r=rc.getBounding
   rDrag={x0:x,t0:t,m:false,mode:y<9?'loop':'head'};
   if(rDrag.mode==='head'){rDrag.was=headStart();headTo(t)}
   rc.setPointerCapture(e.pointerId)});
-rc.addEventListener('pointermove',e=>{const r=rc.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+rc.addEventListener('pointermove',e=>{const r=rc.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;if(e.pointerType==='mouse'){hoverX=x;if(!playing&&!rDrag)draw()}
   if(!rDrag){rc.style.cursor=y<9?'col-resize':'ew-resize';return}
   if(Math.abs(x-rDrag.x0)>4)rDrag.m=true;const t=Math.max(0,(x+P.scrollX)/P.zoom);
   if(rDrag.mode==='head'){headTo(t);return}
@@ -1130,6 +1136,8 @@ $('#tunBtn').onclick=tunerToggle;
 $('#bpm').addEventListener('change',e=>{const v=clamp(+e.target.value||100,30,300);e.target.value=v;$('#bpmM').value=v;const wasP=playing&&!recording;const pp=curPos();if(wasP)stop(false);const r=P.bpm/v;P.loop.start*=r;P.loop.end*=r;for(const t of P.tracks)for(const c of t.clips)if(c.kind==='midi')c.start*=r;P.bpm=v;applyAll();if(wasP){P.pos=pp*r;play(false,false)}draw();drawPR()});
 $('#mvol').addEventListener('input',e=>{P.masterDb=+e.target.value;if(mGain)setP(ctx,mGain.gain,dbToG(P.masterDb))});
 $('#snap').addEventListener('change',e=>P.snap=e.target.value);
+try{const v=localStorage.getItem('budaw-outAdj');if(v!==null){P.outAdj=+v;$('#outAdj').value=v}}catch(e){}
+$('#outAdj').addEventListener('change',e=>{P.outAdj=clamp(+e.target.value||0,-300,500);e.target.value=P.outAdj;try{localStorage.setItem('budaw-outAdj',P.outAdj)}catch(er){}msg(`Ritardo cuffie: ${P.outAdj} ms in più rispetto a quello rilevato (${Math.round(outLag()*1000)} ms totali).`)});
 $('#inDev').addEventListener('change',async()=>{if(!micSrc)return;closeMic();try{await getMic();msg('Ingresso cambiato.')}catch(e){micFail()}});
 addEventListener('keydown',e=>{
   if(!$('#start').hidden||!$('#dlg').hidden)return;
@@ -1179,7 +1187,7 @@ cv.addEventListener('pointerdown',e=>{
   const hit=t&&hitClip(t,x,y-ti*TH,touch);
   if(hit&&(hit.mode!=='mv'||y-ti*TH<22)){
     P.selC=hit.c.id;P.sel=null;
-    drag={mode:hit.mode,c:hit.c,t,x0:x,y0:y,o:{start:hit.c.start,offset:hit.c.offset,dur:hit.c.dur,len:hit.c.len,fi:hit.c.fi,fo:hit.c.fo},u:false,touch};
+    drag={mode:hit.mode,c:hit.c,t,x0:x,y0:y,tm,o:{start:hit.c.start,offset:hit.c.offset,dur:hit.c.dur,len:hit.c.len,fi:hit.c.fi,fo:hit.c.fo},u:false,touch};
     renderClipBar();renderPanel();draw();return}
   if(!e.shiftKey&&!recording&&Math.abs(x-(curPos()*P.zoom-P.scrollX))<(touch?16:6)){drag={mode:'head',was:headStart(),x0:x,y0:y,u:true};headTo(tm);return}
   let a=tm,i0=ti;if(e.shiftKey&&P.sel){a=Math.abs(tm-P.sel.a)>Math.abs(tm-P.sel.b)?P.sel.a:P.sel.b;i0=P.tracks.findIndex(k=>k.id===P.sel.tracks[0])}else if(e.shiftKey){a=P.pos}
@@ -1188,10 +1196,13 @@ cv.addEventListener('pointerdown',e=>{
 });
 function selMove(x,y){const b=Math.max(0,(x+P.scrollX)/P.zoom),i1=clamp(Math.floor(y/TH),0,Math.max(0,P.tracks.length-1)),lo=Math.min(drag.i0,i1),hi=Math.max(drag.i0,i1);
   P.sel={a:Math.min(drag.a,b),b:Math.max(drag.a,b),tracks:P.tracks.slice(lo,hi+1).map(t=>t.id)};P.selC=null;renderClipBar();draw()}
+let hoverX=null;
+cv.addEventListener('pointerleave',()=>{hoverX=null;draw()});rc.addEventListener('pointerleave',()=>{hoverX=null;draw()});
 cv.addEventListener('pointermove',e=>{
   if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pinch){if(ptrs.size>=2){const [a,b]=[...ptrs.values()],r=cv.getBoundingClientRect(),cx=(a.x+b.x)/2-r.left;P.zoom=clamp(pinch.z0*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d0,6,2000);P.scrollX=Math.max(0,pinch.tm*P.zoom-cx);sc.scrollTop=pinch.st-((a.y+b.y)/2-pinch.cy0);draw()}return}
   const [x,y]=lanePt(e);
+  if(!drag&&e.pointerType==='mouse'){hoverX=x;if(!playing)draw()}
   if(!drag){if(e.pointerType==='mouse'){if(P.tool==='vol'){const ti=Math.floor(y/TH),t=P.tracks[ti];cv.style.cursor=t&&envHit(t,ti,x,y,false)>=0?'move':'crosshair';return}if(Math.abs(x-(curPos()*P.zoom-P.scrollX))<6){cv.style.cursor='ew-resize';return}const ti=Math.floor(y/TH),t=P.tracks[ti],h=t&&hitClip(t,x,y-ti*TH,false);cv.style.cursor=!h?'text':h.mode!=='mv'?'ew-resize':y-ti*TH<22?'grab':'text'}return}
   if(drag.mode==='head'){headTo(Math.max(0,(x+P.scrollX)/P.zoom));return}
   if(drag.mode==='env'){const pt=drag.pt,e2=drag.t.env,k=e2.indexOf(pt),lo=k>0?e2[k-1].t:0,hi=k<e2.length-1?e2[k+1].t:Infinity;pt.t=clamp(Math.max(0,(x+P.scrollX)/P.zoom),lo,hi);const top=drag.i*TH;drag.del=y<top-24||y>top+TH+24;pt.v=yToV(y,drag.i);msg(drag.del?'Rilascia qui per togliere il punto':`Volume ${dbTxt(pt.v)} a ${fmtT(pt.t)}`);draw();return}
@@ -1214,7 +1225,7 @@ function endPtr(e){
   if(d.mode==='sel'){
     if(!d.u&&e.type==='pointerup'){P.sel=null;P.selC=d.hit?d.hit.c.id:null;renderClipBar();renderPanel();if(!(d.touch&&regTap(d.x0,d.y0)))seek(d.tm);draw();return}
     if(P.sel&&!playing){P.pos=P.sel.a;updTime()}renderClipBar();draw();return}
-  if(!d.u&&d.touch&&e.type==='pointerup')regTap(d.x0,d.y0);renderClipBar();draw();
+  if(!d.u&&e.type==='pointerup'){if(!(d.touch&&regTap(d.x0,d.y0)))seek(d.tm)}renderClipBar();draw();
 }
 cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
 cv.addEventListener('dblclick',e=>{if(lastPT!=='mouse'||P.tool!=='sel')return;const [x,y]=lanePt(e);dblAt(x,y)});

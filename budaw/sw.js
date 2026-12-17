@@ -1,5 +1,5 @@
 // Budaw service worker: funziona anche offline, si aggiorna da solo quando sei online
-const V='budaw-7d79f911';
+const V='budaw-cce9aabf';
 const CORE=['./','index.html','manifest.webmanifest','lame.min.js','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png','favicon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
