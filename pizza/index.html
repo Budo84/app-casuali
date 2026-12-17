@@ -357,6 +357,7 @@ Base rossa, rughetta, crudo e bufala|Rossa|pomodoro,prosciutto crudo,rughetta,mo
 Base bianca, stracchino, gorgonzola e speck in uscita|Bianca|gorgonzola,stracchino,speck,olio,sale
 Base bianca, carciofi alla romana, pancetta tesa, saba|Bianca|carciofi,pancetta,saba,olio,sale`;
 
+const APP_VERSION = '11 · 17 dicembre 2026';
 const SEASONS = ['Primavera', 'Estate', 'Autunno', 'Inverno'];
 const SEASON_ICON = { Primavera: '🌸', Estate: '☀️', Autunno: '🍂', Inverno: '❄️' };
 const BASE_INGS = ['olio', 'sale'];
@@ -623,10 +624,11 @@ function knownPeople() {
   return Object.keys(n).sort((a, b) => n[b] - n[a] || a.localeCompare(b, 'it'));
 }
 // chi tra gli ospiti ha già mangiato questa pizza, e quando l'ultima volta
-function overlap(pizzaId, guests, excludeId) {
+function overlap(pizzaId, guests, excludeId, upToDate) {
   const out = {};
   cene.forEach(c => {
     if (c.id === excludeId || !c.pizzas.includes(pizzaId)) return;
+    if (upToDate && c.date > upToDate) return; // una cena successiva non conta
     c.guests.forEach(g => {
       const who = guests.find(x => sameName(x, g));
       if (who && (!out[who] || out[who] < c.date)) out[who] = c.date;
@@ -665,6 +667,7 @@ function renderCene() {
 }
 
 let cd = null; // cena in modifica
+const cdDate = () => ($('cDate') && $('cDate').value) || (cd && cd.date) || today();
 function openCena(c) {
   cd = c ? JSON.parse(JSON.stringify(c)) : cleanCena({ date: today() });
   cd._new = !c;
@@ -706,7 +709,7 @@ function renderCenaGuests() {
 }
 function renderCenaSel() {
   $('cSel').innerHTML = cd.pizzas.length ? cd.pizzas.map(id => {
-    const ov = overlap(id, cd.guests, cd.id);
+    const ov = overlap(id, cd.guests, cd.id, cdDate());
     return `<span class="${ov.length ? 'warn' : ''}" title="${ov.length ? 'Già mangiata da ' + esc(overlapText(ov)) : ''}">${ov.length ? '⚠️ ' : ''}${esc(pizzaNameOf(cd, id))}<button data-unpick="${id}" aria-label="Togli">✕</button></span>`;
   }).join('') : '<span class="help" style="margin:0">Nessuna pizza scelta.</span>';
 }
@@ -714,7 +717,7 @@ function renderPicker() {
   const q = ($('cPizzaQ').value || '').trim().toLowerCase();
   const onlyNew = $('cOnlyNew').checked;
   const list = pizzas.filter(p => !q || (p.name + ' ' + p.ingredients.join(' ')).toLowerCase().includes(q))
-    .map(p => ({ p, ov: overlap(p.id, cd.guests, cd.id), inSeason: !p.seasons.length || p.seasons.includes(nowSeason()) }));
+    .map(p => ({ p, ov: overlap(p.id, cd.guests, cd.id, cdDate()), inSeason: !p.seasons.length || p.seasons.includes(nowSeason()) }));
   // le pizze già mangiate da qualcuno degli ospiti: nascoste (salvo quelle già scelte), o in fondo se si sceglie di vederle
   const hidden = onlyNew ? list.filter(x => x.ov.length && !cd.pizzas.includes(x.p.id)) : [];
   const shown = list.filter(x => !hidden.includes(x));
@@ -734,7 +737,7 @@ function renderPicker() {
 async function saveCena() {
   readCena();
   if (!cd.pizzas.length && !cd.guests.length) return toast('Aggiungi almeno una persona o una pizza');
-  const warn = cd.pizzas.map(id => ({ id, ov: overlap(id, cd.guests, cd.id) })).filter(x => x.ov.length);
+  const warn = cd.pizzas.map(id => ({ id, ov: overlap(id, cd.guests, cd.id, cdDate()) })).filter(x => x.ov.length);
   if (warn.length && !confirm('Attenzione, alcune pizze le hanno già mangiate:\n\n' + warn.map(w => `• ${pizzaNameOf(cd, w.id)}: ${overlapText(w.ov)}`).join('\n') + '\n\nSalvo lo stesso?')) return;
   const isNew = cd._new; delete cd._new;
   cd.pizzas.forEach(id => { const p = pizzas.find(x => x.id === id); if (p) cd.pizzaNames[id] = p.name; });
@@ -1106,7 +1109,8 @@ function openMenu() {
     <p class="help">Aggiunge pizze, cene e impasti del file a quelli che hai; quelli già presenti vengono aggiornati.</p>
     <button class="btn sec" data-sharelist>💬 Condividi l'elenco delle pizze</button>
     <button class="btn sec" data-autoseasons>🍂 Proponi le stagioni dagli ingredienti</button>
-    <p class="help">Vale solo per le pizze senza stagione: quelle che hai già impostato non vengono toccate.</p>`);
+    <p class="help">Vale solo per le pizze senza stagione: quelle che hai già impostato non vengono toccate.</p>
+    <p class="help" style="text-align:center;margin-top:16px">Versione ${APP_VERSION}</p>`);
 }
 async function exportBackup() {
   const data = JSON.stringify({ app: 'le-mie-pizze', version: 3, exported: new Date().toISOString(), pizzas, cene, impasti }, null, 1);
@@ -1209,7 +1213,7 @@ document.addEventListener('click', async e => {
   if (d.showall != null && cd) { $('cOnlyNew').checked = false; return renderPicker(); }
   if (d.pick && cd) {
     if (!cd.pizzas.includes(d.pick)) {
-      const ov = overlap(d.pick, cd.guests, cd.id);
+      const ov = overlap(d.pick, cd.guests, cd.id, cdDate());
       if (ov.length && !confirm(`${ov.map(o => `${o.name} l'ha già mangiata il ${new Date(o.date + 'T12:00').toLocaleDateString('it-IT')}`).join('\n')}.\n\nLa aggiungo lo stesso?`)) return;
     }
     cd.pizzas = cd.pizzas.includes(d.pick) ? cd.pizzas.filter(x => x !== d.pick) : [...cd.pizzas, d.pick];
@@ -1288,7 +1292,7 @@ document.addEventListener('change', async e => {
 });
 // se una persona appena aggiunta ha già mangiato una delle pizze scelte, lo dice subito
 function warnSelected(person) {
-  const rep = cd.pizzas.filter(id => overlap(id, [person], cd.id).length).map(id => pizzaNameOf(cd, id));
+  const rep = cd.pizzas.filter(id => overlap(id, [person], cd.id, cdDate()).length).map(id => pizzaNameOf(cd, id));
   if (rep.length) toast(`⚠️ ${person} ha già mangiato: ${rep.join(', ')}`);
 }
 function addGuest() {
@@ -1305,7 +1309,7 @@ document.addEventListener('input', e => {
   const fl = e.target.dataset && e.target.dataset.fl;
   if (fl != null && di && di.flours[+fl]) { const k = e.target.dataset.k; di.flours[+fl][k] = k === 'brand' ? e.target.value : (e.target.value.trim() === '' ? '' : num(e.target.value)); updateFlourSum(); }
 });
-document.addEventListener('change', e => { if (e.target.id === 'cOnlyNew') renderPicker(); if (e.target.id === 'kScarto') renderCalc(); });
+document.addEventListener('change', e => { if (e.target.id === 'cOnlyNew' || (e.target.id === 'cDate' && cd)) { renderCenaSel(); renderPicker(); } if (e.target.id === 'kScarto') renderCalc(); });
 document.addEventListener('keydown', e => { if (e.target.id === 'cNewGuest' && e.key === 'Enter') { e.preventDefault(); addGuest(); } });
 $('qc').addEventListener('input', renderCene);
 $('q').addEventListener('input', e => { F.q = e.target.value.trim(); $('clearQ').classList.toggle('hidden', !F.q); render(); });
@@ -1316,7 +1320,17 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal()
   $('sort').value = F.sort;
   try { await loadAll(); } catch (e) { console.error(e); alert('Il browser non permette di salvare i dati (modalità privata?).'); }
   renderAll();
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+  // Aggiornamenti: appena c'è una versione nuova la pagina si ricarica da sola (una volta),
+  // e quando riapri l'app dallo sfondo controlla subito se ce n'è una.
+  if ('serviceWorker' in navigator) {
+    const hadController = !!navigator.serviceWorker.controller;
+    let reloading = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController && !reloading) { reloading = true; location.reload(); } });
+    navigator.serviceWorker.register('./sw.js').then(reg => {
+      reg.update().catch(() => {});
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+    }).catch(() => {});
+  }
 })();
 })();
 </script>
