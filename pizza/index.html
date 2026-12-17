@@ -165,7 +165,10 @@
   .prow .pn small.n { color: var(--green); font-weight: 700; }
   .prow .rip { flex: none; font-size: 13px; font-weight: 800; color: #A86400; background: #FFF1D6; border-radius: 999px; padding: 6px 11px; }
   .prow.eaten:not(.sel) { background: #FFFCF5; }
-  .eatenhead { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 12px; background: #FFF6E3; border-top: 1px solid var(--line); color: #7A5200; font-size: 14px; font-weight: 700; }
+  .eatenbox { margin-top: 8px; border: 1.5px solid #F0D9A8; border-radius: 12px; overflow: hidden; background: #FFF6E3; }
+  .eatenhead { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 12px; background: #FFF6E3; color: #7A5200; font-size: 14px; font-weight: 700; }
+  .eatenlist { max-height: 46vh; overflow-y: auto; border-top: 1px solid #F0D9A8; background: #fff; }
+  .eatenlist .prow:last-child { border-bottom: 0; }
   .eatenhead .chev { flex: none; color: var(--red); font-weight: 800; font-size: 13px; }
   .prow .add { flex: none; font-size: 20px; color: var(--green); font-weight: 900; }
   .chk { display: flex; gap: 8px; align-items: center; font-size: 14px; margin-top: 10px; color: var(--muted); font-weight: 600; }
@@ -361,7 +364,7 @@ Base rossa, rughetta, crudo e bufala|Rossa|pomodoro,prosciutto crudo,rughetta,mo
 Base bianca, stracchino, gorgonzola e speck in uscita|Bianca|gorgonzola,stracchino,speck,olio,sale
 Base bianca, carciofi alla romana, pancetta tesa, saba|Bianca|carciofi,pancetta,saba,olio,sale`;
 
-const APP_VERSION = '13 · 18 dicembre 2026';
+const APP_VERSION = '14 · 18 dicembre 2026';
 const SEASONS = ['Primavera', 'Estate', 'Autunno', 'Inverno'];
 const SEASON_ICON = { Primavera: '🌸', Estate: '☀️', Autunno: '🍂', Inverno: '❄️' };
 const BASE_INGS = ['olio', 'sale'];
@@ -689,6 +692,7 @@ function openCena(c) {
     <span class="lbl">Pizze servite</span>
     <div class="selpz" id="cSel"></div>
     <input class="inp" id="cPizzaQ" type="search" placeholder="Cerca una pizza da aggiungere…" autocomplete="off">
+    <div id="cEaten"></div>
     <div class="picker" id="cPicker"></div>
     <label class="lbl" for="cOther">Altro servito (facoltativo)</label>
     <textarea class="inp" id="cOther" rows="2" placeholder="Antipasti, dolci, vino…">${esc(cd.other)}</textarea>
@@ -737,12 +741,14 @@ function renderPicker() {
     .sort((a, b) => (a.ov.reduce((m, o) => o.date > m ? o.date : m, '')).localeCompare(b.ov.reduce((m, o) => o.date > m ? o.date : m, '')) || byPref(a, b));
   const open = showEaten || (q && !fresh.length);
   const who = [...new Set(eaten.flatMap(x => x.ov.map(o => o.name)))];
-  $('cPicker').innerHTML =
-    (fresh.length ? fresh.slice(0, 60).map(pickRow).join('')
-      : `<p class="help" style="padding:10px">${eaten.length ? 'Nessuna pizza nuova per queste persone' + (q ? ' con questa ricerca' : '') + '.' : 'Nessuna pizza trovata.'}</p>`)
-    + (eaten.length ? `<button class="eatenhead" data-toggleeaten>
+  // elenco delle già mangiate: sopra, fuori dal riquadro che scorre, così quando lo apri lo vedi subito
+  $('cEaten').innerHTML = eaten.length ? `<div class="eatenbox${open ? ' open' : ''}">
+      <button class="eatenhead" data-toggleeaten>
         <span>🔁 Già mangiate da ${esc(who.join(', '))} <b>(${eaten.length})</b></span><span class="chev">${open ? '▲ Chiudi' : '▼ Vedi'}</span></button>
-        ${open ? `<div class="eatenlist"><p class="help" style="padding:8px 12px 2px">Le meno recenti in alto. Tocca «Ripeti» per servirla di nuovo.</p>${eaten.map(pickRow).join('')}</div>` : ''}` : '');
+      ${open ? `<div class="eatenlist"><p class="help" style="padding:8px 12px 2px">Le meno recenti in alto. Tocca «Ripeti» per servirla di nuovo.</p>${eaten.map(pickRow).join('')}</div>` : ''}
+    </div>` : '';
+  $('cPicker').innerHTML = fresh.length ? fresh.slice(0, 60).map(pickRow).join('')
+    : `<p class="help" style="padding:10px">${eaten.length ? 'Nessuna pizza nuova per queste persone' + (q ? ' con questa ricerca' : '') + '.' : 'Nessuna pizza trovata.'}</p>`;
 }
 async function saveCena() {
   readCena();
@@ -1218,7 +1224,7 @@ document.addEventListener('click', async e => {
     t.classList.toggle('on'); renderCenaSel(); return renderPicker();
   }
   if (d.addguest != null && cd) return addGuest();
-  if (d.toggleeaten != null && cd) { showEaten = !showEaten; return renderPicker(); }
+  if (d.toggleeaten != null && cd) { showEaten = !showEaten; renderPicker(); if (showEaten) $('cEaten').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   if (d.pick && cd) {
     if (!cd.pizzas.includes(d.pick)) {
       const ov = overlap(d.pick, cd.guests, cd.id, cdDate());
