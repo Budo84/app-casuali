@@ -20,6 +20,7 @@ L'applicazione è divisa in 6 comode schede (Tab) per seguire un flusso di lavor
 * **Classi:** Crea le classi specificando a quale ordine di scuola appartengono (Infanzia, Primaria, Secondaria).
 * **Generatore Automatico:** Permette di creare in un solo clic la griglia oraria di un'intera settimana per un ordine di scuola (es. 8 ore da 60 minuti a partire dalle 08:00).
 * **Editor Interattivo Fasce:** Permette di personalizzare le fasce orarie create, modificare gli orari al minuto, inserire le "Ricreazioni" o il "Pranzo" eliminando le lezioni da quegli specifici slot.
+* **Struttura oraria salvata:** le fasce di ogni ordine (giorni, orari, ricreazioni, pranzo) si salvano da sole, anche se l'orario non è compilato, ed entrano nel backup JSON. Da qui puoi riapplicare la struttura di un ordine che non ha fasce (**Applica**), dimenticarla, **esportarla** in un file o **caricarla** da un file (anche da un backup: se l'ordine ha già lezioni, vengono spostate sulle nuove fasce nella stessa posizione).
 
 ### 2. Assegnazioni (Cattedre)
 Qui definisci il corpo docenti e dove insegnano.
@@ -55,6 +56,11 @@ La plancia di comando per visualizzare l'orario finito e fare modifiche "al volo
 ### 6. Dati & Excel
 Strumenti essenziali per la sicurezza e l'esportazione dei dati, più il convertitore da immagine (vedi sotto).
 * **Esporta/Importa Backup JSON:** Salva l'intero database sul tuo PC o ripristinalo. *(Usalo come salvataggio a fine giornata!)*
+* **Caricare un backup con solo alcuni ordini** (es. solo la Primaria): scegli come caricarlo.
+  * *Sostituisci i dati, mantenendo la struttura oraria* (consigliato): gli ordini che nel file mancano ritrovano le loro fasce, vuote.
+  * *Aggiorna solo gli ordini presenti nel file*: gli altri ordini restano come sono, con classi, orario e supplenze; i docenti vengono collegati per nome.
+  * *Sostituisci tutto* esattamente come nel file (la struttura degli altri ordini resta comunque salvata e si riapplica dalla scheda 1).
+* **Reset:** l'app chiede se mantenere la struttura oraria.
 * **Esporta in Excel:** Esporta tabelle `.xlsx` eleganti e leggibili dell'intero Tabellone, della singola classe o del singolo docente.
 * **Importa da Excel:** Scarica il template, compilalo e caricalo per popolare l'app massivamente senza digitare a mano materie, classi e docenti.
 

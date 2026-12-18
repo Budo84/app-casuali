@@ -1,5 +1,5 @@
 // Cambia il numero quando modifichi l'app, così i dispositivi scaricano la nuova versione
-const CACHE = 'orario-scuola-v6';
+const CACHE = 'orario-scuola-v7';
 const APP = ['./', './index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png',
   'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'];
 

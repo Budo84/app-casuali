@@ -204,6 +204,16 @@
                 <div id="timeslot-list-container" style="margin-top:15px; max-height:400px; overflow-y:auto;"></div>
             </div>
 
+            <div class="card" style="grid-column: span 3; border-left: 5px solid #10b981;">
+                <div class="card-header" style="background:#ecfdf5; color:#065f46;">🕒 Struttura oraria salvata (fasce di ogni ordine)</div>
+                <p style="font-size:13px; color:#475569; margin-top:0;">Le fasce orarie di ogni ordine (giorni, orari, ricreazioni, pranzo) si salvano da sole, <b>anche se l'orario non è compilato</b>, ed entrano nel backup JSON. Se carichi un backup o un orario che contiene solo alcuni ordini, quelli mancanti riprendono la loro struttura. Qui puoi riapplicarla, esportarla o caricarla da un file.</p>
+                <div id="struct-list"></div>
+                <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:10px;">
+                    <button onclick="structExport()" style="background:#10b981; margin:0;">📥 Esporta struttura (.json)</button>
+                    <label style="margin:0; font-weight:normal;">📤 Carica struttura da file (anche da un backup): <input type="file" id="struct-file" accept=".json,application/json" onchange="structImportFile()" style="width:auto; display:inline-block; margin:0;"></label>
+                </div>
+            </div>
+
             <div class="card" style="grid-column: span 3; background:#fafafa;">
                 <div class="card-header" style="background:#eee;">Aggiunta Singola Manuale (Per attività extra/singolo giorno)</div>
                 <div style="display: flex; gap: 15px;">
@@ -397,6 +407,11 @@
                 <h3>💾 Backup Database (JSON)</h3>
                 <button onclick="exportJSON()" class="warning" style="width: 100%; margin-bottom:15px;">📥 Esporta Backup (.json)</button>
                 <hr><input type="file" id="json-file" accept=".json">
+                <div style="font-size:13px; line-height:1.5; margin:6px 0 10px;">
+                    <label style="font-weight:normal; cursor:pointer; display:block; margin-bottom:4px;"><input type="radio" name="json-mode" value="keepstruct" checked style="width:auto;"> <b>Sostituisci i dati</b>, ma gli ordini che nel file mancano mantengono la loro <b>struttura oraria</b> (fasce)</label>
+                    <label style="font-weight:normal; cursor:pointer; display:block; margin-bottom:4px;"><input type="radio" name="json-mode" value="levels" style="width:auto;"> <b>Aggiorna solo gli ordini presenti nel file</b>: gli altri restano come sono (classi, fasce, orario e supplenze)</label>
+                    <label style="font-weight:normal; cursor:pointer; display:block;"><input type="radio" name="json-mode" value="all" style="width:auto;"> Sostituisci tutto esattamente come nel file</label>
+                </div>
                 <button onclick="importJSON()" style="background: #d97706; width: 100%;">📤 Carica Backup JSON</button>
             </div>
         </div>
@@ -438,6 +453,7 @@
             return normalizeDB(null);
         }
         function saveDB() {
+            if (typeof structSync === 'function') structSync();
             try { localStorage.setItem('school_db_v28', JSON.stringify(db)); }
             catch (e) { alert("⚠️ Non riesco a salvare: la memoria del browser è piena. Esporta subito un backup (scheda Dati & Excel)."); }
         }
@@ -1531,25 +1547,44 @@
         function addClass() { const n = document.getElementById('c-name').value.trim(); if(n) { db.classes.push({id:newId("c_"), levelId:document.getElementById('c-level').value, name:n}); document.getElementById('c-name').value=''; updateUI(); } }
         function addTeacher() { const n=document.getElementById('t-name').value.trim(); if(n){ const nid=newId("t_"); db.teachers.push({id:nid, name:n, dayOff:document.getElementById('t-dayoff').value, maxHours:parseInt(document.getElementById('t-hours').value)||18, assignments:[]}); document.getElementById('t-name').value=''; currentTeacherId=nid; updateUI(); loadTeacherAssignments(); } }
         
-        function importJSON() { 
-            const file = document.getElementById('json-file').files[0]; 
-            if (!file) return alert("Seleziona JSON."); 
-            const reader = new FileReader(); 
-            reader.onload = function(e) { 
-                try { 
-                    const importedDB = JSON.parse(e.target.result); 
-                    if (importedDB.levels && importedDB.classes && importedDB.teachers) { 
-                        if (!confirm("Il backup SOSTITUISCE tutti i dati attuali. Continuo?")) return;
-                        db = normalizeDB(importedDB); currentTeacherId = null; 
-                        updateUI(); 
-                        alert("✅ Database ripristinato!"); 
-                        document.getElementById('json-file').value = ''; 
-                    } else alert("❌ File JSON non valido."); 
-                } catch(err) { alert("❌ Errore durante la lettura."); } 
-            }; 
-            reader.readAsText(file); 
+        function importJSON() {
+            const file = document.getElementById('json-file').files[0];
+            if (!file) return alert("Seleziona il file JSON.");
+            const mode = document.querySelector('input[name="json-mode"]:checked')?.value || 'keepstruct';
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                let importedDB;
+                try { importedDB = JSON.parse(e.target.result); } catch(err) { return alert("❌ Il file non è un JSON leggibile."); }
+                if (!(importedDB && importedDB.levels && importedDB.classes && importedDB.teachers)) {
+                    if (importedDB && importedDB.structure && importedDB.type === 'struttura-oraria') return alert('Questo file contiene solo la struttura oraria: caricalo nella scheda 1 (Dati Base), riquadro "Struttura oraria salvata".');
+                    return alert("❌ File JSON non valido: non è un backup dell'app.");
+                }
+                const inFile = jsonLevelsInFile(importedDB);
+                const names = inFile.map(l => l.name).join(', ') || 'nessuno';
+                let msg, report = '';
+                if (mode === 'levels') msg = `Il file contiene: ${names}.\nAggiorno SOLO questi ordini (classi, fasce, orario e supplenze); gli altri ordini e i dati dei docenti restano come sono.\nContinuo?`;
+                else msg = `Il file contiene: ${names}.\nIl backup SOSTITUISCE tutti i dati attuali${mode === 'keepstruct' ? ', ma gli ordini mancanti mantengono la loro struttura oraria' : ''}.\nContinuo?`;
+                if (!confirm(msg)) return;
+                try { localStorage.setItem('school_db_before_import', JSON.stringify(db)); } catch (err) {}
+                try {
+                    if (mode === 'levels') { const r = jsonMergeLevels(db, normalizeDB(importedDB)); db = r.db; report = r.report; }
+                    else {
+                        const keep = structAll();              // strutture conosciute prima di caricare
+                        db = normalizeDB(importedDB);
+                        if (mode === 'keepstruct') {
+                            db.structure = { ...keep, ...(db.structure || {}) };
+                            const restored = structFill(db);
+                            if (restored.length) report = `\nStruttura oraria mantenuta per: ${restored.join(', ')}.`;
+                        }
+                    }
+                } catch (err) { console.error(err); return alert("❌ Errore durante il caricamento: " + err.message); }
+                currentTeacherId = null; updateUI();
+                alert("✅ Dati caricati!" + report + "\n(Se qualcosa non va: scheda Dati & Excel → \"Annulla l'ultima importazione\".)");
+                document.getElementById('json-file').value = '';
+                if (typeof imgRender === 'function') imgRender();
+            };
+            reader.readAsText(file);
         }
-        
         function exportJSON() { const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:"application/json"})); const dateStr = new Date().toISOString().slice(0,10); a.download=`Backup_Scuola_${dateStr}.json`; document.body.appendChild(a); a.click(); document.body.removeChild(a); }
         function downloadExcelTemplate() { if (typeof XLSX === 'undefined') return alert('La libreria Excel non è stata caricata: serve la connessione a internet la prima volta.'); const wb = XLSX.utils.book_new(); const wsMat = XLSX.utils.aoa_to_sheet([["Materia"], ["Matematica"], ["Italiano"]]); const wsCls = XLSX.utils.aoa_to_sheet([["Ordine", "Classe"], ["Primaria", "1A"], ["Secondaria", "1B"]]); const wsDoc = XLSX.utils.aoa_to_sheet([["Docente", "GiornoLibero", "Ore"], ["Mario Rossi", "Lunedì", 18], ["Giulia Bianchi", "Nessuno", 24]]); XLSX.utils.book_append_sheet(wb, wsMat, "Materie"); XLSX.utils.book_append_sheet(wb, wsCls, "Classi"); XLSX.utils.book_append_sheet(wb, wsDoc, "Docenti"); XLSX.writeFile(wb, "Template_Da_Compilare_Orario.xlsx"); }
         function importExcel() { 
@@ -1648,7 +1683,15 @@
         }
 
         function generateExcelFile(aoaData, filename) { if (typeof XLSX === 'undefined') return alert('La libreria Excel non è stata caricata: serve la connessione a internet la prima volta.'); const wb = XLSX.utils.book_new(); const ws = XLSX.utils.aoa_to_sheet(aoaData); ws['!cols'] = [{wch: 15}, {wch: 22}, {wch: 22}, {wch: 22}, {wch: 22}, {wch: 22}]; XLSX.utils.book_append_sheet(wb, ws, "Orario"); XLSX.writeFile(wb, `${filename}.xlsx`); }
-        function clearDB() { if(confirm("⚠ ATTENZIONE! Cancellerai tutti i dati del database, sei sicuro?")) { localStorage.removeItem('school_db_v28'); db = JSON.parse(JSON.stringify(defaultDB)); currentTeacherId = null; updateUI(); document.getElementById('assignment-workspace').style.display='none'; document.getElementById('composer-grid-container').innerHTML=''; } }
+        function clearDB() {
+            if (!confirm("⚠ ATTENZIONE! Cancellerai tutti i dati del database, sei sicuro?")) return;
+            const keep = confirm("Vuoi MANTENERE la struttura oraria (le fasce di ogni ordine)?\n\nOK = mantieni le fasce, cancella il resto\nAnnulla = cancella anche le fasce");
+            const st = structAll();
+            localStorage.removeItem('school_db_v28');
+            db = JSON.parse(JSON.stringify(defaultDB));
+            if (keep) { db.structure = st; structFill(db); } else { try { localStorage.removeItem(STRUCT_KEY); } catch (e) {} db.structure = {}; }
+            currentTeacherId = null; updateUI(); document.getElementById('assignment-workspace').style.display='none'; document.getElementById('composer-grid-container').innerHTML='';
+        }
 
         updateUI();
         if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -2442,7 +2485,7 @@ Regole:
         // ---------- costruzione del database ----------
         function imgBuildDB(mode) {
             const nd = mode === 'new' ? normalizeDB(null) : JSON.parse(JSON.stringify(db));
-            if (mode === 'new') nd.settings = JSON.parse(JSON.stringify(db.settings || nd.settings));
+            if (mode === 'new') { nd.settings = JSON.parse(JSON.stringify(db.settings || nd.settings)); nd.structure = structAll(); }
             const levelId = imp.levelId;
             if (!nd.levels.some(l => l.id === levelId)) { const src = db.levels.find(l => l.id === levelId); nd.levels.push(src ? { ...src } : { id: levelId, name: levelId }); }
             const rep = { classesNew: 0, classesKept: 0, classesRemoved: [], slots: 0, lessons: 0, teachersNew: [], teachersLinked: 0, subsRemoved: 0, clashes: [] };
@@ -2518,6 +2561,7 @@ Regole:
                         rep.clashes.push(`${nd.teachers.find(t => t.id === tid)?.name}: ${a.day} ${a.start}-${a.end} in ${clsName(ls[i].classId)} e ${b.start}-${b.end} in ${clsName(ls[j].classId)}`);
                 }
             });
+            if (mode === 'new') rep.structRestored = structFill(nd, [levelId]);
             return { nd: normalizeDB(nd), rep };
         }
         function impMode() { return document.querySelector('input[name="imp-mode"]:checked')?.value || 'merge'; }
@@ -2527,6 +2571,7 @@ Regole:
                 Docenti: ${rep.teachersLinked} collegati a quelli già presenti, ${rep.teachersNew.length} nuovi${rep.teachersNew.length ? ` (${esc(rep.teachersNew.slice(0, 40).join(', '))}${rep.teachersNew.length > 40 ? '…' : ''})` : ''}.`;
             if (rep.classesRemoved.length) h += `<br>Classi tolte perché non presenti nella griglia: ${esc(rep.classesRemoved.join(', '))}.`;
             if (rep.subsRemoved) h += `<br>Supplenze tolte (riferite al vecchio orario): ${rep.subsRemoved}.`;
+            if (rep.structRestored?.length) h += `<br>Struttura oraria mantenuta per: ${esc(rep.structRestored.join(', '))}.`;
             if (applied) h += `<br>Ora puoi controllare tutto in <b>5. Monitor & Stampa</b> e impostare giorni liberi e monte ore in <b>2. Assegnazioni</b>.`;
             h += `</div>`;
             if (rep.clashes.length) h += `<div class="imp-warn"><b>⚠️ Docenti in due classi nella stessa ora (${rep.clashes.length})</b> – controlla se sono letture sbagliate:<ul style="margin:4px 0;">${rep.clashes.slice(0, 15).map(c => `<li>${esc(c)}</li>`).join('')}${rep.clashes.length > 15 ? `<li>…e altri ${rep.clashes.length - 15}</li>` : ''}</ul></div>`;
@@ -2573,6 +2618,214 @@ Regole:
             imgRender();
             const origUpdate = updateUI;
             updateUI = function () { origUpdate(); imgFillLevels(); };
+        })();
+    </script>
+    <script>
+        // ==========================================
+        // STRUTTURA ORARIA (fasce di ogni ordine), conservata a parte dall'orario compilato
+        // db.structure = { levelId: { name, slots:[{day,type,start,end}] } }  — copia anche in localStorage
+        // ==========================================
+        const STRUCT_KEY = 'orario_struttura';
+        const stNorm = s => String(s ?? '').trim().toLowerCase();
+        const stDayIdx = d => { const i = DAYS.indexOf(d); return i < 0 ? 9 : i; };
+        function structShape(d, levelId) {
+            return d.timeslots.filter(ts => ts.levelId === levelId)
+                .map(ts => ({ day: ts.day, type: ts.type || 'Lezione', start: ts.start, end: ts.end }))
+                .sort((a, b) => stDayIdx(a.day) - stDayIdx(b.day) || toMin(a.start) - toMin(b.start));
+        }
+        function structMirror() { try { return JSON.parse(localStorage.getItem(STRUCT_KEY) || '{}') || {}; } catch (e) { return {}; } }
+        // strutture conosciute: copia salvata < struttura nel database < fasce in uso adesso
+        function structAll(d = db) {
+            const out = { ...structMirror(), ...(d.structure || {}) };
+            d.levels.forEach(l => { const sl = structShape(d, l.id); if (sl.length) out[l.id] = { name: l.name, slots: sl }; });
+            Object.keys(out).forEach(k => { if (!out[k] || !Array.isArray(out[k].slots) || !out[k].slots.length) delete out[k]; });
+            return out;
+        }
+        function structSync() {
+            db.structure = structAll(db);
+            try { localStorage.setItem(STRUCT_KEY, JSON.stringify(db.structure)); } catch (e) {}
+        }
+        function structFind(st, level) {
+            return st[level.id] || Object.values(st).find(e => stNorm(e.name) === stNorm(level.name)) || null;
+        }
+        // crea le fasce degli ordini che non ne hanno, prendendole dalla struttura salvata
+        function structFill(d, skip = []) {
+            const st = { ...structMirror(), ...(d.structure || {}) }, done = [];
+            d.levels.forEach(l => {
+                if (skip.includes(l.id) || d.timeslots.some(ts => ts.levelId === l.id)) return;
+                const e = structFind(st, l); if (!e) return;
+                e.slots.forEach(x => d.timeslots.push({ id: newId('ts_'), levelId: l.id, day: x.day, type: x.type || 'Lezione', start: x.start, end: x.end }));
+                done.push(l.name);
+            });
+            d.timeslots.sort((a, b) => a.start.localeCompare(b.start));
+            return done;
+        }
+
+        // ---------- riquadro nella scheda 1 ----------
+        function renderStructList() {
+            const box = document.getElementById('struct-list'); if (!box) return;
+            const st = structAll();
+            let h = `<table class="ts-list-table"><tr><th>Ordine</th><th>Struttura salvata</th><th>Stato</th><th>Azione</th></tr>`;
+            const shown = new Set();
+            db.levels.forEach(l => {
+                const e = structFind(st, l); if (e) shown.add(e);
+                const used = db.timeslots.filter(ts => ts.levelId === l.id).length;
+                const lessons = db.lessons.filter(x => slotById(x.timeslotId)?.levelId === l.id).length;
+                const desc = e ? `${e.slots.length} fasce · ${structSummary(e.slots)}` : '<span style="color:#94a3b8;">nessuna</span>';
+                let state, act = '';
+                if (used) state = `<span class="hours-ok">✅ in uso</span>${lessons ? ` <small>(${lessons} ore di lezione)</small>` : ' <small>(orario non compilato)</small>'}`;
+                else if (e) { state = '<span style="color:#b45309; font-weight:bold;">salvata, non applicata</span>'; act = `<button style="padding:6px 12px; font-size:13px; margin:0; background:#10b981;" onclick="structApply('${l.id}')">Applica</button> <button class="danger" style="padding:6px 12px; font-size:13px; margin:0;" onclick="structForget('${l.id}')">Dimentica</button>`; }
+                else state = '<span style="color:#94a3b8;">—</span> <small>crea le fasce col Generatore qui sopra</small>';
+                h += `<tr><td><b>${esc(l.name)}</b></td><td style="font-size:13px;">${desc}</td><td style="font-size:13px;">${state}</td><td>${act}</td></tr>`;
+            });
+            box.innerHTML = h + `</table>`;
+        }
+        function structSummary(slots) {
+            const days = DAYS.filter(d => slots.some(x => x.day === d));
+            const per = days.map(d => slots.filter(x => x.day === d));
+            const first = per[0] || [];
+            const same = per.every(p => p.length === first.length && p.every((x, i) => x.start === first[i].start && x.end === first[i].end));
+            const range = p => p.length ? `${p[0].start}–${p[p.length - 1].end}` : '';
+            return same ? `${days.length} giorni uguali, ${range(first)}` : days.map((d, i) => `${d.slice(0, 3)} ${range(per[i])}`).join(', ');
+        }
+        function structApply(levelId) {
+            const l = db.levels.find(x => x.id === levelId);
+            const n = structFill(db, db.levels.filter(x => x.id !== levelId).map(x => x.id));
+            updateUI();
+            if (n.length) { document.getElementById('view-ts-level').value = levelId; renderTimeslotsList(); alert(`✅ Fasce di ${l.name} ricreate dalla struttura salvata.`); }
+        }
+        function structForget(levelId) {
+            const l = db.levels.find(x => x.id === levelId);
+            if (!confirm(`Dimenticare la struttura oraria salvata di ${l.name}?`)) return;
+            const m = structMirror();
+            [m, db.structure || {}].forEach(o => Object.keys(o).forEach(k => { if (k === levelId || stNorm(o[k]?.name) === stNorm(l.name)) delete o[k]; }));
+            try { localStorage.setItem(STRUCT_KEY, JSON.stringify(m)); } catch (e) {}
+            updateUI();
+        }
+        function structExport() {
+            const st = structAll();
+            if (!Object.keys(st).length) return alert('Non c\'è ancora nessuna struttura oraria da esportare.');
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([JSON.stringify({ type: 'struttura-oraria', version: 1, structure: st }, null, 2)], { type: 'application/json' }));
+            a.download = `Struttura_oraria_${getLocalYYYYMMDD()}.json`; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        }
+        function structImportFile() {
+            const inp = document.getElementById('struct-file'), f = inp.files[0]; if (!f) return;
+            const r = new FileReader();
+            r.onload = () => {
+                inp.value = '';
+                let d; try { d = JSON.parse(r.result); } catch (e) { return alert('❌ File non leggibile.'); }
+                // file di struttura, oppure backup completo dell'app (si prendono le sue fasce)
+                let st = d && d.structure && d.type === 'struttura-oraria' ? d.structure : null;
+                if (!st && d && Array.isArray(d.timeslots) && Array.isArray(d.levels)) st = structAll({ ...normalizeDB(JSON.parse(JSON.stringify(d))), structure: d.structure || {} });
+                if (!st || !Object.keys(st).length) return alert('❌ Nel file non c\'è nessuna struttura oraria.');
+                const applied = [], replaced = [], skipped = [];
+                db.levels.forEach(l => {
+                    const e = structFind(st, l); if (!e) return;
+                    const used = db.timeslots.filter(ts => ts.levelId === l.id);
+                    if (used.length) {
+                        const lessons = db.lessons.filter(x => used.some(ts => ts.id === x.timeslotId)).length;
+                        if (!confirm(`${l.name} ha già ${used.length} fasce${lessons ? ` con ${lessons} ore di lezione` : ''}.\nSostituirle con le ${e.slots.length} fasce del file?${lessons ? '\nLe lezioni vengono spostate sulla fascia del file con lo stesso giorno e la stessa posizione (1ª ora → 1ª ora…); quelle che non trovano posto vengono tolte.' : ''}`)) { skipped.push(l.name); return; }
+                        structReplace(l, e.slots); replaced.push(l.name);
+                    } else {
+                        e.slots.forEach(x => db.timeslots.push({ id: newId('ts_'), levelId: l.id, day: x.day, type: x.type || 'Lezione', start: x.start, end: x.end }));
+                        applied.push(l.name);
+                    }
+                });
+                db.timeslots.sort((a, b) => a.start.localeCompare(b.start));
+                updateUI();
+                alert(`✅ Struttura caricata.${applied.length ? `\nCreate le fasce di: ${applied.join(', ')}.` : ''}${replaced.length ? `\nSostituite le fasce di: ${replaced.join(', ')}.` : ''}${skipped.length ? `\nLasciate com'erano: ${skipped.join(', ')}.` : ''}`);
+            };
+            r.readAsText(f);
+        }
+        // sostituisce le fasce di un ordine tenendo le lezioni dove possibile (stesso giorno, stessa posizione tra le fasce dello stesso tipo)
+        function structReplace(level, slots) {
+            const old = db.timeslots.filter(ts => ts.levelId === level.id);
+            const pos = (list, ts) => { const same = list.filter(x => x.day === ts.day && (x.type || 'Lezione') === (ts.type || 'Lezione')).sort((a, b) => toMin(a.start) - toMin(b.start)); return same.indexOf(ts); };
+            const fresh = slots.map(x => ({ id: newId('ts_'), levelId: level.id, day: x.day, type: x.type || 'Lezione', start: x.start, end: x.end }));
+            const map = new Map();
+            old.forEach(ts => { const i = pos(old, ts); const tgt = fresh.filter(x => x.day === ts.day && x.type === (ts.type || 'Lezione')).sort((a, b) => toMin(a.start) - toMin(b.start))[i]; if (tgt) map.set(ts.id, tgt.id); });
+            db.timeslots = db.timeslots.filter(ts => ts.levelId !== level.id).concat(fresh);
+            const gone = new Set(db.lessons.filter(l => old.some(ts => ts.id === l.timeslotId) && !map.has(l.timeslotId)).map(l => l.id));
+            db.lessons = db.lessons.filter(l => !gone.has(l.id));
+            db.lessons.forEach(l => { if (map.has(l.timeslotId)) l.timeslotId = map.get(l.timeslotId); });
+            db.substitutions = db.substitutions.filter(s => !gone.has(s.lessonId));
+        }
+
+        // ---------- caricamento di un backup che contiene solo alcuni ordini ----------
+        function jsonLevelsInFile(f) {
+            return (f.levels || []).filter(l => (f.classes || []).some(c => c.levelId === l.id) || (f.timeslots || []).some(ts => ts.levelId === l.id));
+        }
+        function jsonMergeLevels(cur, f) {
+            const nd = JSON.parse(JSON.stringify(cur));
+            const present = jsonLevelsInFile(f);
+            if (!present.length) throw new Error('nel file non ci sono classi né fasce orarie.');
+            const lvlMap = new Map();
+            present.forEach(l => {
+                let t = nd.levels.find(x => x.id === l.id) || nd.levels.find(x => stNorm(x.name) === stNorm(l.name));
+                if (!t) { t = { id: l.id, name: l.name }; nd.levels.push(t); }
+                lvlMap.set(l.id, t.id);
+            });
+            const targetIds = new Set(lvlMap.values());
+            // via classi, fasce, lezioni e supplenze attuali di quegli ordini
+            const oldCls = new Set(nd.classes.filter(c => targetIds.has(c.levelId)).map(c => c.id));
+            const oldTs = new Set(nd.timeslots.filter(ts => targetIds.has(ts.levelId)).map(ts => ts.id));
+            const oldLes = new Set(nd.lessons.filter(l => oldCls.has(l.classId) || oldTs.has(l.timeslotId)).map(l => l.id));
+            nd.classes = nd.classes.filter(c => !oldCls.has(c.id));
+            nd.timeslots = nd.timeslots.filter(ts => !oldTs.has(ts.id));
+            nd.lessons = nd.lessons.filter(l => !oldLes.has(l.id));
+            const subsOld = nd.substitutions.length;
+            nd.substitutions = nd.substitutions.filter(s => !oldLes.has(s.lessonId));
+            nd.teachers.forEach(t => t.assignments = t.assignments.filter(a => !oldCls.has(a.classId)));
+            // materie e docenti: si collegano per nome
+            const subjMap = new Map();
+            (f.subjects || []).forEach(s => { let t = nd.subjects.find(x => stNorm(x.name) === stNorm(s.name)); if (!t) { t = { id: newId('s_'), name: s.name }; nd.subjects.push(t); } subjMap.set(s.id, t.id); });
+            const fCls = f.classes.filter(c => lvlMap.has(c.levelId));
+            const fTs = f.timeslots.filter(ts => lvlMap.has(ts.levelId));
+            const clsMap = new Map(), tsMap = new Map(), tMap = new Map();
+            fCls.forEach(c => { const id = newId('c_'); clsMap.set(c.id, id); nd.classes.push({ ...c, id, levelId: lvlMap.get(c.levelId) }); });
+            fTs.forEach(ts => { const id = newId('ts_'); tsMap.set(ts.id, id); nd.timeslots.push({ ...ts, id, levelId: lvlMap.get(ts.levelId) }); });
+            let newT = 0;
+            const teacherFor = ft => {
+                if (tMap.has(ft.id)) return tMap.get(ft.id);
+                let t = nd.teachers.find(x => stNorm(x.name) === stNorm(ft.name));
+                if (!t) { t = { id: newId('t_'), name: ft.name, dayOff: ft.dayOff || 'Nessuno', maxHours: ft.maxHours || 18, assignments: [] }; nd.teachers.push(t); newT++; }
+                tMap.set(ft.id, t); return t;
+            };
+            const fTeach = new Map(f.teachers.map(t => [t.id, t]));
+            f.teachers.forEach(ft => {
+                const as = (ft.assignments || []).filter(a => clsMap.has(a.classId));
+                const hasLes = f.lessons.some(l => l.teacherId === ft.id && clsMap.has(l.classId));
+                if (!as.length && !hasLes) return;
+                const t = teacherFor(ft);
+                as.forEach(a => { const ca = { classId: clsMap.get(a.classId), subjectId: subjMap.get(a.subjectId) || a.subjectId }; if (!t.assignments.some(x => x.classId === ca.classId && x.subjectId === ca.subjectId)) t.assignments.push(ca); });
+            });
+            const lesMap = new Map(); let nLes = 0;
+            f.lessons.forEach(l => {
+                if (!clsMap.has(l.classId) || !tsMap.has(l.timeslotId) || !fTeach.has(l.teacherId)) return;
+                const id = newId('l_'); lesMap.set(l.id, id); nLes++;
+                nd.lessons.push({ id, classId: clsMap.get(l.classId), timeslotId: tsMap.get(l.timeslotId), teacherId: teacherFor(fTeach.get(l.teacherId)).id, subjectId: subjMap.get(l.subjectId) || l.subjectId });
+            });
+            let nSub = 0;
+            (f.substitutions || []).forEach(s => {
+                if (!lesMap.has(s.lessonId)) return;
+                const sub = { ...s, id: newId('sub_'), lessonId: lesMap.get(s.lessonId) };
+                if (s.subTeacherId) { const ft = fTeach.get(s.subTeacherId); if (!ft) return; sub.subTeacherId = teacherFor(ft).id; }
+                nd.substitutions.push(sub); nSub++;
+            });
+            nd.timeslots.sort((a, b) => a.start.localeCompare(b.start));
+            // la struttura degli ordini aggiornati è quella del file
+            nd.structure = { ...(cur.structure || {}) };
+            present.forEach(l => { const id = lvlMap.get(l.id); const sl = structShape(nd, id); if (sl.length) nd.structure[id] = { name: l.name, slots: sl }; });
+            const others = nd.levels.filter(l => !targetIds.has(l.id)).map(l => l.name);
+            return { db: normalizeDB(nd), report: `\nAggiornati: ${present.map(l => l.name).join(', ')} (${fCls.length} classi, ${fTs.length} fasce, ${nLes} ore, ${nSub} supplenze; ${newT} docenti nuovi).\nRimasti come prima: ${others.join(', ') || 'nessuno'}.${subsOld - (nd.substitutions.length - nSub) ? `\nSupplenze tolte perché riferite al vecchio orario: ${subsOld - (nd.substitutions.length - nSub)}.` : ''}` };
+        }
+
+        (function structInit() {
+            structSync();
+            const prev = updateUI;
+            updateUI = function () { prev(); renderStructList(); };
+            renderStructList();
         })();
     </script>
 </body>
