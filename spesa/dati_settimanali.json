@@ -1,5 +1,5 @@
 {
-    "data_aggiornamento": "14/12/2026 22:21",
+    "data_aggiornamento": "21/12/2026 12:51",
     "database_ricette": {
         "mediterranea": {
             "colazione": [
@@ -95,6 +95,27 @@
                         "Latte intero"
                     ],
                     "added": "2026-12-14"
+                },
+                {
+                    "title": "Pane tostato al pomodoro e olio",
+                    "ingredients": [
+                        "Pane casereccio",
+                        "Pomodori maturi",
+                        "Olio extravergine d'oliva",
+                        "Sale",
+                        "Origano"
+                    ],
+                    "added": "2026-12-21"
+                },
+                {
+                    "title": "Yogurt greco con noci e miele",
+                    "ingredients": [
+                        "Yogurt greco",
+                        "Noci sgusciate",
+                        "Miele di acacia",
+                        "Fichi secchi"
+                    ],
+                    "added": "2026-12-21"
                 }
             ],
             "pranzo": [
@@ -489,6 +510,30 @@
                         "Pepe nero"
                     ],
                     "added": "2026-12-14"
+                },
+                {
+                    "title": "Pasta integrale con alici e finocchietto",
+                    "ingredients": [
+                        "Pasta integrale",
+                        "Alici sott'olio",
+                        "Finocchietto selvatico",
+                        "Pangrattato",
+                        "Aglio",
+                        "Olio extravergine d'oliva"
+                    ],
+                    "added": "2026-12-21"
+                },
+                {
+                    "title": "Risotto agli asparagi e parmigiano",
+                    "ingredients": [
+                        "Riso carnaroli",
+                        "Asparagi freschi",
+                        "Cipolla bianca",
+                        "Brodo vegetale",
+                        "Parmigiano reggiano",
+                        "Burro"
+                    ],
+                    "added": "2026-12-21"
                 }
             ],
             "cena": [
@@ -837,6 +882,30 @@
                         "Vino bianco secco"
                     ],
                     "added": "2026-12-14"
+                },
+                {
+                    "title": "Branzino al forno con patate e olive",
+                    "ingredients": [
+                        "Filetto di branzino",
+                        "Patate",
+                        "Olive nere",
+                        "Pomodorini",
+                        "Rosmarino",
+                        "Olio extravergine d'oliva"
+                    ],
+                    "added": "2026-12-21"
+                },
+                {
+                    "title": "Pollo alla cacciatora rapido",
+                    "ingredients": [
+                        "Cosce di pollo",
+                        "Pomodori pelati",
+                        "Olive taggiasche",
+                        "Vino bianco",
+                        "Aglio",
+                        "Rosmarino"
+                    ],
+                    "added": "2026-12-21"
                 }
             ],
             "merenda": [
@@ -1084,6 +1153,25 @@
                         "Menta fresca"
                     ],
                     "added": "2026-12-14"
+                },
+                {
+                    "title": "Bruschetta con paté di olive",
+                    "ingredients": [
+                        "Pane di segale",
+                        "Olive nere",
+                        "Capperi",
+                        "Olio extravergine d'oliva"
+                    ],
+                    "added": "2026-12-21"
+                },
+                {
+                    "title": "Mela alla cannella e mandorle",
+                    "ingredients": [
+                        "Mela",
+                        "Mandorle a lamelle",
+                        "Cannella in polvere"
+                    ],
+                    "added": "2026-12-21"
                 }
             ]
         },
@@ -1298,6 +1386,29 @@
                         "Lievito per dolci"
                     ],
                     "added": "2026-12-14"
+                },
+                {
+                    "title": "Pancakes ai mirtilli",
+                    "ingredients": [
+                        "Farina 00",
+                        "Uova",
+                        "Latte",
+                        "Mirtilli freschi",
+                        "Sciroppo d'acero",
+                        "Lievito per dolci"
+                    ],
+                    "added": "2026-12-21"
+                },
+                {
+                    "title": "Toast con avocado e uovo",
+                    "ingredients": [
+                        "Pane integrale",
+                        "Avocado",
+                        "Uova",
+                        "Succo di limone",
+                        "Peperoncino in fiocchi"
+                    ],
+                    "added": "2026-12-21"
                 }
             ],
             "pranzo": [
@@ -1661,6 +1772,29 @@
                         "Pinoli"
                     ],
                     "added": "2026-12-14"
+                },
+                {
+                    "title": "Gnocchi alla sorrentina",
+                    "ingredients": [
+                        "Gnocchi di patate",
+                        "Passata di pomodoro",
+                        "Mozzarella di bufala",
+                        "Basilico fresco",
+                        "Parmigiano reggiano"
+                    ],
+                    "added": "2026-12-21"
+                },
+                {
+                    "title": "Insalata di ceci e feta",
+                    "ingredients": [
+                        "Ceci precotti",
+                        "Feta",
+                        "Cetrioli",
+                        "Pomodori",
+                        "Cipolla rossa",
+                        "Olive greche"
+                    ],
+                    "added": "2026-12-21"
                 }
             ],
             "cena": [
@@ -2038,6 +2172,29 @@
                         "Pane raffermo per crostini"
                     ],
                     "added": "2026-12-14"
+                },
+                {
+                    "title": "Frittata alle zucchine e menta",
+                    "ingredients": [
+                        "Uova",
+                        "Zucchine",
+                        "Menta fresca",
+                        "Cipollotto",
+                        "Parmigiano reggiano",
+                        "Olio extravergine d'oliva"
+                    ],
+                    "added": "2026-12-21"
+                },
+                {
+                    "title": "Melanzane alla parmigiana in padella",
+                    "ingredients": [
+                        "Melanzane",
+                        "Passata di pomodoro",
+                        "Mozzarella",
+                        "Basilico",
+                        "Olio extravergine d'oliva"
+                    ],
+                    "added": "2026-12-21"
                 }
             ],
             "merenda": [
@@ -2199,6 +2356,26 @@
                         "Olio extravergine d'oliva"
                     ],
                     "added": "2026-12-14"
+                },
+                {
+                    "title": "Hummus di ceci e carote",
+                    "ingredients": [
+                        "Ceci precotti",
+                        "Tahina",
+                        "Succo di limone",
+                        "Carote fresche"
+                    ],
+                    "added": "2026-12-21"
+                },
+                {
+                    "title": "Spiedini di frutta fresca",
+                    "ingredients": [
+                        "Fragole",
+                        "Kiwi",
+                        "Ananas",
+                        "Succo di limone"
+                    ],
+                    "added": "2026-12-21"
                 }
             ]
         },
@@ -2325,6 +2502,28 @@
                         "Cocco rapè disidratato"
                     ],
                     "added": "2026-12-14"
+                },
+                {
+                    "title": "Shakshuka uova e peperoni",
+                    "ingredients": [
+                        "Uova",
+                        "Peperoni rossi",
+                        "Passata di pomodoro",
+                        "Cipolla",
+                        "Cumino",
+                        "Paprika dolce"
+                    ],
+                    "added": "2026-12-21"
+                },
+                {
+                    "title": "Smoothie bowl tropicale",
+                    "ingredients": [
+                        "Latte di cocco",
+                        "Banana surgelata",
+                        "Mango",
+                        "Semi di chia"
+                    ],
+                    "added": "2026-12-21"
                 }
             ],
             "pranzo": [
@@ -2655,6 +2854,29 @@
                         "Cipollotto fresco"
                     ],
                     "added": "2026-12-14"
+                },
+                {
+                    "title": "Cous cous di verdure al curry",
+                    "ingredients": [
+                        "Cous cous",
+                        "Zucchine",
+                        "Carote",
+                        "Peperoni",
+                        "Curry in polvere",
+                        "Uvetta"
+                    ],
+                    "added": "2026-12-21"
+                },
+                {
+                    "title": "Tacos di fagioli neri",
+                    "ingredients": [
+                        "Tortillas di mais",
+                        "Fagioli neri",
+                        "Avocado",
+                        "Lime",
+                        "Coriandolo fresco"
+                    ],
+                    "added": "2026-12-21"
                 }
             ],
             "cena": [
@@ -3034,6 +3256,29 @@
                         "Olio di semi di girasole"
                     ],
                     "added": "2026-12-14"
+                },
+                {
+                    "title": "Pollo al latte di cocco e riso",
+                    "ingredients": [
+                        "Petto di pollo",
+                        "Latte di cocco",
+                        "Curcuma",
+                        "Zenzero fresco",
+                        "Riso basmati"
+                    ],
+                    "added": "2026-12-21"
+                },
+                {
+                    "title": "Noodles di riso con gamberi",
+                    "ingredients": [
+                        "Noodles di riso",
+                        "Gamberi sgusciati",
+                        "Salsa di soia",
+                        "Carote",
+                        "Zucchine",
+                        "Zenzero"
+                    ],
+                    "added": "2026-12-21"
                 }
             ],
             "merenda": [
@@ -3302,6 +3547,26 @@
                         "Zucchero semolato"
                     ],
                     "added": "2026-12-14"
+                },
+                {
+                    "title": "Guacamole e nachos",
+                    "ingredients": [
+                        "Avocado",
+                        "Lime",
+                        "Cipolla bianca",
+                        "Nachos di mais"
+                    ],
+                    "added": "2026-12-21"
+                },
+                {
+                    "title": "Mochi rapidi al riso",
+                    "ingredients": [
+                        "Farina di riso",
+                        "Zucchero",
+                        "Acqua",
+                        "Marmellata di fagioli rossi"
+                    ],
+                    "added": "2026-12-21"
                 }
             ],
             "aperitivo": [
@@ -3518,6 +3783,27 @@
                         "Lamponi freschi"
                     ],
                     "added": "2026-12-14"
+                },
+                {
+                    "title": "Porridge di grano saraceno",
+                    "ingredients": [
+                        "Chicchi di grano saraceno",
+                        "Latte di mandorla",
+                        "Mela",
+                        "Cannella",
+                        "Miele"
+                    ],
+                    "added": "2026-12-21"
+                },
+                {
+                    "title": "Gallette riso e banana",
+                    "ingredients": [
+                        "Gallette di riso",
+                        "Burro d'arachidi",
+                        "Banana",
+                        "Cioccolato fondente"
+                    ],
+                    "added": "2026-12-21"
                 }
             ],
             "pranzo": [
@@ -3815,6 +4101,28 @@
                         "Parmigiano reggiano grattugiato"
                     ],
                     "added": "2026-12-14"
+                },
+                {
+                    "title": "Riso venere salmone e zucchine",
+                    "ingredients": [
+                        "Riso venere",
+                        "Salmone affumicato",
+                        "Zucchine",
+                        "Scorza di limone",
+                        "Olio extravergine d'oliva"
+                    ],
+                    "added": "2026-12-21"
+                },
+                {
+                    "title": "Polenta morbida ai formaggi",
+                    "ingredients": [
+                        "Farina di mais",
+                        "Formaggio taleggio",
+                        "Burro",
+                        "Salvia fresca",
+                        "Parmigiano reggiano"
+                    ],
+                    "added": "2026-12-21"
                 }
             ],
             "cena": [
@@ -4113,6 +4421,29 @@
                         "Noce moscata"
                     ],
                     "added": "2026-12-14"
+                },
+                {
+                    "title": "Gateau di patate classico",
+                    "ingredients": [
+                        "Patate",
+                        "Uova",
+                        "Prosciutto cotto",
+                        "Mozzarella",
+                        "Parmigiano reggiano",
+                        "Latte"
+                    ],
+                    "added": "2026-12-21"
+                },
+                {
+                    "title": "Burger di fagioli e mais",
+                    "ingredients": [
+                        "Fagioli rossi",
+                        "Farina di mais",
+                        "Cipolla",
+                        "Paprika",
+                        "Prezzemolo"
+                    ],
+                    "added": "2026-12-21"
                 }
             ],
             "merenda": [
@@ -4235,6 +4566,25 @@
                         "Farina di riso"
                     ],
                     "added": "2026-12-14"
+                },
+                {
+                    "title": "Chips di patate al rosmarino",
+                    "ingredients": [
+                        "Patate",
+                        "Olio di semi",
+                        "Rosmarino",
+                        "Sale"
+                    ],
+                    "added": "2026-12-21"
+                },
+                {
+                    "title": "Riso soffiato al cioccolato",
+                    "ingredients": [
+                        "Riso soffiato",
+                        "Cioccolato fondente",
+                        "Miele"
+                    ],
+                    "added": "2026-12-21"
                 }
             ]
         }
