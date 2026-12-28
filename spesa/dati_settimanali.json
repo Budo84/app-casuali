@@ -1,5 +1,5 @@
 {
-    "data_aggiornamento": "21/12/2026 12:51",
+    "data_aggiornamento": "28/12/2026 14:04",
     "database_ricette": {
         "mediterranea": {
             "colazione": [
@@ -116,6 +116,27 @@
                         "Fichi secchi"
                     ],
                     "added": "2026-12-21"
+                },
+                {
+                    "title": "Pane tostato con pomodoro e olio",
+                    "ingredients": [
+                        "Pane casereccio",
+                        "Pomodoro maturo",
+                        "Olio extravergine di oliva",
+                        "Sale",
+                        "Origano"
+                    ],
+                    "added": "2026-12-28"
+                },
+                {
+                    "title": "Yogurt greco con miele e noci",
+                    "ingredients": [
+                        "Yogurt greco",
+                        "Miele di zagara",
+                        "Noci sgusciate",
+                        "Fichi secchi"
+                    ],
+                    "added": "2026-12-28"
                 }
             ],
             "pranzo": [
@@ -534,6 +555,33 @@
                         "Burro"
                     ],
                     "added": "2026-12-21"
+                },
+                {
+                    "title": "Spaghetti alle vongole e prezzemolo",
+                    "ingredients": [
+                        "Spaghetti",
+                        "Vongole fresche",
+                        "Aglio",
+                        "Prezzemolo",
+                        "Peperoncino",
+                        "Olio extravergine di oliva",
+                        "Vino bianco"
+                    ],
+                    "added": "2026-12-28"
+                },
+                {
+                    "title": "Pasta al pesto ligure con patate",
+                    "ingredients": [
+                        "Trofie",
+                        "Basilico fresco",
+                        "Patate",
+                        "Fagiolini",
+                        "Pinoli",
+                        "Parmigiano reggiano",
+                        "Olio extravergine di oliva",
+                        "Aglio"
+                    ],
+                    "added": "2026-12-28"
                 }
             ],
             "cena": [
@@ -906,6 +954,31 @@
                         "Rosmarino"
                     ],
                     "added": "2026-12-21"
+                },
+                {
+                    "title": "Orata al forno con olive e capperi",
+                    "ingredients": [
+                        "Filetto di orata",
+                        "Olive taggiasche",
+                        "Capperi sotto sale",
+                        "Pomodorini",
+                        "Vino bianco",
+                        "Olio extravergine di oliva"
+                    ],
+                    "added": "2026-12-28"
+                },
+                {
+                    "title": "Straccetti di pollo al limone",
+                    "ingredients": [
+                        "Petto di pollo",
+                        "Succo di limone",
+                        "Farina 00",
+                        "Rosmarino fresco",
+                        "Aglio",
+                        "Vino bianco",
+                        "Olio extravergine di oliva"
+                    ],
+                    "added": "2026-12-28"
                 }
             ],
             "merenda": [
@@ -1172,6 +1245,29 @@
                         "Cannella in polvere"
                     ],
                     "added": "2026-12-21"
+                },
+                {
+                    "title": "Bruschetta con paté di olive nere",
+                    "ingredients": [
+                        "Pane casereccio",
+                        "Olive nere snocciolate",
+                        "Olio extravergine di oliva",
+                        "Aglio"
+                    ],
+                    "added": "2026-12-28"
+                },
+                {
+                    "title": "Fetta di torta semplice alle mele",
+                    "ingredients": [
+                        "Mele",
+                        "Farina 00",
+                        "Uova",
+                        "Zucchero",
+                        "Latte intero",
+                        "Lievito per dolci",
+                        "Scorza di limone"
+                    ],
+                    "added": "2026-12-28"
                 }
             ]
         },
@@ -1409,6 +1505,29 @@
                         "Peperoncino in fiocchi"
                     ],
                     "added": "2026-12-21"
+                },
+                {
+                    "title": "Pancake alla ricotta e limone",
+                    "ingredients": [
+                        "Ricotta vaccina",
+                        "Farina 00",
+                        "Uova",
+                        "Latte",
+                        "Zucchero",
+                        "Scorza di limone",
+                        "Sciroppo d'acero"
+                    ],
+                    "added": "2026-12-28"
+                },
+                {
+                    "title": "Frullato di banana e mandorle",
+                    "ingredients": [
+                        "Banana",
+                        "Latte di mandorla",
+                        "Burro di arachidi",
+                        "Cannella in polvere"
+                    ],
+                    "added": "2026-12-28"
                 }
             ],
             "pranzo": [
@@ -1795,6 +1914,29 @@
                         "Olive greche"
                     ],
                     "added": "2026-12-21"
+                },
+                {
+                    "title": "Gnocchi burro e salvia",
+                    "ingredients": [
+                        "Gnocchi di patate",
+                        "Burro",
+                        "Salvia fresca",
+                        "Parmigiano reggiano",
+                        "Pepe nero"
+                    ],
+                    "added": "2026-12-28"
+                },
+                {
+                    "title": "Insalata di ceci e rucola",
+                    "ingredients": [
+                        "Ceci precotti",
+                        "Rucola",
+                        "Scaglie di grana",
+                        "Pomodori secchi",
+                        "Olio extravergine di oliva",
+                        "Aceto balsamico"
+                    ],
+                    "added": "2026-12-28"
                 }
             ],
             "cena": [
@@ -2195,6 +2337,18 @@
                         "Olio extravergine d'oliva"
                     ],
                     "added": "2026-12-21"
+                },
+                {
+                    "title": "Parmigiana di melanzane veloce",
+                    "ingredients": [
+                        "Melanzane",
+                        "Passata di pomodoro",
+                        "Mozzarella",
+                        "Parmigiano reggiano",
+                        "Basilico fresco",
+                        "Olio extravergine di oliva"
+                    ],
+                    "added": "2026-12-28"
                 }
             ],
             "merenda": [
@@ -2376,6 +2530,16 @@
                         "Succo di limone"
                     ],
                     "added": "2026-12-21"
+                },
+                {
+                    "title": "Pane e cioccolato fondente",
+                    "ingredients": [
+                        "Pane bianco",
+                        "Cioccolato fondente",
+                        "Olio extravergine di oliva",
+                        "Sale a scaglie"
+                    ],
+                    "added": "2026-12-28"
                 }
             ]
         },
@@ -2524,6 +2688,31 @@
                         "Semi di chia"
                     ],
                     "added": "2026-12-21"
+                },
+                {
+                    "title": "French toast alla cannella",
+                    "ingredients": [
+                        "Pane in cassetta",
+                        "Uova",
+                        "Latte",
+                        "Zucchero di canna",
+                        "Cannella",
+                        "Burro"
+                    ],
+                    "added": "2026-12-28"
+                },
+                {
+                    "title": "Huevos Rancheros semplici",
+                    "ingredients": [
+                        "Tortilla di mais",
+                        "Uova",
+                        "Fagioli neri",
+                        "Passata di pomodoro",
+                        "Avocado",
+                        "Lime",
+                        "Peperoncino"
+                    ],
+                    "added": "2026-12-28"
                 }
             ],
             "pranzo": [
@@ -2877,6 +3066,31 @@
                         "Coriandolo fresco"
                     ],
                     "added": "2026-12-21"
+                },
+                {
+                    "title": "Pollo al curry e latte di cocco",
+                    "ingredients": [
+                        "Petto di pollo",
+                        "Latte di cocco",
+                        "Curry in polvere",
+                        "Riso basmati",
+                        "Cipolla dorata",
+                        "Zenzero fresco"
+                    ],
+                    "added": "2026-12-28"
+                },
+                {
+                    "title": "Cous cous di verdure speziato",
+                    "ingredients": [
+                        "Cous cous",
+                        "Zucchine",
+                        "Carote",
+                        "Peperoni",
+                        "Curcuma",
+                        "Cumino",
+                        "Ceci precotti"
+                    ],
+                    "added": "2026-12-28"
                 }
             ],
             "cena": [
@@ -3279,6 +3493,32 @@
                         "Zenzero"
                     ],
                     "added": "2026-12-21"
+                },
+                {
+                    "title": "Tacos di manzo e peperoni",
+                    "ingredients": [
+                        "Tortilla di mais",
+                        "Carne macinata di manzo",
+                        "Peperoni",
+                        "Cipolla rossa",
+                        "Paprika dolce",
+                        "Lime",
+                        "Yogurt bianco"
+                    ],
+                    "added": "2026-12-28"
+                },
+                {
+                    "title": "Pollo alle mandorle orientale",
+                    "ingredients": [
+                        "Petto di pollo",
+                        "Mandorle pelate",
+                        "Salsa di soia",
+                        "Zenzero fresco",
+                        "Cipollotto",
+                        "Olio di semi",
+                        "Amido di mais"
+                    ],
+                    "added": "2026-12-28"
                 }
             ],
             "merenda": [
@@ -3567,6 +3807,18 @@
                         "Marmellata di fagioli rossi"
                     ],
                     "added": "2026-12-21"
+                },
+                {
+                    "title": "Hummus di ceci e carote",
+                    "ingredients": [
+                        "Ceci precotti",
+                        "Tahina",
+                        "Succo di limone",
+                        "Aglio",
+                        "Olio extravergine di oliva",
+                        "Carote crude"
+                    ],
+                    "added": "2026-12-28"
                 }
             ],
             "aperitivo": [
@@ -3804,6 +4056,27 @@
                         "Cioccolato fondente"
                     ],
                     "added": "2026-12-21"
+                },
+                {
+                    "title": "Gallette con ricotta e miele",
+                    "ingredients": [
+                        "Gallette di riso",
+                        "Ricotta vaccina",
+                        "Miele di acacia",
+                        "Granella di mandorle"
+                    ],
+                    "added": "2026-12-28"
+                },
+                {
+                    "title": "Crepes di grano saraceno",
+                    "ingredients": [
+                        "Farina di grano saraceno",
+                        "Uova",
+                        "Latte",
+                        "Burro",
+                        "Marmellata di fragole"
+                    ],
+                    "added": "2026-12-28"
                 }
             ],
             "pranzo": [
@@ -4123,6 +4396,31 @@
                         "Parmigiano reggiano"
                     ],
                     "added": "2026-12-21"
+                },
+                {
+                    "title": "Risotto ai funghi porcini",
+                    "ingredients": [
+                        "Riso carnaroli",
+                        "Funghi porcini",
+                        "Brodo vegetale",
+                        "Burro",
+                        "Parmigiano reggiano",
+                        "Cipolla bianca",
+                        "Prezzemolo"
+                    ],
+                    "added": "2026-12-28"
+                },
+                {
+                    "title": "Polenta pasticciata ai formaggi",
+                    "ingredients": [
+                        "Farina di mais",
+                        "Fontina",
+                        "Gorgonzola",
+                        "Burro",
+                        "Latte",
+                        "Parmigiano reggiano"
+                    ],
+                    "added": "2026-12-28"
                 }
             ],
             "cena": [
@@ -4444,6 +4742,29 @@
                         "Prezzemolo"
                     ],
                     "added": "2026-12-21"
+                },
+                {
+                    "title": "Hamburger con patate al forno",
+                    "ingredients": [
+                        "Carne macinata di manzo",
+                        "Patate",
+                        "Rosmarino",
+                        "Aglio",
+                        "Olio extravergine di oliva",
+                        "Sale"
+                    ],
+                    "added": "2026-12-28"
+                },
+                {
+                    "title": "Salmone in crosta di pistacchi",
+                    "ingredients": [
+                        "Filetto di salmone",
+                        "Granella di pistacchi",
+                        "Patate lesse",
+                        "Olio extravergine di oliva",
+                        "Scorza di limone"
+                    ],
+                    "added": "2026-12-28"
                 }
             ],
             "merenda": [
@@ -4585,6 +4906,25 @@
                         "Miele"
                     ],
                     "added": "2026-12-21"
+                },
+                {
+                    "title": "Popcorn fatti in casa",
+                    "ingredients": [
+                        "Mais per popcorn",
+                        "Olio di semi",
+                        "Sale"
+                    ],
+                    "added": "2026-12-28"
+                },
+                {
+                    "title": "Yogurt con fiocchi di mais",
+                    "ingredients": [
+                        "Yogurt bianco naturale",
+                        "Fiocchi di mais",
+                        "Miele",
+                        "Mela"
+                    ],
+                    "added": "2026-12-28"
                 }
             ]
         }
