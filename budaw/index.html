@@ -232,7 +232,10 @@ body.collapsed .bot .pane{display:none!important}
 .pedal .hint{font-size:13px;color:var(--mute);margin:2px 0 0}
 .pedal.inst{--pc:var(--ink)}
 .pedal.wide{width:340px}
+.inm{flex:1;max-width:90px;height:8px;border-radius:4px;background:var(--lane);border:1px solid var(--line2);overflow:hidden}.inm i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3fb68b 0 70%,#e0a63a 70% 88%,var(--rec) 88%)}
+.meter i.in{background:linear-gradient(90deg,#3fb68b 0 70%,#e0a63a 70% 88%,var(--rec) 88%)}
 .pedal:not(.on):not(.inst){width:204px;align-self:flex-start}
+.pedal.inp{width:240px}
 .pedal header b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pedal:not(.on):not(.inst)>:not(header){display:none}
 .pedal:not(.on) header{border-bottom:0}
@@ -703,50 +706,79 @@ function updTransport(){$('#play').classList.toggle('on',playing);$('#play').set
 function updTime(){const p=curPos(),b=p/spb();$('#tBar').textContent=`${Math.floor(b/4)+1}.${Math.floor(b%4)+1}.${String(Math.floor((b%1)*100)).padStart(2,'0')}`;const m=Math.floor(p/60),s=p-m*60;$('#tSec').textContent=`${m}:${s.toFixed(2).padStart(5,'0')}`}
 
 /* ---------- microfono, monitor, registrazione ---------- */
-let mic=null,micSrc=null,micLat=.01,tunAn=null,tunOn=false;
-async function getMic(){
-  ensureCtx();if(micSrc)return micSrc;
-  try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}
+/* ---------- ingressi audio: più interfacce, un ingresso per traccia ---------- */
+let tunAn=null,tunOn=false,inDevs=[];
+const INS=new Map(),TIN=new Map();
+const resolveDev=d=>d||$('#inDev').value||'';
+async function openIn(dev){
+  ensureCtx();const key=resolveDev(dev);if(INS.has(key))return INS.get(key);
   if(!navigator.mediaDevices?.getUserMedia)throw new Error('nomic');
-  const id=$('#inDev').value;
-  mic=await navigator.mediaDevices.getUserMedia({audio:{deviceId:id?{exact:id}:undefined,echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-  micSrc=ctx.createMediaStreamSource(mic);micLat=mic.getAudioTracks()[0].getSettings?.().latency||.01;listDevices();connectMonitors();return micSrc;
+  try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}
+  const st=await navigator.mediaDevices.getUserMedia({audio:{deviceId:key?{exact:key}:undefined,channelCount:{ideal:2},echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  const tr=st.getAudioTracks()[0],set=tr.getSettings?.()||{},src=ctx.createMediaStreamSource(st),split=ctx.createChannelSplitter(2);src.connect(split);
+  const o={key,stream:st,src,split,ch:set.channelCount||1,lat:set.latency||.01,label:tr.label||'Ingresso'};INS.set(key,o);
+  tr.addEventListener('ended',()=>{INS.delete(key);for(const [id,x] of TIN)if(x.o===o)TIN.delete(id);msg(`L'interfaccia “${o.label}” è stata scollegata.`,true);renderHeads();if(tab==='fx')renderPedals()});
+  listDevices();return o;
 }
-function closeMic(){if(micSrc){try{micSrc.disconnect()}catch(e){}}if(mic)mic.getTracks().forEach(t=>t.stop());mic=null;micSrc=null}
-async function listDevices(){try{const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput');const sel=$('#inDev'),cur=sel.value;sel.innerHTML='<option value="">Predefinito</option>'+ds.map((d,i)=>`<option value="${esc(d.deviceId)}">${esc(d.label||'Ingresso '+(i+1))}</option>`).join('');sel.value=cur}catch(e){}}
-function connectMonitors(){if(!micSrc)return;try{micSrc.disconnect()}catch(e){}if(tunAn)micSrc.connect(tunAn);if(recording)micSrc.connect(recording.proc);for(const t of P.tracks)if(t.mon&&t.kind==='audio')micSrc.connect(chainFor(t).in)}
-function micFail(){msg('Microfono non disponibile: l\'anteprima nella chat blocca l\'ingresso audio. Per registrare, monitorare la chitarra e accordare apri Budaw come file .html in Chrome o Edge sul computer.',true)}
-const lat=()=>{const v=$('#lat').value;return v!==''?(+v)/1000:(ctx.baseLatency||0)+(ctx.outputLatency||0)+micLat};
+function closeIns(){for(const [,x] of TIN){try{x.node.disconnect()}catch(e){}}TIN.clear();for(const [,o] of INS){try{o.src.disconnect()}catch(e){}o.stream.getTracks().forEach(t=>t.stop())}INS.clear()}
+async function trackIn(t){
+  const o=await openIn(t.inDev),ch=t.inCh||'1',key=o.key+'|'+ch;let x=TIN.get(t.id);
+  if(x&&x.key===key){x.node.gain.value=dbToG(t.inGain||0);return x}
+  if(x){try{x.node.disconnect()}catch(e){}}
+  const g=ctx.createGain();g.gain.value=dbToG(t.inGain||0);let nCh=1;
+  if(ch==='st'&&o.ch>=2){o.src.connect(g);nCh=2}else o.split.connect(g,ch==='2'&&o.ch>=2?1:0);
+  const an=ctx.createAnalyser();an.fftSize=1024;g.connect(an);x={key,node:g,an,nCh,o,mon:false};TIN.set(t.id,x);
+  if(ch!=='1'&&o.ch<2)msg(`“${o.label}” arriva al browser con un solo canale: la traccia “${t.name}” usa l'ingresso 1.`,true);
+  return x;
+}
+async function getMic(){const t=selTrack();return t&&t.kind==='audio'?(await trackIn(t)).node:(await openIn('')).src}
+async function listDevices(){try{const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput'&&d.deviceId!=='default'&&d.deviceId!=='communications');inDevs=ds.map((d,i)=>({id:d.deviceId,label:d.label||'Ingresso '+(i+1)}));
+  const sel=$('#inDev'),cur=sel.value;sel.innerHTML='<option value="">Predefinito di sistema</option>'+inDevs.map(d=>`<option value="${esc(d.id)}">${esc(d.label)}</option>`).join('');sel.value=cur;if(tab==='fx')renderPedals();renderHeads()}catch(e){}}
+async function connectMonitors(){
+  for(const t of P.tracks){if(t.kind!=='audio')continue;const x=TIN.get(t.id),n=chains.get(t.id);
+    if(t.mon){try{const y=await trackIn(t);const nn=chainFor(t);if(!y.mon){y.node.connect(nn.in);y.mon=true}}catch(e){}}
+    else if(x&&x.mon&&n){try{x.node.disconnect(n.in)}catch(e){}x.mon=false}}
+}
+async function refreshInput(t){if(!TIN.has(t.id)&&!t.mon&&!t.arm)return;const x=TIN.get(t.id);if(x){try{x.node.disconnect()}catch(e){}TIN.delete(t.id)}try{await trackIn(t);await connectMonitors()}catch(e){}}
+function micFail(){msg('Ingresso audio non disponibile: qui in chat il browser lo blocca. Per registrare, monitorare e accordare usa la versione installata o apri Budaw.html in Chrome o Edge.',true)}
+const lat=x=>{const v=$('#lat').value;return v!==''?(+v)/1000:(ctx.baseLatency||0)+(ctx.outputLatency||0)+(x?.o?.lat||.01)};
 async function toggleRec(){
   if(recording){stop();return}
   const armed=P.tracks.filter(t=>t.arm&&t.kind==='audio');
   if(!armed.length){msg('Arma una traccia audio con il pulsante R per registrare.',true);return}
-  try{await getMic()}catch(e){micFail();return}
+  const items=[];
+  for(const t of armed){try{items.push({id:t.id,x:await trackIn(t)})}catch(e){micFail();return}}
   if(playing)stop(false);
-  const proc=ctx.createScriptProcessor(2048,1,1),sink=ctx.createGain();sink.gain.value=0;proc.connect(sink).connect(ctx.destination);
-  recording={proc,chunks:[],peaks:[],len:0,t0:null,startPos:P.pos,tracks:armed.map(t=>t.id)};
-  proc.onaudioprocess=e=>{const r=recording;if(!r||!playing)return;const bt=e.playbackTime-proc.bufferSize/ctx.sampleRate;if(bt+proc.bufferSize/ctx.sampleRate<S.startCtx)return;if(r.t0===null)r.t0=bt;const d=new Float32Array(e.inputBuffer.getChannelData(0));r.chunks.push(d);r.len+=d.length;let m=0;for(let i=0;i<d.length;i++){const a=d[i]<0?-d[i]:d[i];if(a>m)m=a}r.peaks.push(m)};
-  micSrc.connect(proc);play(true);updTransport();msg('Registrazione in corso… premi R o Spazio per fermare.');
+  const sink=ctx.createGain();sink.gain.value=0;sink.connect(ctx.destination);
+  for(const it of items){const nCh=it.x.nCh,proc=ctx.createScriptProcessor(2048,nCh,1);proc.connect(sink);Object.assign(it,{proc,chunks:Array.from({length:nCh},()=>[]),peaks:[],len:0,t0:null,nCh});
+    proc.onaudioprocess=e=>{if(!recording||!playing)return;const bs=proc.bufferSize/ctx.sampleRate,bt=e.playbackTime-bs;if(bt+bs<S.startCtx)return;if(it.t0===null)it.t0=bt;let m=0;
+      for(let c=0;c<nCh;c++){const d=new Float32Array(e.inputBuffer.getChannelData(Math.min(c,e.inputBuffer.numberOfChannels-1)));it.chunks[c].push(d);for(let i=0;i<d.length;i++){const a=d[i]<0?-d[i]:d[i];if(a>m)m=a}}
+      it.len+=e.inputBuffer.length;it.peaks.push(m)};
+    it.x.node.connect(proc)}
+  recording={items,sink,startPos:P.pos};
+  play(true);updTransport();const devsUsed=new Set(items.map(i=>i.x.o.key)).size;msg(`Registrazione in corso su ${items.length} tracc${items.length>1?'e':'ia'}${devsUsed>1?' da '+devsUsed+' interfacce':''}… premi R o Spazio per fermare.`);
 }
 function finishRec(){
-  const r=recording;recording=null;try{micSrc&&micSrc.disconnect(r.proc)}catch(e){}r.proc.onaudioprocess=null;r.proc.disconnect();updTransport();
-  if(!r.len){msg('Nessun audio registrato.');return}
-  const sr=ctx.sampleRate,data=new Float32Array(r.len);let o=0;for(const ch of r.chunks){data.set(ch,o);o+=ch.length}
-  const buf=new AudioBuffer({length:r.len,sampleRate:sr,numberOfChannels:1});buf.copyToChannel(data,0);
-  let start=r.startPos+(r.t0-S.startCtx)-lat(),off=0;if(start<0){off=-start;start=0}
-  pushUndo();const tk=++takeN;let last=null;
-  for(const id of r.tracks){const t=trk(id);if(!t)continue;last={id:nid(),kind:'audio',name:'Ripresa '+tk,start,offset:off,dur:Math.max(.02,buf.duration-off),buf,gain:1,fi:0,fo:0};t.clips.push(last)}
-  if(last)P.selC=last.id;msg(`Ripresa ${tk} registrata (${buf.duration.toFixed(1)} s). Il suono è salvato pulito: puoi cambiare ampli quando vuoi.`);renderAll();
+  const r=recording;recording=null;updTransport();
+  for(const it of r.items){try{it.x.node.disconnect(it.proc)}catch(e){}it.proc.onaudioprocess=null;it.proc.disconnect()}try{r.sink.disconnect()}catch(e){}
+  if(!r.items.some(i=>i.len)){msg('Nessun audio registrato.');return}
+  pushUndo();const tk=++takeN,sr=ctx.sampleRate;let last=null;
+  for(const it of r.items){const t=trk(it.id);if(!t||!it.len)continue;
+    const buf=new AudioBuffer({length:it.len,sampleRate:sr,numberOfChannels:it.nCh});
+    for(let c=0;c<it.nCh;c++){const d=buf.getChannelData(c);let o=0;for(const ch of it.chunks[c]){d.set(ch.subarray(0,Math.min(ch.length,it.len-o)),o);o+=ch.length}}
+    let start=r.startPos+(it.t0-S.startCtx)-lat(it.x),off=0;if(start<0){off=-start;start=0}
+    last={id:nid(),kind:'audio',name:'Ripresa '+tk,start,offset:off,dur:Math.max(.02,buf.duration-off),buf,gain:1,fi:0,fo:0};t.clips.push(last)}
+  if(last)P.selC=last.id;msg(`Ripresa ${tk} registrata su ${r.items.length} tracc${r.items.length>1?'e':'ia'}. Il suono è salvato pulito: puoi cambiare ampli ed effetti quando vuoi.`);renderAll();
 }
 
 /* ---------- accordatore ---------- */
 const STR=[[40,'Mi'],[45,'La'],[50,'Re'],[55,'Sol'],[59,'Si'],[64,'Mi']];
 $('#strings').innerHTML=STR.map(([p,n])=>`<span data-p="${p}">${n}</span>`).join('');
-let tunBuf=null,tunTimer=null;
+let tunBuf=null,tunTimer=null,tunSrc=null;
 async function tunerToggle(){
-  if(tunOn){tunOn=false;clearInterval(tunTimer);try{micSrc&&micSrc.disconnect(tunAn)}catch(e){}tunAn=null;$('#tunBtn').textContent='Avvia accordatore';$('#tNote').textContent='—';return}
-  try{await getMic()}catch(e){micFail();return}
-  tunAn=ctx.createAnalyser();tunAn.fftSize=4096;tunBuf=new Float32Array(4096);micSrc.connect(tunAn);tunOn=true;$('#tunBtn').textContent='Ferma accordatore';tunTimer=setInterval(tunStep,80);
+  if(tunOn){tunOn=false;clearInterval(tunTimer);try{tunSrc&&tunSrc.disconnect(tunAn)}catch(e){}tunAn=null;tunSrc=null;$('#tunBtn').textContent='Avvia accordatore';$('#tNote').textContent='—';return}
+  try{tunSrc=await getMic()}catch(e){micFail();return}
+  tunAn=ctx.createAnalyser();tunAn.fftSize=4096;tunBuf=new Float32Array(4096);tunSrc.connect(tunAn);tunOn=true;$('#tunBtn').textContent='Ferma accordatore';tunTimer=setInterval(tunStep,80);
 }
 function detect(buf,sr){
   let rms=0;for(const v of buf)rms+=v*v;rms=Math.sqrt(rms/buf.length);if(rms<.008)return -1;
@@ -793,7 +825,7 @@ function draw(){
       if(show)for(const p of e){const x=p.t*P.zoom-P.scrollX;if(x<-8||x>W+8)continue;g.globalAlpha=drag&&drag.pt===p&&drag.del?.3:1;g.fillStyle=PAL.panel;g.strokeStyle=ACC;g.lineWidth=2;g.beginPath();g.arc(x,envY(p.v,i),mqC.matches?6:4.5,0,7);g.fill();g.stroke()}}
     g.restore()});
   for(const m of P.markers){const x=Math.round(m.t*P.zoom-P.scrollX)+.5;if(x<0||x>W)continue;g.strokeStyle='#e0a63a';g.globalAlpha=.8;g.setLineDash([3,3]);g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke();g.setLineDash([]);g.globalAlpha=1}
-  if(recording){const r=recording,dt=2048/(ctx?.sampleRate||48000);for(const id of r.tracks){const i=P.tracks.findIndex(t=>t.id===id);if(i<0)continue;const x0=r.startPos*P.zoom-P.scrollX,w=r.peaks.length*dt*P.zoom,y=i*TH+4,h=TH-8;g.fillStyle=REC;g.globalAlpha=.18;g.fillRect(x0,y,w,h);g.globalAlpha=1;g.fillRect(x0,y,w,16);g.fillStyle='#fff';g.font='600 12px "IBM Plex Sans",sans-serif';g.fillText('● Registrazione',x0+6,y+12);g.fillStyle=REC;const mid=y+18+(h-20)/2;r.peaks.forEach((m,k)=>{const hh=Math.max(1,Math.min(1,m)*(h-20)/2);g.fillRect(x0+k*dt*P.zoom,mid-hh,Math.max(1,dt*P.zoom),hh*2)})}}
+  if(recording){const r=recording,dt=2048/(ctx?.sampleRate||48000);for(const it of r.items){const i=P.tracks.findIndex(t=>t.id===it.id);if(i<0)continue;const x0=r.startPos*P.zoom-P.scrollX,w=it.peaks.length*dt*P.zoom,y=i*TH+4,h=TH-8;g.fillStyle=REC;g.globalAlpha=.18;g.fillRect(x0,y,w,h);g.globalAlpha=1;g.fillRect(x0,y,w,16);g.fillStyle='#fff';g.font='600 12px "IBM Plex Sans",sans-serif';g.fillText('● Registrazione',x0+6,y+12);g.fillStyle=REC;const mid=y+18+(h-20)/2;it.peaks.forEach((m,k)=>{const hh=Math.max(1,Math.min(1,m)*(h-20)/2);g.fillRect(x0+k*dt*P.zoom,mid-hh,Math.max(1,dt*P.zoom),hh*2)})}}
   if(hoverX!=null&&!drag){g.fillStyle=PAL.ink;g.globalAlpha=.35;g.fillRect(Math.round(hoverX),0,1,H);g.globalAlpha=1}
   const px=curPos()*P.zoom-P.scrollX;g.fillStyle=ACC;g.fillRect(Math.round(px)-1,0,2,H);
   drawRuler();updHS();
@@ -898,7 +930,8 @@ function renderClipBar(){const [,c]=findClip(P.selC),au=c?.kind==='audio';$('#cl
 $('#newMidi').onclick=()=>{const t=selTrack();if(t?.kind==='midi'){const bar=4*spb();newMidiClip(t,Math.floor(P.pos/bar)*bar)}};
 
 /* ---------- intestazioni tracce ---------- */
-const kindLabel=t=>t.kind==='audio'?(t.fx.amp.on?'Audio · ampli '+t.fx.amp.preset:'Audio'):t.inst.type==='sampler'?'Sampler':t.inst.type==='drums'?'Batteria':t.inst.type==='guitar'?'Chitarra acustica':'Synth · '+t.inst.preset;
+const inLabel=t=>{const ch=t.inCh==='st'?'In 1+2':'In '+(t.inCh||'1'),d=t.inDev&&inDevs.find(x=>x.id===t.inDev);return d?ch+' · '+d.label.replace(/\s*\(.*\)$/,'').slice(0,18):ch};
+const kindLabel=t=>t.kind==='audio'?inLabel(t)+(t.fx.amp.on?' · '+t.fx.amp.preset:''):t.inst.type==='sampler'?'Sampler':t.inst.type==='drums'?'Batteria':t.inst.type==='guitar'?'Chitarra acustica':'Synth · '+t.inst.preset;
 function renderHeads(){
   $('#heads').innerHTML=P.tracks.map(t=>`<div class="th${t.id===P.selT?' sel':''}" data-id="${t.id}" style="--tc:${t.color}">
 <div class="tr1"><input class="tn" value="${esc(t.name)}" aria-label="Nome traccia"><button class="x" data-a="del" title="Elimina traccia" aria-label="Elimina traccia ${esc(t.name)}">×</button></div>
@@ -909,8 +942,8 @@ const hd=$('#heads');
 hd.addEventListener('pointerdown',e=>{const row=e.target.closest('.th');if(!row)return;const id=+row.dataset.id;if(id!==P.selT){P.selT=id;for(const r of $$('.th',hd))r.classList.toggle('sel',+r.dataset.id===id);renderPanel();renderClipBar();draw()}});
 async function trackBtn(t,a){
   if(a==='del'){pushUndo();P.tracks=P.tracks.filter(x=>x!==t);afterStruct();msg(`Traccia “${t.name}” eliminata (Annulla per recuperarla)`);return}
-  if(a==='mon'&&!t.mon){try{await getMic()}catch(err){micFail();return}msg('Monitor attivo: usa le cuffie per evitare fischi.')}
-  t[a]=!t[a];if(ctx){applyAll();connectMonitors()}renderHeads();renderMixer();
+  if(a==='mon'&&!t.mon){try{await trackIn(t)}catch(err){micFail();return}msg('Monitor attivo: usa le cuffie per evitare fischi.')}
+  t[a]=!t[a];if(a==='arm'&&t.arm&&t.kind==='audio')trackIn(t).catch(()=>{});if(ctx){applyAll();connectMonitors()}renderHeads();renderMixer();
 }
 const panTxt=v=>Math.abs(v)<.02?'C':(v<0?'S ':'D ')+Math.round(Math.abs(v)*100);
 function trackVal(t,a,v,src){t[a]=v;if(ctx)applyFx(ctx,t,chains.get(t.id));
@@ -977,10 +1010,18 @@ async function loadLib(files,kind){
   catch(err){msg(`Non riesco a leggere “${f.name}”.`,true)}}
   return out;
 }
+function inPedal(t){const ch=t.inCh||'1',g=t.inGain||0,known=!t.inDev||inDevs.some(d=>d.id===t.inDev);
+  return `<section class="pedal on inp" style="--pc:#8592a6"><header><b>Ingresso</b><span class="inm" title="Livello d'ingresso"><i></i></span></header>`
+   +`<label class="sel">Interfaccia<select data-indev><option value="">Predefinita${$('#inDev').value?'':' di sistema'}</option>${inDevs.map(d=>`<option value="${esc(d.id)}"${d.id===t.inDev?' selected':''}>${esc(d.label)}</option>`).join('')}${known?'':`<option value="${esc(t.inDev)}" selected>Non collegata</option>`}</select></label>`
+   +`<label class="sel">Canale<select data-inch><option value="1"${ch==='1'?' selected':''}>Ingresso 1 (mono)</option><option value="2"${ch==='2'?' selected':''}>Ingresso 2 (mono)</option><option value="st"${ch==='st'?' selected':''}>Stereo 1+2</option></select></label>`
+   +`<label class="kn"><span>Guadagno ingresso dB</span><output>${fmt(g)}</output><input type="range" min="-24" max="24" step=".5" value="${g}" data-ingain></label>`
+   +(inDevs.length?'':`<button class="ld" data-indetect>Rileva le interfacce collegate</button>`)
+   +`<p class="hint">Ogni traccia può usare un'interfaccia e un canale diversi. Arma la traccia (R) per vedere il livello.</p></section>`}
 function renderPedals(){
   const t=selTrack(),el=$('#pedals');if(!t){el.innerHTML='<p class="empty">Seleziona una traccia per vedere la sua pedaliera.</p>';return}
   let h='';
   if(t.kind==='midi')h+=instPedal(t);
+  if(t.kind==='audio')h+=inPedal(t);
   fxNorm(t.fx);let sec='';
   for(const pd of PEDALS){const f=t.fx[pd.k];if(pd.sec!==sec){sec=pd.sec;h+=`<div class="seclab">${SECL[sec]}</div>`}
     h+=`<section class="pedal${f.on?' on':''}" style="--pc:${pd.color}" data-k="${pd.k}"><header><b>${pd.name}</b><button class="fs" data-fs aria-pressed="${f.on}" aria-label="${pd.name}: ${f.on?'acceso':'spento'}">${f.on?'ON':'OFF'}</button></header>`
@@ -995,13 +1036,15 @@ function renderPedals(){
 }
 const pe=$('#pedals');
 const fxApply=t=>{if(ctx)applyFx(ctx,t,chains.get(t.id))};
-pe.addEventListener('input',e=>{const t=selTrack(),el=e.target;if(!t)return;if(el.matches('[data-rel]')){t.inst.rel=+el.value;el.parentElement.querySelector('output').textContent=fmt(el.value);return}if(!el.dataset.p||el.type==='file')return;const k=el.closest('.pedal').dataset.k;t.fx[k][el.dataset.p]=+el.value;el.parentElement.querySelector('output').textContent=fmt(el.value);fxApply(t)});
+pe.addEventListener('input',e=>{const t=selTrack(),el=e.target;if(!t)return;if(el.matches('[data-ingain]')){t.inGain=+el.value;el.parentElement.querySelector('output').textContent=fmt(el.value);const x=TIN.get(t.id);if(x)x.node.gain.value=dbToG(t.inGain);return}if(el.matches('[data-rel]')){t.inst.rel=+el.value;el.parentElement.querySelector('output').textContent=fmt(el.value);return}if(!el.dataset.p||el.type==='file')return;const k=el.closest('.pedal').dataset.k;t.fx[k][el.dataset.p]=+el.value;el.parentElement.querySelector('output').textContent=fmt(el.value);fxApply(t)});
 pe.addEventListener('click',e=>{const t0=selTrack();
+  if(e.target.closest('[data-indetect]')){openIn('').then(()=>msg(`Trovate ${inDevs.length} interfacce/ingressi.`)).catch(()=>micFail());return}
   const pv=e.target.closest('[data-pv]');if(pv&&t0){preview(t0,+pv.dataset.pv);return}
   const zp=e.target.closest('[data-zpv]');if(zp&&t0){preview(t0,t0.inst.zones[+zp.dataset.zpv].root);return}
   const zd=e.target.closest('[data-zdel]');if(zd&&t0){pushUndo();t0.inst.zones.splice(+zd.dataset.zdel,1);renderPedals();return}
   const b=e.target.closest('[data-fs]');if(!b)return;const t=selTrack(),k=b.closest('.pedal').dataset.k;t.fx[k].on=!t.fx[k].on;fxApply(t);renderPedals();renderHeads()});
 pe.addEventListener('change',async e=>{const t=selTrack(),el=e.target;if(!t)return;
+  if(el.matches('[data-indev],[data-inch]')){if(recording){msg('Ferma la registrazione prima di cambiare ingresso.',true);renderPedals();return}if(el.matches('[data-indev]'))t.inDev=el.value;else t.inCh=el.value;renderHeads();await refreshInput(t);renderHeads();return}
   if(el.matches('[data-load]')){const files=[...el.files],kind=el.dataset.load;el.value='';if(!files.length)return;msg('Caricamento…');
     const es=await loadLib(kind==='amp'||kind==='rev'?files.slice(0,1):kind==='kit'?files.slice(0,1):files,kind==='amp'||kind==='rev'?'ir':'smp');if(!es.length)return;pushUndo();
     if(kind==='amp'){Object.assign(t.fx.amp,{ir:es[0].id,on:true});msg(`IR “${es[0].name}” caricata nella cassa dell'ampli.`)}
@@ -1138,7 +1181,7 @@ $('#mvol').addEventListener('input',e=>{P.masterDb=+e.target.value;if(mGain)setP
 $('#snap').addEventListener('change',e=>P.snap=e.target.value);
 try{const v=localStorage.getItem('budaw-outAdj');if(v!==null){P.outAdj=+v;$('#outAdj').value=v}}catch(e){}
 $('#outAdj').addEventListener('change',e=>{P.outAdj=clamp(+e.target.value||0,-300,500);e.target.value=P.outAdj;try{localStorage.setItem('budaw-outAdj',P.outAdj)}catch(er){}msg(`Ritardo cuffie: ${P.outAdj} ms in più rispetto a quello rilevato (${Math.round(outLag()*1000)} ms totali).`)});
-$('#inDev').addEventListener('change',async()=>{if(!micSrc)return;closeMic();try{await getMic();msg('Ingresso cambiato.')}catch(e){micFail()}});
+$('#inDev').addEventListener('change',async()=>{if(recording){msg('Ferma la registrazione prima di cambiare ingresso.',true);return}const had=INS.size;closeIns();if(!had)return;try{for(const t of P.tracks)if(t.kind==='audio'&&(t.arm||t.mon))await trackIn(t);await connectMonitors();msg('Ingresso predefinito cambiato.')}catch(e){micFail()}});
 addEventListener('keydown',e=>{
   if(!$('#start').hidden||!$('#dlg').hidden)return;
   const el=e.target;if((el.tagName==='INPUT'&&!['range','checkbox'].includes(el.type))||el.tagName==='SELECT'||el.tagName==='TEXTAREA')return;
@@ -1420,7 +1463,8 @@ function peakOf(an){an.getFloatTimeDomainData(mBuf.length>=an.fftSize?mBuf:new F
 const pct=m=>clamp((20*Math.log10(m||1e-6)+60)/60*100,0,100);
 function frame(){
   if(playing){updTime();const px=curPos()*P.zoom-P.scrollX,W=laneW();if(px>W*.92||px<0)P.scrollX=Math.max(0,curPos()*P.zoom-W*.1);draw();if(tab==='pr')drawPR()}
-  if(ctx&&(playing||micSrc)){{const w=pct(peakOf(mAn))+'%';$('#mmI').style.width=w;const mm=$('#mxMM');if(mm)mm.style.width=w}const rows=$$('.th .meter i',hd);const mrows=tab==='mx'?$$('.mxr .meter i',mxEl):[];P.tracks.forEach((t,i)=>{const n=chains.get(t.id);if(!n)return;const w=pct(peakOf(n.an))+'%';if(rows[i])rows[i].style.width=w;if(mrows[i])mrows[i].style.width=w})}
+  if(ctx&&(playing||INS.size)){{const w=pct(peakOf(mAn))+'%';$('#mmI').style.width=w;const mm=$('#mxMM');if(mm)mm.style.width=w}const rows=$$('.th .meter i',hd);const mrows=tab==='mx'?$$('.mxr .meter i',mxEl):[];P.tracks.forEach((t,i)=>{const n=chains.get(t.id),x=TIN.get(t.id),inp=x&&(t.arm||t.mon)&&!playing;const an=inp?x.an:n?.an;if(!an)return;const w=pct(peakOf(an))+'%';if(rows[i]){rows[i].style.width=w;rows[i].classList.toggle('in',!!inp)}if(mrows[i])mrows[i].style.width=w});
+    const st=selTrack(),xi=st&&TIN.get(st.id),im=$('#pedals .inm i');if(im)im.style.width=xi?pct(peakOf(xi.an))+'%':'0%'}
   requestAnimationFrame(frame);
 }
 $('#bpmM').addEventListener('change',e=>{$('#bpm').value=e.target.value;$('#bpm').dispatchEvent(new Event('change'))});
