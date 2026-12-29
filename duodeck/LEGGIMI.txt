@@ -1,0 +1,12 @@
+Duodeck — console DJ a due deck nel browser
+
+Viste: Vinili (giradischi da scratchare), Waveform, Automix intelligente.
+Installazione: apri la pagina in Chrome o Edge e usa "Installa app" nella barra
+degli indirizzi; su iPhone/iPad Safari → Condividi → Aggiungi alla schermata Home.
+
+Cartelle permanenti (Chrome/Edge): "Collega cartella" nella libreria. Il browser
+ricorda la cartella; a volte, alla riapertura, chiede di nuovo il permesso con
+"Riattiva cartelle".
+Controller MIDI (Chrome/Edge): tasto MIDI in alto a destra, tocca un comando
+sullo schermo e poi muovi il controllo della console. Le assegnazioni restano salvate.
+Funziona anche offline dopo la prima apertura.
