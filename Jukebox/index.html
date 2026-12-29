@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Il mio jukebox</title>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1b1512"><link rel="apple-touch-icon" href="icona.png"><link rel="icon" href="icona.png">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1b1512"><link rel="apple-touch-icon" href="icona-cd.png"><link rel="icon" href="icona-cd.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Jukebox">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;600;700&family=DotGothic16&display=swap">
@@ -536,7 +536,8 @@ function sync(){
 }
 
 /* --- VU meter --- */
-// 0 VU = -14 dBFS. Dove il browser lo permette (Chrome, Edge, Android) il livello
+// La taratura segue il volume medio del disco: il livello medio sta poco sotto lo zero e
+// solo i passaggi più forti entrano nel rosso. Dove il browser lo permette (Chrome, Edge, Android) il livello
 // è quello vero del brano; altrove (Safari) le lancette sono animate.
 {const pt=(v,r)=>{const a=(-46+92*v)*Math.PI/180;return[100+r*Math.sin(a),122-r*Math.cos(a)].map(n=>n.toFixed(1)).join(" ")},V=d=>10**((d-3)/20);
  const svg=(ch)=>`<defs><radialGradient id="g${ch}" cx=".5" cy="1" r="1"><stop stop-color="#fff6d2"/><stop offset=".55" stop-color="#ffdf94"/><stop offset="1" stop-color="#e79a3c"/></radialGradient></defs><path d="M0 0h200v108H0z" fill="url(#g${ch})"/>
@@ -544,7 +545,7 @@ function sync(){
  [-20,-10,-7,-5,-3,-1,0,1,2,3].map(d=>`<path d="M${pt(V(d),86)}L${pt(V(d),94)}" stroke="${d>0?"#c4162a":"#1a1410"}" stroke-width="1.8"/>`+([-20,-10,-5,-3,0,3].includes(d)?`<text x="${pt(V(d),101).split(" ")[0]}" y="${pt(V(d),101).split(" ")[1]}" font-size="10" font-weight="700" text-anchor="middle" fill="${d>0?"#c4162a":"#1a1410"}" font-family="Barlow Semi Condensed,Arial">${Math.abs(d)}</text>`:"")).join("")+
  `<text x="100" y="72" text-anchor="middle" font-size="15" font-weight="700" fill="#1a1410" font-family="Barlow Semi Condensed,Arial">VU</text><text x="14" y="98" font-size="11" font-weight="700" fill="#1a1410" font-family="Barlow Semi Condensed,Arial">${ch==="L"?"SX":"DX"}</text><path class="ndl" d="M99.2 122L99.7 30h.6L100.8 122z" fill="#1a1410" stroke="#1a1410" stroke-width=".7"/><path d="M62 108a38 30 0 0 1 76 0z" fill="#17120f"/>`;
  $("vL").innerHTML=svg("L");$("vR").innerHTML=svg("R")}
-const pins=document.querySelectorAll(".ndl"),lev=[0,0];let taps=null,srcN=null,raf=0,then=0,sim=[.4,.4];
+const pins=document.querySelectorAll(".ndl"),lev=[0,0];let taps=null,srcN=null,raf=0,then=0,sim=[.4,.4],ref=.25;
 function listen(){ // legge il livello senza toccare l'uscita audio
   if(!audio.captureStream||!live)return;
   try{
@@ -558,10 +559,15 @@ const buf=new Float32Array(2048);
 function needles(){if(raf)return;then=performance.now();raf=requestAnimationFrame(move)}
 function move(now){
   const dt=Math.min(.1,(now-then)/1000),on=live&&!audio.paused&&!audio.seeking;then=now;let still=true;
+  const rms=[0,0];
+  if(on&&taps){
+    for(const i of[0,1]){taps[i].getFloatTimeDomainData(buf);let s=0;for(const x of buf)s+=x*x;rms[i]=Math.sqrt(s/buf.length)}
+    const m=Math.max(...rms);if(m>.004)ref=Math.max(.04,ref+(m-ref)*(1-Math.exp(-dt/(m>ref?2.5:9))));
+  }
   for(const i of[0,1]){
     let v=0;
-    if(on&&taps){taps[i].getFloatTimeDomainData(buf);let s=0;for(const x of buf)s+=x*x;v=Math.sqrt(s/buf.length)*5.012*.708}
-    else if(on){if(Math.random()<dt*7)sim[i]=.3+Math.random()*.5;v=sim[i]*(.85+.15*Math.sin(now/90+i))}
+    if(on&&taps)v=rms[i]/ref*.6;
+    else if(on){if(Math.random()<dt*7)sim[i]=.28+Math.random()*.42;v=sim[i]*(.85+.15*Math.sin(now/90+i))}
     lev[i]+=(Math.min(1.06,v)-lev[i])*(1-Math.exp(-dt/.11));if(lev[i]>.002)still=false;
     pins[i].style.transform=`rotate(${(-46+92*lev[i]).toFixed(2)}deg)`;
   }
