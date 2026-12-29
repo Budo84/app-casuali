@@ -218,9 +218,9 @@ tbody tr[draggable=true]{cursor:grab}
 #appbox small{color:var(--dim);font-size:13px}
 .note{margin:0;padding:6px 12px;font-size:13px;color:var(--yel);background:#1d1a0e;border-bottom:1px solid var(--ln)}
 .note:empty{display:none}
-dialog#fb{background:var(--p1);color:var(--ink);border:1px solid var(--ln);border-radius:12px;width:min(700px,94vw);max-height:86vh;padding:0}
-dialog#fb[open]{display:flex;flex-direction:column}
-dialog#fb::backdrop{background:#000b}
+dialog#fb,dialog#gd{background:var(--p1);color:var(--ink);border:1px solid var(--ln);border-radius:12px;width:min(700px,94vw);max-height:86vh;padding:0}
+dialog#fb[open],dialog#gd[open]{display:flex;flex-direction:column}
+dialog#fb::backdrop,dialog#gd::backdrop{background:#000b}
 .fbh{padding:14px 16px 10px;display:grid;gap:10px;border-bottom:1px solid var(--ln)}
 .fbh h3{margin:0;font:600 22px "Barlow Condensed",sans-serif}
 .fbh p{margin:0;color:var(--dim);font-size:13px}
@@ -235,6 +235,10 @@ dialog#fb::backdrop{background:#000b}
 .fbl div{display:flex;gap:8px;align-items:center;font-size:14px}.fbl div span{flex:1;overflow-wrap:anywhere}
 .fbl .btn{min-height:32px}
 .fbf{padding:12px 16px;border-top:1px solid var(--ln);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.gdf{padding:12px 16px;display:grid;gap:12px}
+.gdf label{display:grid;gap:5px;color:var(--dim);font-size:14px}
+.gdf input{background:#0a0a0c;border:1px solid var(--ln);border-radius:6px;color:var(--ink);font:16px "Barlow",sans-serif;height:42px;padding:0 10px;width:100%}
+#gdSt{margin:0;min-height:20px;color:var(--yel);font-size:14px}
 .fbf .pri{background:var(--a);color:#06121b;border-color:transparent}
 .keys{padding:9px 12px;color:var(--dim);font-size:13px;border-top:1px solid var(--ln)}
 .keys b{color:var(--ink);font-weight:600}
@@ -245,7 +249,7 @@ dialog#fb::backdrop{background:#000b}
     <label class="btn" for="file">Aggiungi brani</label>
     <input type="file" id="file" accept="audio/*,.mp3,.wav,.ogg,.flac,.m4a,.aac,.opus" multiple hidden>
     <input id="q" type="search" placeholder="Cerca titolo o artista" aria-label="Cerca nella libreria">
-    <span id="appbox"></span>
+    <span id="appbox"></span><span id="gdbox"></span>
     <span id="cnt"></span>
   </div>
   <p id="note" class="note" role="status"></p>
@@ -257,6 +261,21 @@ dialog#fb::backdrop{background:#000b}
   </div>
   <div class="keys">I due brani "Duodeck demo" sono generati nel browser come esempio. Trascina i tuoi file audio su un deck o nella pagina: nel browser restano solo in questa scheda, nell'app per Mac puoi collegare le cartelle e la libreria resta salvata (clic destro su un brano per altre azioni). &nbsp;Tasti: <b>V</b> cambia vista · <b>Q</b>/<b>P</b> play A/B · <b>A</b>/<b>L</b> cue (tieni premuto per l'anteprima) · <b>1–4</b> e <b>7–0</b> hot cue · <b>Z</b>/<b>M</b> cuffia A/B · <b>← →</b> crossfader · Shift+clic o clic destro su una hot cue per cancellarla · doppio clic su una manopola per azzerarla.</div>
 </section>
+
+<dialog id="gd" aria-labelledby="gdT">
+  <div class="fbh">
+    <h3 id="gdT">Google Drive</h3>
+    <p>Duodeck usa lo stesso script Google del Jukebox: dà accesso a Drive in sola lettura, la cartella resta privata. I brani si scaricano solo quando li carichi su un deck.</p>
+    <p id="gdHint" style="color:var(--on)"></p>
+  </div>
+  <div class="gdf">
+    <label>URL dello script Google<input id="gdUrl" type="text" inputmode="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></label>
+    <label>Chiave segreta<input id="gdKey" type="password" autocomplete="off"></label>
+    <label>Link della cartella con la musica<input id="gdLink" type="text" inputmode="url" autocomplete="off" placeholder="https://drive.google.com/drive/folders/…"></label>
+    <p id="gdSt" role="status"></p>
+  </div>
+  <div class="fbf"><button class="btn" id="gdOff" hidden>Scollega</button><button class="btn" id="gdClose">Chiudi</button><button class="btn pri" id="gdGo">Collega</button></div>
+</dialog>
 
 <dialog id="fb" aria-labelledby="fbT">
   <div class="fbh">
@@ -393,7 +412,7 @@ function follow(d){const o=other(d);if(o.sync){syncTo(o,false);ui(o)}}
 async function load(d,t){
   if(!t||!t.ready||t.err)return;
   if(!t.full){
-    if(!(t.fh||(t.path&&fsx)))return;
+    if(!(t.fh||t.gid||(t.path&&fsx)))return;
     d.E.ti.textContent='Caricamento…';d.E.ar.textContent=t.title;
     t.busy=true;renderLib();
     try{await prepare(t)}catch(e){t.err=true;setNote('Non riesco ad aprire "'+t.title+'": '+e.message)}
@@ -408,13 +427,13 @@ async function load(d,t){
 /* brani letti dal disco: decodifica solo quando servono, poi libera la memoria */
 let fsx=null,HOME='';
 async function prepare(t){
-  const raw=t.fh?new Uint8Array(await (await t.fh.getFile()).arrayBuffer()):await fsx.readFile(t.path),u=raw instanceof Uint8Array?raw:new Uint8Array(raw);
+  const raw=t.gid?await window.__gdFetch(t):t.fh?new Uint8Array(await (await t.fh.getFile()).arrayBuffer()):await fsx.readFile(t.path),u=raw instanceof Uint8Array?raw:new Uint8Array(raw);
   const buf=await decode(u.buffer.slice(u.byteOffset,u.byteOffset+u.byteLength)),r=await analyze(buf);
   Object.assign(t,{buf,dur:buf.duration,full:r.full,lo:r.lo,loE:r.loE,BR:r.BR});
   if(!t.bpm){t.bpm=r.bpm;t.off=r.off}else if(t.off==null)t.off=r.off;
   saveLib();if(t.fh&&window.__webCache)window.__webCache(t);
 }
-function freeUnused(){for(const t of lib)if((t.path||t.fh)&&t.buf&&!t.busy&&!decks.some(x=>x.track===t)){t.buf=t.full=t.lo=null}}
+function freeUnused(){for(const t of lib)if((t.path||t.fh||t.gid)&&t.buf&&!t.busy&&!decks.some(x=>x.track===t)){t.buf=t.full=t.lo=null}}
 
 /* ---------- controls ---------- */
 function ctl(el,o){
@@ -924,7 +943,7 @@ addEventListener('drop',e=>{
 /* ---------- keyboard ---------- */
 const keyHot={'1':[A,0],'2':[A,1],'3':[A,2],'4':[A,3],'7':[B,0],'8':[B,1],'9':[B,2],'0':[B,3]};
 addEventListener('keydown',e=>{
-  if(e.target.matches('input')||e.metaKey||e.ctrlKey||$('#fb').open)return;
+  if(e.target.matches('input')||e.metaKey||e.ctrlKey||$('#fb').open||$('#gd').open)return;
   const k=e.key.toLowerCase();
   if(k==='arrowleft'||k==='arrowright'){e.preventDefault();xf.set(xf.v+(k==='arrowleft'?-.05:.05));return}
   if(e.repeat)return;
@@ -1120,10 +1139,11 @@ const WEB=TOP&&!window.claude;
 const idb=(()=>{let dbp=null;const open=()=>dbp||(dbp=new Promise((res,rej)=>{const r=indexedDB.open('duodeck',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
   const tx=(m,f)=>open().then(db=>new Promise((res,rej)=>{const t=db.transaction('kv',m),st=t.objectStore('kv'),q=f(st);t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)}));
   return{get:k=>tx('readonly',s=>s.get(k)),set:(k,v)=>tx('readwrite',s=>s.put(v,k))};})();
+let webCache={},wcT=0;
+const cacheReady=WEB?idb.get('cache').then(c=>{webCache=c||{}}).catch(()=>{}):Promise.resolve();
+if(WEB)window.__webCache=t=>{if(t.key){webCache[t.key]={bpm:t.bpm,off:t.off,dur:t.dur};clearTimeout(wcT);wcT=setTimeout(()=>idb.set('cache',webCache).catch(()=>{}),500)}};
 if(WEB&&window.showDirectoryPicker){
-  let dirs=[],cache={},cT=0;
-  const saveCache=()=>{clearTimeout(cT);cT=setTimeout(()=>idb.set('cache',cache).catch(()=>{}),500)};
-  window.__webCache=t=>{if(t.key){cache[t.key]={bpm:t.bpm,off:t.off,dur:t.dur};saveCache()}};
+  let dirs=[];
   const ui2=()=>{
     box.innerHTML='<button class="btn hi" id="wdAdd">Collega cartella</button>'+dirs.map((d,i)=>`<button class="btn" data-wd="${i}" title="Scollega la cartella ${esc(d.name)}">${esc(d.name)} ×</button>`).join('')+(dirs.some(d=>!d.ok)?'<button class="btn" id="wdOn">Riattiva cartelle</button>':'');
     $('#wdAdd').onclick=add;const on=$('#wdOn');if(on)on.onclick=reactivate;
@@ -1141,7 +1161,7 @@ if(WEB&&window.showDirectoryPicker){
   async function scanDir(d){
     const out=[];try{await walk(d.h,d.name+'/',0,out)}catch(e){d.ok=false;return 0}
     let n=0;const have=new Set(lib.filter(t=>t.key).map(t=>t.key));
-    for(const [key,fh] of out){if(have.has(key))continue;const c=cache[key]||{};lib.push({i:lib.length+1,key,fh,dir:d.name,src:'web',...nameOf(key),bpm:c.bpm||0,off:c.off,dur:c.dur||0,ready:true});n++}
+    for(const [key,fh] of out){if(have.has(key))continue;const c=webCache[key]||{};lib.push({i:lib.length+1,key,fh,dir:d.name,src:'web',...nameOf(key),bpm:c.bpm||0,off:c.off,dur:c.dur||0,ready:true});n++}
     return n;
   }
   async function add(){
@@ -1157,7 +1177,7 @@ if(WEB&&window.showDirectoryPicker){
     renderLib();ui2();setNote(n+' brani di nuovo disponibili.');
   }
   (async()=>{
-    try{cache=(await idb.get('cache'))||{}}catch(e){}
+    await cacheReady;
     let hs=[];try{hs=(await idb.get('dirs'))||[]}catch(e){}
     dirs=hs.map(h=>({h,name:h.name,ok:false}));
     for(const d of dirs){try{d.ok=(await d.h.queryPermission({mode:'read'}))==='granted'}catch(e){}if(d.ok)await scanDir(d)}
@@ -1210,6 +1230,88 @@ if(WEB&&navigator.requestMIDIAccess){
   function bind(){midi.inputs.forEach(i=>i.onmidimessage=onMsg);midi.onstatechange=()=>midi.inputs.forEach(i=>i.onmidimessage=onMsg)}
   window.__regCtl=(el,c,o)=>{KN[keyOf(el)]={set:c.set,min:o.min,max:o.max}};
   CTLS.forEach(([el,c,o])=>window.__regCtl(el,c,o));
+}
+
+/* Google Drive: stesso script Google (URL /exec + chiave) del Jukebox dello stesso sito */
+if(WEB){
+  const gdBox=$('#gdbox'),dlg=$('#gd'),API='https://www.googleapis.com/drive/v3/files',FOLDER='application/vnd.google-apps.folder';
+  const jget=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+  let conf=jget('dd-gd-conf')||jget('jb-conf')||{},tok='',until=0,asking=null;
+  const access=fresh=>{
+    if(!fresh&&tok&&Date.now()<until)return Promise.resolve(tok);
+    return asking||(asking=(async()=>{
+      let j;try{j=await(await fetch(conf.url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({chiave:conf.key})})).json()}catch(e){throw{code:'script'}}
+      if(!j.token)throw{code:j.errore==='chiave'?'key':'script'};
+      tok=j.token;until=Date.now()+25*60000;return tok;
+    })().finally(()=>{asking=null}));
+  };
+  async function get(url,again){
+    const t=await access(again);let r;
+    try{r=await fetch(url,{headers:{Authorization:'Bearer '+t}})}catch(e){throw{code:'offline'}}
+    if(r.status===401&&!again)return get(url,true);
+    if(!r.ok){let d='';try{d=JSON.stringify((await r.json()).error||'')}catch(e){}throw{code:/accessNotConfigured|SERVICE_DISABLED/.test(d)?'api':r.status===404?'missing':'http',message:d}}
+    return r;
+  }
+  const explain=e=>({script:"Non riesco a contattare lo script Google: controlla l'URL (finisce con /exec) e che sia pubblicato come app web.",key:'La chiave segreta non è quella dello script.',api:'Nel progetto dello script va attivata la Google Drive API.',missing:'Non trovo la cartella: controlla il link e che il tuo account possa aprirla.',offline:'Sei offline.'})[e&&e.code]||('Errore di Google Drive'+(e&&e.message?': '+String(e.message).slice(0,140):'.'));
+  async function kids(id){
+    const out=[];let pt='';
+    do{const q=new URLSearchParams({q:`'${id}' in parents and trashed=false`,fields:'nextPageToken,files(id,name,mimeType,size)',pageSize:'1000',supportsAllDrives:'true',includeItemsFromAllDrives:'true'});if(pt)q.set('pageToken',pt);
+      const p=await(await get(API+'?'+q)).json();(p.files||[]).forEach(f=>out.push({...f,parent:id}));pt=p.nextPageToken||''}while(pt);
+    return out;
+  }
+  async function scan(root,tick){
+    const names={};names[root]=(await(await get(API+'/'+encodeURIComponent(root)+'?fields=name&supportsAllDrives=true')).json()).name||'';
+    const files=[],seen=new Set([root]);let level=[root];
+    while(level.length){const next=[];
+      for(let i=0;i<level.length;i+=5)for(const l of await Promise.all(level.slice(i,i+5).map(kids)))for(const f of l){
+        if(f.mimeType===FOLDER){names[f.id]=f.name;if(!seen.has(f.id)){seen.add(f.id);next.push(f.id)}}
+        else if(/^audio\/|ogg/.test(f.mimeType||'')||AUD.test(f.name)){files.push(f);if(tick)tick(files.length)}
+      }
+      level=next}
+    return files.map(f=>({id:f.id,name:f.name,dir:names[f.parent]||'',size:+f.size||0}));
+  }
+  function addAll(list){
+    const have=new Set(lib.filter(t=>t.gid).map(t=>t.gid)),ids=new Set(list.map(f=>f.id));
+    for(let k=lib.length-1;k>=0;k--){const t=lib[k];if(t.gid&&!ids.has(t.gid)&&!decks.some(d=>d.track===t))lib.splice(k,1)}
+    for(const f of list){if(have.has(f.id))continue;const nm=nameOf(f.name),c=webCache['gd:'+f.id]||{};
+      lib.push({i:lib.length+1,gid:f.id,key:'gd:'+f.id,src:'gd',title:nm.title,artist:nm.artist==='Sconosciuto'&&f.dir?f.dir:nm.artist,bpm:c.bpm||0,off:c.off,dur:c.dur||0,size:f.size,ready:true})}
+    renderLib();
+  }
+  window.__gdFetch=async t=>{
+    setNote(`Scarico da Google Drive: ${t.title}${t.size?' ('+(t.size/1048576).toFixed(1)+' MB)':''}…`,1);
+    try{const ab=await(await get(API+'/'+encodeURIComponent(t.gid)+'?alt=media&supportsAllDrives=true')).arrayBuffer();setNote('');return new Uint8Array(ab)}
+    catch(e){throw new Error(explain(e))}
+  };
+  function gdUI(){const s=jget('dd-gd');gdBox.innerHTML=`<button class="btn" id="gdBtn">${s?'Google Drive ✓':'Google Drive'}</button>`;$('#gdBtn').onclick=openDlg}
+  function openDlg(){
+    const s=jget('dd-gd')||jget('jb-lib');
+    $('#gdUrl').value=conf.url||'';$('#gdKey').value=conf.key||'';$('#gdLink').value=s&&s.root?'https://drive.google.com/drive/folders/'+s.root:'';
+    $('#gdHint').textContent=!jget('dd-gd')&&jget('jb-conf')?'Ho ripreso lo script e la cartella del tuo Jukebox: controlla e premi Collega.':'';
+    $('#gdSt').textContent='';$('#gdOff').hidden=!jget('dd-gd');dlg.showModal();
+  }
+  async function connect(root,quiet){
+    const st=s=>{if(!quiet)$('#gdSt').textContent=s};st('Leggo Google Drive…');$('#gdGo').disabled=true;
+    try{
+      const list=await scan(root,n=>st('Leggo Google Drive… '+n+' brani trovati'));
+      jset('dd-gd',{root,list});addAll(list);gdUI();
+      st(list.length?'Collegato: '+list.length+' brani.':'Non ho trovato brani audio in questa cartella.');
+      if(!quiet&&list.length){setTimeout(()=>dlg.close(),900);setNote(list.length+' brani da Google Drive in libreria. Vengono scaricati quando li carichi su un deck.')}
+    }catch(e){if(quiet)setNote(explain(e)+" Mostro l'elenco dell'ultima volta.");else st(explain(e))}
+    $('#gdGo').disabled=false;
+  }
+  $('#gdGo').onclick=()=>{
+    const v=$('#gdLink').value.trim(),id=(v.match(/folders\/([\w-]{10,})/)||v.match(/[?&]id=([\w-]{10,})/)||v.match(/^([\w-]{15,})$/)||[])[1];
+    conf={url:$('#gdUrl').value.trim(),key:$('#gdKey').value.trim()};tok='';
+    if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(conf.url)){$('#gdSt').textContent="L'URL dello script comincia con https://script.google.com e finisce con /exec.";return}
+    if(!conf.key){$('#gdSt').textContent='Serve anche la chiave segreta.';return}
+    if(!id){$('#gdSt').textContent='Questo non sembra il link di una cartella di Drive.';return}
+    jset('dd-gd-conf',conf);connect(id);
+  };
+  $('#gdClose').onclick=()=>dlg.close();
+  $('#gdOff').onclick=()=>{try{localStorage.removeItem('dd-gd')}catch(e){}for(let k=lib.length-1;k>=0;k--){const t=lib[k];if(t.gid&&!decks.some(d=>d.track===t))lib.splice(k,1)}renderLib();gdUI();dlg.close()};
+  gdUI();
+  const saved=jget('dd-gd');
+  if(saved&&saved.list)cacheReady.then(()=>{addAll(saved.list);if(conf.url&&conf.key)connect(saved.root,true)});
 }
 if(WEB&&'serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
