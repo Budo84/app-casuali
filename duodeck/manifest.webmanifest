@@ -2,7 +2,7 @@
  "name": "Duodeck — console DJ",
  "short_name": "Duodeck",
  "description": "Console DJ a due deck: vinili da scratchare, waveform, mixer, cuffie e Automix.",
- "id": "./",
+ "id": "/app-casuali/duodeck/",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
