@@ -2,7 +2,7 @@
  "name": "Budaw",
  "short_name": "Budaw",
  "description": "La DAW per chitarristi: registra, monta, mixa ed esporta.",
- "id": "./",
+ "id": "/app-casuali/budaw/",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
