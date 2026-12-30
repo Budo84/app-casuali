@@ -162,6 +162,18 @@
   .renbtns .mini { background: var(--red); color: #fff; }
   .renbtns .mini:last-child { background: var(--cream); color: var(--ink); }
   .prs .mini.del { color: var(--red); }
+  .pcard { border-style: dashed; }
+  .pcard .dt small { font-weight: 600; }
+  .limbox { margin-top: 12px; padding: 12px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; }
+  .limbox.ok { border-color: #BEE3C8; background: #F3FBF5; }
+  .limbox.warn { border-color: #F0D9A8; background: #FFF9EC; }
+  .limbox.no { border-color: #F2C2BC; background: #FEF4F3; }
+  .limtxt { margin: 0 0 10px; font-size: 14.5px; line-height: 1.45; }
+  .limbox.ok .limtxt { color: #1B6B33; }
+  .limbox.warn .limtxt { color: #8A5A00; }
+  .limbox.no .limtxt { color: #9B2C20; }
+  .limask { margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .limgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .addrow { display: flex; gap: 8px; margin-top: 8px; }
   .addrow .inp { flex: 1; min-width: 0; }
   .addrow .btn { width: auto; margin: 0; padding: 10px 14px; font-size: 15px; }
@@ -380,7 +392,7 @@ Base rossa, rughetta, crudo e bufala|Rossa|pomodoro,prosciutto crudo,rughetta,mo
 Base bianca, stracchino, gorgonzola e speck in uscita|Bianca|gorgonzola,stracchino,speck,olio,sale
 Base bianca, carciofi alla romana, pancetta tesa, saba|Bianca|carciofi,pancetta,saba,olio,sale`;
 
-const APP_VERSION = '18 · 18 dicembre 2026';
+const APP_VERSION = '19 · 30 dicembre 2026';
 const SEASONS = ['Primavera', 'Estate', 'Autunno', 'Inverno'];
 const SEASON_ICON = { Primavera: '🌸', Estate: '☀️', Autunno: '🍂', Inverno: '❄️' };
 const BASE_INGS = ['olio', 'sale'];
@@ -418,12 +430,13 @@ const DB = {
   db: null,
   open() {
     return new Promise((res, rej) => {
-      const r = indexedDB.open('pizzeDB', 3);
+      const r = indexedDB.open('pizzeDB', 4);
       r.onupgradeneeded = () => {
         const db = r.result;
         if (!db.objectStoreNames.contains('pizze')) db.createObjectStore('pizze', { keyPath: 'id' });
         if (!db.objectStoreNames.contains('cene')) db.createObjectStore('cene', { keyPath: 'id' });
         if (!db.objectStoreNames.contains('impasti')) db.createObjectStore('impasti', { keyPath: 'id' });
+        if (!db.objectStoreNames.contains('planetarie')) db.createObjectStore('planetarie', { keyPath: 'id' });
       };
       r.onsuccess = () => { this.db = r.result; res(); };
       r.onerror = () => rej(r.error);
@@ -450,7 +463,11 @@ const DB = {
   allImpasti() { return this.run('readonly', s => s.getAll(), 'impasti'); },
   putImpasto(x) { return this.run('readwrite', s => s.put(x), 'impasti'); },
   putImpasti(list) { return this.run('readwrite', s => { list.forEach(x => s.put(x)); }, 'impasti'); },
-  delImpasto(id) { return this.run('readwrite', s => s.delete(id), 'impasti'); }
+  delImpasto(id) { return this.run('readwrite', s => s.delete(id), 'impasti'); },
+  allPlanet() { return this.run('readonly', s => s.getAll(), 'planetarie'); },
+  putPlanet(x) { return this.run('readwrite', s => s.put(x), 'planetarie'); },
+  putPlanets(list) { return this.run('readwrite', s => { list.forEach(x => s.put(x)); }, 'planetarie'); },
+  delPlanet(id) { return this.run('readwrite', s => s.delete(id), 'planetarie'); }
 };
 
 // Normalizza una pizza (anche quelle del vecchio formato)
@@ -480,6 +497,7 @@ async function loadAll() {
   await DB.open();
   cene = (await DB.allCene()).map(cleanCena);
   impasti = (await DB.allImpasti()).map(cleanImpasto);
+  planetarie = (await DB.allPlanet()).map(cleanPlanet);
   const fixedPeople = unifyPeople();
   if (fixedPeople.length) await DB.putCene(fixedPeople);
   pizzas = (await DB.all()).map(clean);
@@ -876,7 +894,7 @@ const TIPICI = {
   Focaccia: { hydration: 75, salt: 2.5, yeast: 1, oil: 3, balls: 1, weight: 800 },
   Altro: { hydration: 65, salt: 2.5, yeast: 0.5, oil: 0, balls: 4, weight: 250 }
 };
-let impasti = [];
+let impasti = [], planetarie = [];
 const num = (v, d = 0) => { const n = parseFloat(String(v ?? '').replace(',', '.')); return isNaN(n) ? d : n; };
 // valore per i campi da modificare: senza separatore delle migliaia ("1100", non "1.100")
 const inV = n => String(Math.round(num(n) * 100) / 100).replace('.', ',');
@@ -921,10 +939,80 @@ function calcola(im, balls, weight, scarto) {
   };
 }
 
+// ===== PLANETARIE: i limiti che scopri impastando =====
+// Un limite è una prova vera: "6 panetti da 300 g al 85%" → ce l'ha fatta, oppure era troppo.
+function cleanPlanet(x) {
+  return {
+    id: x.id || uid(), name: String(x.name || 'La mia planetaria').trim(),
+    note: String(x.note || ''),
+    limits: (Array.isArray(x.limits) ? x.limits : []).map(l => ({
+      id: l.id || uid(), hyd: num(l.hyd, 60), weight: Math.max(1, num(l.weight, 250)),
+      balls: Math.max(1, Math.round(num(l.balls, 1))),
+      esito: l.esito === 'troppo' ? 'troppo' : 'ok', note: String(l.note || ''), date: l.date || today()
+    })).sort((a, b) => a.hyd - b.hyd || a.balls * a.weight - b.balls * b.weight),
+    created: x.created || Date.now(), updated: x.updated || Date.now()
+  };
+}
+const limTot = l => l.balls * l.weight;
+function curPlanet() {
+  if (!planetarie.length) return null;
+  const id = localStorage.getItem('pizzePlanetaria');
+  return planetarie.find(p => p.id === id) || planetarie[0];
+}
+// massimo riuscito (o minimo fallito) a una certa idratazione, anche tra due prove
+function limAt(pl, hyd, esito) {
+  const pts = {};
+  (pl.limits || []).filter(l => l.esito === esito).forEach(l => {
+    const t = limTot(l);
+    pts[l.hyd] = pts[l.hyd] == null ? t : (esito === 'ok' ? Math.max(pts[l.hyd], t) : Math.min(pts[l.hyd], t));
+  });
+  const hs = Object.keys(pts).map(Number).sort((a, b) => a - b);
+  if (!hs.length) return null;
+  if (pts[hyd] != null) return { g: pts[hyd], how: 'exact' };
+  const lo = [...hs].reverse().find(h => h < hyd), hi = hs.find(h => h > hyd);
+  if (lo != null && hi != null) return { g: pts[lo] + (pts[hi] - pts[lo]) * (hyd - lo) / (hi - lo), how: 'between', lo, hi };
+  const h = lo != null ? lo : hi;
+  return { g: pts[h], how: lo != null ? 'drier' : 'wetter', at: h };
+}
+// verdetto per l'impasto che stai calcolando
+function limitCheck(pl, hyd, total, weight) {
+  if (!pl) return null;
+  const ok = limAt(pl, hyd, 'ok'), no = limAt(pl, hyd, 'troppo');
+  if (!ok && !no) return { cls: 'none', txt: `Non hai ancora segnato nessun limite per <b>${esc(pl.name)}</b>. Quando impasti, segnalo qui sotto.` };
+  const dove = r => r.how === 'exact' ? alPct(hyd)
+    : r.how === 'between' ? `tra ${ilPct(r.lo)} e ${ilPct(r.hi)}`
+    : alPct(r.at);
+  const quanti = g => { const n = Math.floor(g / weight); return n >= 1 ? ` (${n} ${n === 1 ? 'panetto' : 'panetti'} da ${fmtN(weight)} g)` : ''; };
+  if (no && total >= no.g) {
+    const max = ok ? ok.g : no.g * 0.9;
+    const n = Math.max(1, Math.floor(max / weight)), volte = Math.ceil(total / (n * weight));
+    return { cls: 'no', txt: `<b>Troppo per ${esc(pl.name)}.</b> ${cap(dove(no))} ${fmtG(no.g)} g non ce l'ha fatta.<br>Fai <b>${volte} impasti</b> da ${n} ${n === 1 ? 'panetto' : 'panetti'}.` };
+  }
+  if (ok && total <= ok.g) {
+    if (ok.how === 'drier') return { cls: 'warn', txt: `Questa idratazione non l'hai ancora provata. Il tuo massimo è ${fmtG(ok.g)} g ${dove(ok)}, cioè con meno acqua: più l'impasto è morbido, più la planetaria fatica. Vai cauto.` };
+    if (ok.how === 'wetter') return { cls: 'ok', txt: `<b>Dovrebbe starci.</b> ${cap(dove(ok))}, che è più bagnato, sei arrivato a ${fmtG(ok.g)} g${quanti(ok.g)}: con meno acqua la planetaria fa meno fatica.` };
+    return { cls: 'ok', txt: `<b>Ci sta.</b> ${cap(dove(ok))} hai già impastato ${fmtG(ok.g)} g${quanti(ok.g)}.` };
+  }
+  if (ok) return { cls: 'warn', txt: `<b>Oltre il tuo massimo.</b> ${cap(dove(ok))} sei arrivato a ${fmtG(ok.g)} g${quanti(ok.g)}. Puoi provare: se ce la fa, segnalo qui sotto.` };
+  return { cls: 'warn', txt: `${cap(dove(no))} ${fmtG(no.g)} g erano troppi. Qui sei sotto, ma non l'hai ancora provato.` };
+}
+const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+// in italiano: "al 70%" ma "all'85%" (ottantacinque comincia per vocale)
+const vocale = n => { const r = Math.round(n); return /^8/.test(String(r)) || r === 11 || r === 18; };
+const alPct = n => vocale(n) ? `all'${fmtN(n, n % 1 ? 1 : 0)}%` : `al ${fmtN(n, n % 1 ? 1 : 0)}%`;
+const ilPct = n => vocale(n) ? `l'${fmtN(n, n % 1 ? 1 : 0)}%` : `il ${fmtN(n, n % 1 ? 1 : 0)}%`;
+
 function renderImpasti() {
   $('totalImpasti').textContent = impasti.length ? `(${impasti.length})` : '';
   const list = [...impasti].sort((a, b) => b.updated - a.updated);
-  $('listImpasti').innerHTML = list.length ? list.map(im => {
+  const pl = curPlanet();
+  const head = `<button class="dcard pcard" data-planet>
+      <div class="dt">⚙️ ${pl ? esc(pl.name) : 'La tua planetaria'}<small>${pl ? (pl.limits.length ? `${pl.limits.length} ${pl.limits.length === 1 ? 'limite segnato' : 'limiti segnati'}` : 'nessun limite segnato') : 'tocca per impostarla'}</small></div>
+      <div class="dl">${pl && pl.limits.length
+        ? '📏 ' + [...pl.limits].sort((a, b) => a.hyd - b.hyd).slice(0, 3).map(l => `${fmtN(l.hyd)}% → ${l.esito === 'ok' ? '' : 'no '}${l.balls}×${fmtN(l.weight)} g`).join(' · ') + (pl.limits.length > 3 ? ' …' : '')
+        : 'Quanto impasto regge la tua planetaria: lo segni man mano che lo scopri.'}</div>
+    </button>`;
+  $('listImpasti').innerHTML = head + (list.length ? list.map(im => {
     const w = flourW(im);
     return `<button class="dcard icard" data-impasto="${im.id}">
       <div class="dt">${esc(im.name || im.type)}<small>${esc(im.type)}</small></div>
@@ -932,14 +1020,14 @@ function renderImpasti() {
       ${flourLabel(im) ? `<div class="dl">🌾 ${esc(flourLabel(im))}</div>` : ''}
       <div class="dl">🔵 ${im.balls} × ${fmtN(im.weight)} g</div>
     </button>`;
-  }).join('') : `<div class="empty"><div>🥣</div>Nessun impasto salvato.<br>Tocca <b>+</b> per creare il primo: inserisci farina, idratazione, lievito e sale e l'app ti calcola le dosi.</div>`;
+  }).join('') : `<div class="empty"><div>🥣</div>Nessun impasto salvato.<br>Tocca <b>+</b> per creare il primo: inserisci farina, idratazione, lievito e sale e l'app ti calcola le dosi.</div>`);
 }
 
 // ---- scheda impasto con calcolatore ----
 let curImp = null;
 function openImpasto(id) {
   const im = impasti.find(x => x.id === id); if (!im) return;
-  curImp = im;
+  curImp = im; limForm = false;
   const w = flourW(im);
   openModal(`
     <button class="x" data-close aria-label="Chiudi">✕</button>
@@ -959,6 +1047,7 @@ function openImpasto(id) {
       </div>
       <label class="chk"><input type="checkbox" id="kScarto"> Aggiungi il 3% per l'impasto che resta nella ciotola</label>
       <div id="kOut"></div>
+      <div id="kLim"></div>
     </div>
     ${im.method ? `<span class="lbl">Procedimento e lievitazione</span><div class="notes">${esc(im.method)}</div>` : ''}
     ${im.notes ? `<span class="lbl">Note</span><div class="notes">${esc(im.notes)}</div>` : ''}
@@ -992,7 +1081,73 @@ function renderCalc() {
     ${curImp.oil ? row('🫒', 'Olio', r.oil, `${fmtN(curImp.oil, 1)}%`) : ''}
     <div class="krow tot"><span>Totale impasto<small>farina + acqua${curImp.oil ? ' + olio' : ''}</small></span><b>${fmtG(r.total)} g</b></div>
     <p class="help">${balls} panetti da ${fmtN(weight)} g${scarto ? ' + 3% di scarto' : ''}. Il peso dei panetti è dato da farina e acqua${curImp.oil ? ' e olio' : ''}: sale e lievito si aggiungono a parte, in percentuale sulla farina.</p>`;
+  renderLimit(balls, weight, r.total);
 }
+let limForm = false;
+function renderLimit(balls, weight, total) {
+  if (!$('kLim')) return;
+  const pl = curPlanet(), v = limitCheck(pl, curImp.hydration, total, weight);
+  const sel = planetarie.length > 1
+    ? `<select class="inp" id="kPl" style="margin-bottom:8px">${planetarie.map(x => `<option value="${x.id}"${pl && x.id === pl.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select>` : '';
+  $('kLim').innerHTML = `<div class="limbox ${v ? v.cls : 'none'}">
+      ${sel}
+      <p class="limtxt">${v ? v.txt : `Imposta la tua planetaria e segna quanto impasto regge: l'app ti avvisa quando stai esagerando.`}</p>
+      ${limForm ? `<div class="limask">
+          <p class="help" style="margin:0 0 8px">Hai appena impastato <b>${balls} ${balls === 1 ? 'panetto' : 'panetti'} da ${fmtN(weight)} g</b> al <b>${fmtN(curImp.hydration, curImp.hydration % 1 ? 1 : 0)}%</b> (${fmtG(total)} g). Com'è andata?</p>
+          ${!planetarie.length ? `<input class="inp" id="kPlName" value="La mia planetaria" aria-label="Nome della planetaria" style="margin-bottom:8px">` : ''}
+          <div class="two"><button class="btn green" data-limsave="ok">✅ Ce l'ha fatta</button><button class="btn danger" data-limsave="troppo">❌ Era troppo</button></div>
+          <button class="btn sec" data-limcancel style="margin-top:6px">Annulla</button>
+        </div>`
+      : `<div class="two"><button class="btn sec" data-limadd>📏 Segna com'è andata</button><button class="btn sec" data-planet>⚙️ Limiti</button></div>`}
+    </div>`;
+}
+// ---- impostazioni della planetaria ----
+let plOpen = null; // planetaria aperta nella finestra
+function openPlanetarie(id) {
+  const pl = planetarie.find(x => x.id === id) || curPlanet();
+  plOpen = pl ? pl.id : null;
+  const riga = l => `<div class="prs"><span><b>${fmtN(l.hyd, l.hyd % 1 ? 1 : 0)}% · ${l.balls} × ${fmtN(l.weight)} g</b>
+      <small>${l.esito === 'ok' ? '✅ ce l\'ha fatta' : '❌ troppo'} · ${fmtG(limTot(l))} g${l.note ? ' · ' + esc(l.note) : ''}</small></span>
+      <button class="mini del" data-limdel="${l.id}">🗑️</button></div>`;
+  openModal(`
+    <button class="x" data-close aria-label="Chiudi">✕</button>
+    <h2>⚙️ Planetaria e limiti</h2>
+    <p class="help">Quanto impasto regge la tua planetaria. I limiti non li devi sapere adesso: segnali man mano che impasti, e l'app ti avvisa quando stai per esagerare.</p>
+    ${planetarie.length ? `<span class="lbl">La planetaria che usi</span>
+      <div class="chips" style="flex-wrap:wrap;margin-bottom:10px">${planetarie.map(x => `<button class="chip${pl && x.id === pl.id ? ' on' : ''}" data-plpick="${x.id}">${esc(x.name)}</button>`).join('')}
+      <button class="chip ghost" data-plnew>➕ Un'altra</button></div>` : ''}
+    ${pl ? `
+      <label class="lbl" for="plName">Nome</label>
+      <input class="inp" id="plName" value="${esc(pl.name)}" autocomplete="off">
+      <span class="lbl" style="margin-top:12px">Limiti segnati${pl.limits.length ? ` (${pl.limits.length})` : ''}</span>
+      <div class="peoplebox">${pl.limits.length
+        ? [...pl.limits].sort((a, b) => a.hyd - b.hyd || limTot(a) - limTot(b)).map(riga).join('')
+        : '<p class="help" style="margin:0">Ancora nessuno. Aggiungine uno qui sotto, oppure segnalo dal calcolatore di un impasto appena hai finito di impastare.</p>'}</div>
+      <span class="lbl" style="margin-top:12px">Aggiungi un limite</span>
+      <div class="limgrid">
+        <div><label class="lbl" for="plHyd">Idratazione %</label><input class="inp" id="plHyd" inputmode="decimal" placeholder="85"></div>
+        <div><label class="lbl" for="plBalls">Panetti</label><input class="inp" id="plBalls" inputmode="numeric" placeholder="6"></div>
+        <div><label class="lbl" for="plWeight">Peso panetto (g)</label><input class="inp" id="plWeight" inputmode="decimal" placeholder="300"></div>
+      </div>
+      <p class="help" id="plPrev">Esempio: al 85%, 6 panetti da 300 g = 1.800 g di impasto.</p>
+      <div class="two"><button class="btn green" data-pladd="ok">✅ Ce l'ha fatta</button><button class="btn danger" data-pladd="troppo">❌ Era troppo</button></div>
+      <div class="two" style="margin-top:10px"><button class="btn sec" data-plsave>💾 Salva il nome</button><button class="btn danger" data-pldel>Elimina planetaria</button></div>`
+    : `<button class="btn" data-plnew>➕ Aggiungi la tua planetaria</button>`}`);
+}
+async function savePlanet(pl) { pl.updated = Date.now(); await DB.putPlanet(pl); renderImpasti(); }
+async function addLimite(esito, vals) {
+  let pl = planetarie.find(x => x.id === plOpen) || curPlanet();
+  if (!pl) {
+    pl = cleanPlanet({ name: (vals && vals.name) || 'La mia planetaria' });
+    planetarie.push(pl); localStorage.setItem('pizzePlanetaria', pl.id); plOpen = pl.id;
+  }
+  const l = cleanPlanet({ limits: [{ ...vals, esito }] }).limits[0];
+  if (!l.hyd || !l.balls || !l.weight) return toast('Scrivi idratazione, panetti e peso');
+  pl.limits = [...pl.limits.filter(x => !(x.hyd === l.hyd && x.esito === l.esito && limTot(x) === limTot(l))), l];
+  await savePlanet(pl);
+  toast(esito === 'ok' ? `Segnato: ${l.balls} × ${fmtN(l.weight)} g al ${fmtN(l.hyd)}% ce l'ha fatta` : `Segnato: al ${fmtN(l.hyd)}% ${fmtG(limTot(l))} g erano troppi`);
+}
+
 function shareImpasto() {
   const { balls, weight, scarto } = calcInputs(), im = curImp, r = calcola(im, balls, weight, scarto);
   const lines = [`🍕 *${im.name || im.type}* (${im.type})`, `${balls} panetti da ${fmtN(weight)} g`, '',
@@ -1204,12 +1359,13 @@ function openMenu() {
     <button class="btn sec" data-import>⬆️ Carica un backup</button>
     <p class="help">Aggiunge pizze, cene e impasti del file a quelli che hai; quelli già presenti vengono aggiornati.</p>
     <button class="btn sec" data-sharelist>💬 Condividi l'elenco delle pizze</button>
+    <button class="btn sec" data-planet>⚙️ Planetaria e limiti di impasto</button>
     <button class="btn sec" data-autoseasons>🍂 Proponi le stagioni dagli ingredienti</button>
     <p class="help">Vale solo per le pizze senza stagione: quelle che hai già impostato non vengono toccate.</p>
     <p class="help" style="text-align:center;margin-top:16px">Versione ${APP_VERSION}</p>`);
 }
 async function exportBackup() {
-  const data = JSON.stringify({ app: 'le-mie-pizze', version: 3, exported: new Date().toISOString(), pizzas, cene, impasti }, null, 1);
+  const data = JSON.stringify({ app: 'le-mie-pizze', version: 4, exported: new Date().toISOString(), pizzas, cene, impasti, planetarie }, null, 1);
   const name = `pizze-backup-${today()}.json`;
   const file = new File([data], name, { type: 'application/json' });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -1253,8 +1409,14 @@ async function importBackup(file) {
       if (i >= 0) impasti[i] = x; else { impasti.push(x); iAdded++; }
     });
     await DB.putImpasti(impasti);
+    let pAdded = 0;
+    (Array.isArray(d.planetarie) ? d.planetarie : []).map(cleanPlanet).forEach(x => {
+      const i = planetarie.findIndex(y => y.id === x.id);
+      if (i >= 0) planetarie[i] = x; else { planetarie.push(x); pAdded++; }
+    });
+    await DB.putPlanets(planetarie);
     closeModal(); renderAll();
-    toast(`Backup caricato: ${added} pizze nuove, ${updated} aggiornate${cAdded ? `, ${cAdded} cene` : ''}${iAdded ? `, ${iAdded} impasti` : ''}`);
+    toast(`Backup caricato: ${added} pizze nuove, ${updated} aggiornate${cAdded ? `, ${cAdded} cene` : ''}${iAdded ? `, ${iAdded} impasti` : ''}${pAdded ? `, ${pAdded} planetarie` : ''}`);
   } catch (e) { alert('Questo file non sembra un backup delle pizze.'); }
 }
 function shareList() {
@@ -1306,6 +1468,40 @@ document.addEventListener('click', async e => {
     renderCenaGuests(); renderCenaSel(); return renderPicker();
   }
   if (d.addguest != null && cd) return addGuest();
+  if (d.planet != null) return openPlanetarie();
+  if (d.plpick) { localStorage.setItem('pizzePlanetaria', d.plpick); renderImpasti(); return openPlanetarie(d.plpick); }
+  if (d.plnew != null) {
+    const pl = cleanPlanet({ name: `Planetaria ${planetarie.length + 1}` });
+    planetarie.push(pl); localStorage.setItem('pizzePlanetaria', pl.id);
+    savePlanet(pl); return openPlanetarie(pl.id);
+  }
+  if (d.plsave != null) {
+    const pl = planetarie.find(x => x.id === plOpen); if (!pl) return;
+    pl.name = ($('plName').value || '').trim() || pl.name; savePlanet(pl); toast('Salvato'); return openPlanetarie(pl.id);
+  }
+  if (d.pldel != null) {
+    const pl = planetarie.find(x => x.id === plOpen); if (!pl) return;
+    if (!confirm(`Elimino ${pl.name} e i suoi ${pl.limits.length} limiti?`)) return;
+    planetarie = planetarie.filter(x => x.id !== pl.id); DB.delPlanet(pl.id);
+    if (localStorage.getItem('pizzePlanetaria') === pl.id) localStorage.removeItem('pizzePlanetaria');
+    renderImpasti(); return planetarie.length ? openPlanetarie() : closeModal();
+  }
+  if (d.pladd) {
+    const pl = planetarie.find(x => x.id === plOpen);
+    return addLimite(d.pladd, { hyd: num($('plHyd').value, 0), balls: num($('plBalls').value, 0), weight: num($('plWeight').value, 0) })
+      .then(() => openPlanetarie(pl ? pl.id : null));
+  }
+  if (d.limdel) {
+    const pl = planetarie.find(x => x.id === plOpen); if (!pl) return;
+    pl.limits = pl.limits.filter(l => l.id !== d.limdel); savePlanet(pl); return openPlanetarie(pl.id);
+  }
+  if (d.limadd != null && curImp) { limForm = true; return renderCalc(); }
+  if (d.limcancel != null && curImp) { limForm = false; return renderCalc(); }
+  if (d.limsave && curImp) {
+    const { balls, weight } = calcInputs();
+    return addLimite(d.limsave, { hyd: curImp.hydration, balls, weight, name: $('kPlName') ? $('kPlName').value : '' })
+      .then(() => { limForm = false; renderCalc(); });
+  }
   if (d.peopleedit != null && cd) { peopleEdit = !peopleEdit; renaming = null; return renderCenaGuests(); }
   if (d.delperson && cd) return deletePerson(d.delperson);
   if (d.renperson && cd) { renaming = d.renperson; renderCenaGuests(); const i = $('renInput'); if (i) { i.focus(); i.select(); } return; }
@@ -1410,7 +1606,15 @@ document.addEventListener('input', e => {
   const fl = e.target.dataset && e.target.dataset.fl;
   if (fl != null && di && di.flours[+fl]) { const k = e.target.dataset.k; di.flours[+fl][k] = k === 'brand' ? e.target.value : (e.target.value.trim() === '' ? '' : num(e.target.value)); updateFlourSum(); }
 });
-document.addEventListener('change', e => { if ((e.target.id === 'cDate' && cd)) { renderCenaSel(); renderPicker(); } if (e.target.id === 'kScarto') renderCalc(); });
+document.addEventListener('input', e => {
+  if (['plHyd','plBalls','plWeight'].includes(e.target.id) && $('plPrev')) {
+    const h = num($('plHyd').value, 0), b = num($('plBalls').value, 0), w = num($('plWeight').value, 0);
+    $('plPrev').innerHTML = h && b && w ? `Al <b>${fmtN(h)}%</b>, ${fmtN(b)} panetti da ${fmtN(w)} g = <b>${fmtG(b * w)} g</b> di impasto.`
+      : 'Esempio: al 85%, 6 panetti da 300 g = 1.800 g di impasto.';
+  }
+});
+document.addEventListener('change', e => {
+  if (e.target.id === 'kPl') { localStorage.setItem('pizzePlanetaria', e.target.value); renderImpasti(); return renderCalc(); } if ((e.target.id === 'cDate' && cd)) { renderCenaSel(); renderPicker(); } if (e.target.id === 'kScarto') renderCalc(); });
 document.addEventListener('keydown', e => {
   if (e.target.id === 'cNewGuest' && e.key === 'Enter') { e.preventDefault(); addGuest(); }
   if (e.target.id === 'renInput' && e.key === 'Enter' && cd && renaming) { e.preventDefault(); renamePerson(renaming, cd.guests.some(g => sameName(g, renaming)) ? 'one' : 'all'); }
