@@ -139,6 +139,8 @@
   .view { flex: 1; padding: 9px 8px; border-radius: 11px; background: rgba(255,255,255,.16); color: #fff; font-weight: 800; font-size: 15px; }
   .view.on { background: #fff; color: var(--red); }
   .view small { font-weight: 600; opacity: .75; }
+  .view.icon { flex: none; width: 46px; padding: 7px 0; display: grid; place-items: center; }
+  .view.icon svg { display: block; }
   .search.plain input { border: 1.5px solid var(--line); }
   .dcard { display: block; width: 100%; text-align: left; background: #fff; border-radius: var(--r); padding: 12px 14px; box-shadow: 0 1px 3px rgba(0,0,0,.06); border-left: 5px solid var(--gold); }
   .dcard .dt { font-weight: 800; font-size: 16px; }
@@ -162,8 +164,12 @@
   .renbtns .mini { background: var(--red); color: #fff; }
   .renbtns .mini:last-child { background: var(--cream); color: var(--ink); }
   .prs .mini.del { color: var(--red); }
-  .pcard { border-style: dashed; }
-  .pcard .dt small { font-weight: 600; }
+  .plhead { display: flex; align-items: center; gap: 14px; margin: 2px 0 16px; color: var(--red); }
+  .plhead h2 { margin: 0; font-size: 20px; color: var(--ink); }
+  .plhead svg { flex: none; }
+  .plbox { padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 16px; background: #fff; margin-bottom: 12px; }
+  .btn.red { color: var(--red); }
+  .btn .ib { vertical-align: -3px; margin-right: 2px; }
   .limbox { margin-top: 12px; padding: 12px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; }
   .limbox.ok { border-color: #BEE3C8; background: #F3FBF5; }
   .limbox.warn { border-color: #F0D9A8; background: #FFF9EC; }
@@ -267,6 +273,11 @@
     <button class="view on" data-view="pizze">🍕 Pizze <small id="total"></small></button>
     <button class="view" data-view="cene">🍽️ Cene <small id="totalCene"></small></button>
     <button class="view" data-view="impasti">🥣 Impasti <small id="totalImpasti"></small></button>
+    <button class="view icon" data-view="planetaria" aria-label="Planetaria e limiti" title="Planetaria">
+      <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M2.8 19.6h14.8a.9.9 0 0 1 .9.9v.9a.9.9 0 0 1-.9.9H2.8a.9.9 0 0 1-.9-.9v-.9a.9.9 0 0 1 .9-.9z" fill="currentColor" stroke="none"/><rect x="13.9" y="4" width="3.9" height="16" rx="1.5" fill="currentColor" stroke="none"/><rect x="5" y="3.2" width="12.8" height="4.8" rx="2.3" fill="currentColor" stroke="none"/><path d="M8.9 8.3h2.5l-.55 3.6a.7.7 0 0 1-1.4 0z" fill="currentColor" stroke="none"/><path d="M5.7 12.4h8.6l-1 5.6a2.2 2.2 0 0 1-2.2 1.8H8.9a2.2 2.2 0 0 1-2.2-1.8z" stroke-width="1.5"/>
+      </svg>
+    </button>
   </nav>
   <div class="search" id="searchPizze">
     <input id="q" type="search" placeholder="Cerca pizza, ingrediente, nota…" autocomplete="off">
@@ -301,6 +312,9 @@
     <p class="help" style="margin:8px 2px 0">Salva le cene che fai: quando ne prepari una nuova, l'app ti avvisa se a chi viene hai già fatto quella pizza.</p>
   </div>
   <main class="list" id="listCene"></main>
+</div>
+<div id="v-planetaria" class="hidden">
+  <main class="list" id="viewPlanetaria"></main>
 </div>
 <div id="v-impasti" class="hidden">
   <div class="tools">
@@ -392,7 +406,7 @@ Base rossa, rughetta, crudo e bufala|Rossa|pomodoro,prosciutto crudo,rughetta,mo
 Base bianca, stracchino, gorgonzola e speck in uscita|Bianca|gorgonzola,stracchino,speck,olio,sale
 Base bianca, carciofi alla romana, pancetta tesa, saba|Bianca|carciofi,pancetta,saba,olio,sale`;
 
-const APP_VERSION = '19 · 30 dicembre 2026';
+const APP_VERSION = '20 · 30 dicembre 2026';
 const SEASONS = ['Primavera', 'Estate', 'Autunno', 'Inverno'];
 const SEASON_ICON = { Primavera: '🌸', Estate: '☀️', Autunno: '🍂', Inverno: '❄️' };
 const BASE_INGS = ['olio', 'sale'];
@@ -877,10 +891,13 @@ function setView(v) {
   $('searchPizze').classList.toggle('hidden', v !== 'pizze');
   $('v-cene').classList.toggle('hidden', v !== 'cene');
   $('v-impasti').classList.toggle('hidden', v !== 'impasti');
-  $('add').setAttribute('aria-label', v === 'cene' ? 'Nuova cena' : v === 'impasti' ? 'Nuovo impasto' : 'Nuova pizza');
+  $('v-planetaria').classList.toggle('hidden', v !== 'planetaria');
+  $('add').setAttribute('aria-label', v === 'cene' ? 'Nuova cena' : v === 'impasti' ? 'Nuovo impasto' : v === 'planetaria' ? 'Un\'altra planetaria' : 'Nuova pizza');
+  $('add').classList.toggle('hidden', v === 'planetaria');
+  if (v === 'planetaria') renderPlanetaria();
   window.scrollTo(0, 0);
 }
-function renderAll() { render(); renderCene(); renderImpasti(); }
+function renderAll() { render(); renderCene(); renderImpasti(); if (view === 'planetaria') renderPlanetaria(); }
 
 /* ================= Impasti e calcolatore ================= */
 const TIPI_IMPASTO = ['Napoletana', 'Contemporanea', 'Teglia', 'Pala', 'Focaccia', 'Altro'];
@@ -1005,14 +1022,7 @@ const ilPct = n => vocale(n) ? `l'${fmtN(n, n % 1 ? 1 : 0)}%` : `il ${fmtN(n, n 
 function renderImpasti() {
   $('totalImpasti').textContent = impasti.length ? `(${impasti.length})` : '';
   const list = [...impasti].sort((a, b) => b.updated - a.updated);
-  const pl = curPlanet();
-  const head = `<button class="dcard pcard" data-planet>
-      <div class="dt">⚙️ ${pl ? esc(pl.name) : 'La tua planetaria'}<small>${pl ? (pl.limits.length ? `${pl.limits.length} ${pl.limits.length === 1 ? 'limite segnato' : 'limiti segnati'}` : 'nessun limite segnato') : 'tocca per impostarla'}</small></div>
-      <div class="dl">${pl && pl.limits.length
-        ? '📏 ' + [...pl.limits].sort((a, b) => a.hyd - b.hyd).slice(0, 3).map(l => `${fmtN(l.hyd)}% → ${l.esito === 'ok' ? '' : 'no '}${l.balls}×${fmtN(l.weight)} g`).join(' · ') + (pl.limits.length > 3 ? ' …' : '')
-        : 'Quanto impasto regge la tua planetaria: lo segni man mano che lo scopri.'}</div>
-    </button>`;
-  $('listImpasti').innerHTML = head + (list.length ? list.map(im => {
+  $('listImpasti').innerHTML = (list.length ? list.map(im => {
     const w = flourW(im);
     return `<button class="dcard icard" data-impasto="${im.id}">
       <div class="dt">${esc(im.name || im.type)}<small>${esc(im.type)}</small></div>
@@ -1098,54 +1108,66 @@ function renderLimit(balls, weight, total) {
           <div class="two"><button class="btn green" data-limsave="ok">✅ Ce l'ha fatta</button><button class="btn danger" data-limsave="troppo">❌ Era troppo</button></div>
           <button class="btn sec" data-limcancel style="margin-top:6px">Annulla</button>
         </div>`
-      : `<div class="two"><button class="btn sec" data-limadd>📏 Segna com'è andata</button><button class="btn sec" data-planet>⚙️ Limiti</button></div>`}
+      : `<div class="two"><button class="btn sec" data-limadd>📏 Segna com'è andata</button><button class="btn sec" data-planet>${MIXER(18, 'ib')} Planetaria</button></div>`}
     </div>`;
 }
-// ---- impostazioni della planetaria ----
-let plOpen = null; // planetaria aperta nella finestra
-function openPlanetarie(id) {
-  const pl = planetarie.find(x => x.id === id) || curPlanet();
-  plOpen = pl ? pl.id : null;
-  const riga = l => `<div class="prs"><span><b>${fmtN(l.hyd, l.hyd % 1 ? 1 : 0)}% · ${l.balls} × ${fmtN(l.weight)} g</b>
-      <small>${l.esito === 'ok' ? '✅ ce l\'ha fatta' : '❌ troppo'} · ${fmtG(limTot(l))} g${l.note ? ' · ' + esc(l.note) : ''}</small></span>
-      <button class="mini del" data-limdel="${l.id}">🗑️</button></div>`;
-  openModal(`
-    <button class="x" data-close aria-label="Chiudi">✕</button>
-    <h2>⚙️ Planetaria e limiti</h2>
-    <p class="help">Quanto impasto regge la tua planetaria. I limiti non li devi sapere adesso: segnali man mano che impasti, e l'app ti avvisa quando stai per esagerare.</p>
-    ${planetarie.length ? `<span class="lbl">La planetaria che usi</span>
-      <div class="chips" style="flex-wrap:wrap;margin-bottom:10px">${planetarie.map(x => `<button class="chip${pl && x.id === pl.id ? ' on' : ''}" data-plpick="${x.id}">${esc(x.name)}</button>`).join('')}
-      <button class="chip ghost" data-plnew>➕ Un'altra</button></div>` : ''}
-    ${pl ? `
-      <label class="lbl" for="plName">Nome</label>
-      <input class="inp" id="plName" value="${esc(pl.name)}" autocomplete="off">
-      <span class="lbl" style="margin-top:12px">Limiti segnati${pl.limits.length ? ` (${pl.limits.length})` : ''}</span>
-      <div class="peoplebox">${pl.limits.length
-        ? [...pl.limits].sort((a, b) => a.hyd - b.hyd || limTot(a) - limTot(b)).map(riga).join('')
-        : '<p class="help" style="margin:0">Ancora nessuno. Aggiungine uno qui sotto, oppure segnalo dal calcolatore di un impasto appena hai finito di impastare.</p>'}</div>
-      <span class="lbl" style="margin-top:12px">Aggiungi un limite</span>
-      <div class="limgrid">
-        <div><label class="lbl" for="plHyd">Idratazione %</label><input class="inp" id="plHyd" inputmode="decimal" placeholder="85"></div>
-        <div><label class="lbl" for="plBalls">Panetti</label><input class="inp" id="plBalls" inputmode="numeric" placeholder="6"></div>
-        <div><label class="lbl" for="plWeight">Peso panetto (g)</label><input class="inp" id="plWeight" inputmode="decimal" placeholder="300"></div>
-      </div>
-      <p class="help" id="plPrev">Esempio: al 85%, 6 panetti da 300 g = 1.800 g di impasto.</p>
-      <div class="two"><button class="btn green" data-pladd="ok">✅ Ce l'ha fatta</button><button class="btn danger" data-pladd="troppo">❌ Era troppo</button></div>
-      <div class="two" style="margin-top:10px"><button class="btn sec" data-plsave>💾 Salva il nome</button><button class="btn danger" data-pldel>Elimina planetaria</button></div>`
-    : `<button class="btn" data-plnew>➕ Aggiungi la tua planetaria</button>`}`);
+// ---- sezione Planetaria: quanto impasto regge la tua macchina ----
+const MIXER = (size, cls) => `<svg class="${cls || ''}" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M2.8 19.6h14.8a.9.9 0 0 1 .9.9v.9a.9.9 0 0 1-.9.9H2.8a.9.9 0 0 1-.9-.9v-.9a.9.9 0 0 1 .9-.9z" fill="currentColor" stroke="none"/><rect x="13.9" y="4" width="3.9" height="16" rx="1.5" fill="currentColor" stroke="none"/><rect x="5" y="3.2" width="12.8" height="4.8" rx="2.3" fill="currentColor" stroke="none"/><path d="M8.9 8.3h2.5l-.55 3.6a.7.7 0 0 1-1.4 0z" fill="currentColor" stroke="none"/><path d="M5.7 12.4h8.6l-1 5.6a2.2 2.2 0 0 1-2.2 1.8H8.9a2.2 2.2 0 0 1-2.2-1.8z" stroke-width="1.5"/></svg>`;
+async function newPlanet() {
+  const pl = cleanPlanet({ name: planetarie.length ? `Planetaria ${planetarie.length + 1}` : 'La mia planetaria' });
+  planetarie.push(pl); localStorage.setItem('pizzePlanetaria', pl.id);
+  await savePlanet(pl); renderPlanetaria();
+  const i = $('plName'); if (i) { i.focus(); i.select(); }
 }
-async function savePlanet(pl) { pl.updated = Date.now(); await DB.putPlanet(pl); renderImpasti(); }
+function renderPlanetaria() {
+  const pl = curPlanet();
+  const riga = l => `<div class="prs"><span><b>${alPct(l.hyd)} · ${l.balls} × ${fmtN(l.weight)} g</b>
+      <small>${l.esito === 'ok' ? '✅ ce l\'ha fatta' : '❌ era troppo'} · ${fmtG(limTot(l))} g di impasto</small></span>
+      <button class="mini del" data-limdel="${l.id}" aria-label="Elimina questo limite">🗑️</button></div>`;
+  $('viewPlanetaria').innerHTML = `
+    <div class="plhead">${MIXER(76)}
+      <div><h2>${pl ? esc(pl.name) : 'La tua planetaria'}</h2>
+        <p class="help" style="margin:2px 0 0">Quanto impasto regge. I limiti non devi saperli adesso: li segni man mano che impasti, e l'app ti avvisa prima che tu esageri.</p></div>
+    </div>
+    ${planetarie.length > 1 ? `<div class="chips" style="flex-wrap:wrap;margin-bottom:12px">
+        ${planetarie.map(x => `<button class="chip${pl && x.id === pl.id ? ' on' : ''}" data-plpick="${x.id}">${esc(x.name)}</button>`).join('')}</div>` : ''}
+    ${pl ? `<div class="plbox">
+        <label class="lbl" for="plName">Nome</label>
+        <div class="addrow"><input class="inp" id="plName" value="${esc(pl.name)}" autocomplete="off"><button class="btn sec" data-plsave>Salva</button></div>
+        <span class="lbl" style="margin-top:14px">Limiti segnati${pl.limits.length ? ` (${pl.limits.length})` : ''}</span>
+        <div class="peoplebox">${pl.limits.length
+          ? [...pl.limits].sort((a, b) => a.hyd - b.hyd || limTot(a) - limTot(b)).map(riga).join('')
+          : '<p class="help" style="margin:0">Ancora nessuno. Scrivilo qui sotto, oppure segnalo dal calcolatore di un impasto appena hai finito di impastare.</p>'}</div>
+      </div>
+      <div class="plbox">
+        <span class="lbl" style="margin-top:0">Aggiungi un limite</span>
+        <div class="limgrid">
+          <div><label class="lbl" for="plHyd">Idratazione</label><input class="inp" id="plHyd" inputmode="decimal" placeholder="85%"></div>
+          <div><label class="lbl" for="plBalls">Panetti</label><input class="inp" id="plBalls" inputmode="numeric" placeholder="6"></div>
+          <div><label class="lbl" for="plWeight">Peso panetto</label><input class="inp" id="plWeight" inputmode="decimal" placeholder="300 g"></div>
+        </div>
+        <p class="help" id="plPrev">Esempio: all'85%, 6 panetti da 300 g = 1.800 g di impasto.</p>
+        <div class="two"><button class="btn green" data-pladd="ok">✅ Ce l'ha fatta</button><button class="btn danger" data-pladd="troppo">❌ Era troppo</button></div>
+      </div>
+      <div class="two" style="margin-top:14px"><button class="btn sec" data-plnew>➕ Un'altra planetaria</button><button class="btn sec red" data-pldel>🗑️ Elimina ${esc(pl.name)}</button></div>`
+    : `<div class="plbox" style="text-align:center">
+        <p class="help">Non hai ancora impostato nessuna planetaria.</p>
+        <button class="btn" data-plnew>➕ Aggiungi la tua planetaria</button></div>`}`;
+}
+async function savePlanet(pl) { pl.updated = Date.now(); await DB.putPlanet(pl); }
 async function addLimite(esito, vals) {
-  let pl = planetarie.find(x => x.id === plOpen) || curPlanet();
+  let pl = curPlanet();
   if (!pl) {
     pl = cleanPlanet({ name: (vals && vals.name) || 'La mia planetaria' });
-    planetarie.push(pl); localStorage.setItem('pizzePlanetaria', pl.id); plOpen = pl.id;
+    planetarie.push(pl); localStorage.setItem('pizzePlanetaria', pl.id);
   }
   const l = cleanPlanet({ limits: [{ ...vals, esito }] }).limits[0];
   if (!l.hyd || !l.balls || !l.weight) return toast('Scrivi idratazione, panetti e peso');
   pl.limits = [...pl.limits.filter(x => !(x.hyd === l.hyd && x.esito === l.esito && limTot(x) === limTot(l))), l];
   await savePlanet(pl);
-  toast(esito === 'ok' ? `Segnato: ${l.balls} × ${fmtN(l.weight)} g al ${fmtN(l.hyd)}% ce l'ha fatta` : `Segnato: al ${fmtN(l.hyd)}% ${fmtG(limTot(l))} g erano troppi`);
+  if (view === 'planetaria') renderPlanetaria();
+  toast(esito === 'ok' ? `Segnato: ${l.balls} × ${fmtN(l.weight)} g ${alPct(l.hyd)} ce l'ha fatta` : `Segnato: ${alPct(l.hyd)} ${fmtG(limTot(l))} g erano troppi`);
 }
 
 function shareImpasto() {
@@ -1359,7 +1381,7 @@ function openMenu() {
     <button class="btn sec" data-import>⬆️ Carica un backup</button>
     <p class="help">Aggiunge pizze, cene e impasti del file a quelli che hai; quelli già presenti vengono aggiornati.</p>
     <button class="btn sec" data-sharelist>💬 Condividi l'elenco delle pizze</button>
-    <button class="btn sec" data-planet>⚙️ Planetaria e limiti di impasto</button>
+    <button class="btn sec" data-planet>🥣 Planetaria e limiti di impasto</button>
     <button class="btn sec" data-autoseasons>🍂 Proponi le stagioni dagli ingredienti</button>
     <p class="help">Vale solo per le pizze senza stagione: quelle che hai già impostato non vengono toccate.</p>
     <p class="help" style="text-align:center;margin-top:16px">Versione ${APP_VERSION}</p>`);
@@ -1468,32 +1490,24 @@ document.addEventListener('click', async e => {
     renderCenaGuests(); renderCenaSel(); return renderPicker();
   }
   if (d.addguest != null && cd) return addGuest();
-  if (d.planet != null) return openPlanetarie();
-  if (d.plpick) { localStorage.setItem('pizzePlanetaria', d.plpick); renderImpasti(); return openPlanetarie(d.plpick); }
-  if (d.plnew != null) {
-    const pl = cleanPlanet({ name: `Planetaria ${planetarie.length + 1}` });
-    planetarie.push(pl); localStorage.setItem('pizzePlanetaria', pl.id);
-    savePlanet(pl); return openPlanetarie(pl.id);
-  }
+  if (d.planet != null) { closeModal(); return setView('planetaria'); }
+  if (d.plpick) { localStorage.setItem('pizzePlanetaria', d.plpick); return renderPlanetaria(); }
+  if (d.plnew != null) return newPlanet();
   if (d.plsave != null) {
-    const pl = planetarie.find(x => x.id === plOpen); if (!pl) return;
-    pl.name = ($('plName').value || '').trim() || pl.name; savePlanet(pl); toast('Salvato'); return openPlanetarie(pl.id);
+    const pl = curPlanet(); if (!pl) return;
+    pl.name = ($('plName').value || '').trim() || pl.name; savePlanet(pl); renderPlanetaria(); return toast('Salvato');
   }
   if (d.pldel != null) {
-    const pl = planetarie.find(x => x.id === plOpen); if (!pl) return;
-    if (!confirm(`Elimino ${pl.name} e i suoi ${pl.limits.length} limiti?`)) return;
+    const pl = curPlanet(); if (!pl) return;
+    if (!confirm(`Elimino ${pl.name}${pl.limits.length ? ` e i suoi ${pl.limits.length} limiti` : ''}?`)) return;
     planetarie = planetarie.filter(x => x.id !== pl.id); DB.delPlanet(pl.id);
-    if (localStorage.getItem('pizzePlanetaria') === pl.id) localStorage.removeItem('pizzePlanetaria');
-    renderImpasti(); return planetarie.length ? openPlanetarie() : closeModal();
+    localStorage.removeItem('pizzePlanetaria');
+    return renderPlanetaria();
   }
-  if (d.pladd) {
-    const pl = planetarie.find(x => x.id === plOpen);
-    return addLimite(d.pladd, { hyd: num($('plHyd').value, 0), balls: num($('plBalls').value, 0), weight: num($('plWeight').value, 0) })
-      .then(() => openPlanetarie(pl ? pl.id : null));
-  }
+  if (d.pladd) return addLimite(d.pladd, { hyd: num($('plHyd').value, 0), balls: num($('plBalls').value, 0), weight: num($('plWeight').value, 0) });
   if (d.limdel) {
-    const pl = planetarie.find(x => x.id === plOpen); if (!pl) return;
-    pl.limits = pl.limits.filter(l => l.id !== d.limdel); savePlanet(pl); return openPlanetarie(pl.id);
+    const pl = curPlanet(); if (!pl) return;
+    pl.limits = pl.limits.filter(l => l.id !== d.limdel); savePlanet(pl); return renderPlanetaria();
   }
   if (d.limadd != null && curImp) { limForm = true; return renderCalc(); }
   if (d.limcancel != null && curImp) { limForm = false; return renderCalc(); }
